@@ -128,7 +128,6 @@ const stickerBtn = document.getElementById('sticker-btn');
 const stickerDropdown = document.getElementById('sticker-dropdown');
 const lobbyStickerGrid = document.getElementById('lobby-sticker-grid');
 const stickerFileInput = document.getElementById('sticker-file-input');
-const stickerAnyFileInput = document.getElementById('sticker-any-file-input');
 const stickerError = document.getElementById('sticker-error');
 const scoreboardToggleBtn = document.getElementById('scoreboard-toggle-btn');
 const scoreboardDropdown = document.getElementById('scoreboard-dropdown');
@@ -249,13 +248,19 @@ function buildStickerGrid(container, onPick, adders, errorEl) {
     container.appendChild(btn);
   });
   // Extra tiles after the stickers (lobby picker only): "+" photo, files, paste.
-  (adders || []).forEach(({ label, title, onClick }) => {
+  (adders || []).forEach(({ label, caption, title, onClick }) => {
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
     addBtn.className = 'sticker-option sticker-add';
     addBtn.title = title;
     addBtn.setAttribute('aria-label', title);
     addBtn.textContent = label;
+    if (caption) {
+      const cap = document.createElement('span');
+      cap.className = 'sticker-add-caption';
+      cap.textContent = caption;
+      addBtn.appendChild(cap);
+    }
     addBtn.addEventListener('click', onClick);
     container.appendChild(addBtn);
   });
@@ -318,14 +323,12 @@ fetch('/api/stickers')
 // Someone added a sticker - everyone's picker grows to include it.
 socket.on('stickersUpdated', ({ stickers }) => applyStickerFiles(stickers));
 
-// Ways to add a sticker. Phone galleries hide chat-app stickers (WhatsApp keeps them in
-// Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Stickers, marked hidden), so besides the
-// photo picker there's a plain file picker that can browse that folder, and pasting a copied
-// sticker or image (WhatsApp Web/Desktop "Copy image", iPhone sticker copy, keyboard stickers).
+// Ways to add a sticker: "+" picks a photo; 📋 pastes a copied image. WhatsApp won't let you
+// save or copy its stickers, but on iPhone you can screenshot one, long-press it in Photos and
+// tap Copy (iOS cuts out the subject), then paste it here.
 const STICKER_ADDERS = [
   { label: '+', title: 'Add a photo as a sticker', onClick: () => stickerFileInput.click() },
-  { label: '📁', title: 'Add a sticker from your files (e.g. the WhatsApp Stickers folder)', onClick: () => stickerAnyFileInput.click() },
-  { label: '📋', title: 'Paste a copied sticker or image', onClick: () => pasteSticker() },
+  { label: '📋', caption: 'Paste', title: 'Paste a copied sticker or image', onClick: () => pasteSticker() },
 ];
 
 function showStickerError(message) {
@@ -365,23 +368,17 @@ function takeFile(input) {
 }
 
 stickerFileInput.addEventListener('change', () => uploadStickerFile(takeFile(stickerFileInput)));
-stickerAnyFileInput.addEventListener('change', () => {
-  const file = takeFile(stickerAnyFileInput);
-  if (!file) return;
-  if (file.type && !file.type.startsWith('image/')) return showStickerError('That file is not an image.');
-  uploadStickerFile(file);
-});
 
 async function pasteSticker() {
   if (!navigator.clipboard || !navigator.clipboard.read) {
-    return showStickerError('Copy a sticker or image, then paste it here (Ctrl+V / long-press > Paste).');
+    return showStickerError('This browser can\'t paste images - use + to pick a photo instead.');
   }
   try {
     for (const item of await navigator.clipboard.read()) {
       const type = item.types.find((t) => t.startsWith('image/'));
       if (type) return uploadStickerFile(await item.getType(type));
     }
-    showStickerError('Nothing to paste - copy a sticker or image first.');
+    showStickerError('Nothing copied yet - copy a sticker first (see the steps above).');
   } catch {
     showStickerError('Could not read the clipboard - copy a sticker or image, then try again.');
   }
