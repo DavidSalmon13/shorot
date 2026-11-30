@@ -161,8 +161,18 @@ async function generatePose(inputs, prompt) {
     body: form,
   });
   if (!res.ok) {
+    // OpenAI's error body is pretty-printed JSON; pull out the reason and keep it on one line
+    // (log viewers like Railway split a multi-line message, leaving just "{").
     const text = await res.text().catch(() => '');
-    throw new Error(`OpenAI image request failed (${res.status}): ${text.slice(0, 200)}`);
+    let reason = text;
+    try {
+      const err = JSON.parse(text).error || {};
+      reason = [err.code || err.type, err.param && `param=${err.param}`, err.message].filter(Boolean).join(' | ');
+    } catch {
+      /* not JSON - use the raw text */
+    }
+    reason = String(reason).replace(/\s+/g, ' ').trim().slice(0, 300);
+    throw new Error(`OpenAI image request failed (${res.status}): ${reason}`);
   }
   const data = await res.json();
   const b64 = data && data.data && data.data[0] && data.data[0].b64_json;
