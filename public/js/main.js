@@ -128,6 +128,7 @@ const stickerBtn = document.getElementById('sticker-btn');
 const stickerDropdown = document.getElementById('sticker-dropdown');
 const lobbyStickerGrid = document.getElementById('lobby-sticker-grid');
 const stickerFileInput = document.getElementById('sticker-file-input');
+const stickerAnyFileInput = document.getElementById('sticker-any-file-input');
 const stickerError = document.getElementById('sticker-error');
 const scoreboardToggleBtn = document.getElementById('scoreboard-toggle-btn');
 const scoreboardDropdown = document.getElementById('scoreboard-dropdown');
@@ -214,7 +215,7 @@ function markSelectedSticker(container) {
   });
 }
 
-function buildStickerGrid(container, onPick, onAdd, errorEl) {
+function buildStickerGrid(container, onPick, adders, errorEl) {
   container.innerHTML = '';
   stickerFiles.forEach((file) => {
     const btn = document.createElement('button');
@@ -247,16 +248,17 @@ function buildStickerGrid(container, onPick, onAdd, errorEl) {
     });
     container.appendChild(btn);
   });
-  if (onAdd) {
+  // Extra tiles after the stickers (lobby picker only): "+" photo, files, paste.
+  (adders || []).forEach(({ label, title, onClick }) => {
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
     addBtn.className = 'sticker-option sticker-add';
-    addBtn.title = 'Add a sticker to the bank';
-    addBtn.setAttribute('aria-label', 'Add a sticker to the bank');
-    addBtn.textContent = '+';
-    addBtn.addEventListener('click', onAdd);
+    addBtn.title = title;
+    addBtn.setAttribute('aria-label', title);
+    addBtn.textContent = label;
+    addBtn.addEventListener('click', onClick);
     container.appendChild(addBtn);
-  }
+  });
   markSelectedSticker(container);
 }
 
@@ -288,8 +290,8 @@ function pickLobbySticker(sticker) {
 
 function renderStickerGrids() {
   buildStickerGrid(joinStickerGrid, selectJoinSticker, null, joinError);
-  // Uploading needs to be a player in the room, so the "+" tile only lives in the lobby picker.
-  buildStickerGrid(lobbyStickerGrid, pickLobbySticker, () => stickerFileInput.click(), stickerError);
+  // Uploading needs to be a player in the room, so the add tiles only live in the lobby picker.
+  buildStickerGrid(lobbyStickerGrid, pickLobbySticker, STICKER_ADDERS, stickerError);
 }
 
 onLockedStickers((locked) => {
@@ -316,15 +318,28 @@ fetch('/api/stickers')
 // Someone added a sticker - everyone's picker grows to include it.
 socket.on('stickersUpdated', ({ stickers }) => applyStickerFiles(stickers));
 
-stickerFileInput.addEventListener('change', async () => {
-  const file = stickerFileInput.files[0];
-  stickerFileInput.value = '';
-  if (!file || !myName) return;
+// Ways to add a sticker. Phone galleries hide chat-app stickers (WhatsApp keeps them in
+// Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Stickers, marked hidden), so besides the
+// photo picker there's a plain file picker that can browse that folder, and pasting a copied
+// sticker or image (WhatsApp Web/Desktop "Copy image", iPhone sticker copy, keyboard stickers).
+const STICKER_ADDERS = [
+  { label: '+', title: 'Add a photo as a sticker', onClick: () => stickerFileInput.click() },
+  { label: '📁', title: 'Add a sticker from your files (e.g. the WhatsApp Stickers folder)', onClick: () => stickerAnyFileInput.click() },
+  { label: '📋', title: 'Paste a copied sticker or image', onClick: () => pasteSticker() },
+];
 
+function showStickerError(message) {
+  stickerError.textContent = message;
+  stickerError.classList.remove('hidden');
+}
+
+async function uploadStickerFile(file) {
+  if (!file || !myName) return;
   stickerError.textContent = '';
   stickerError.classList.add('hidden');
   try {
     // WebP keeps transparency (cut-out stickers); browsers that can't encode it fall back to PNG.
+    // Animated stickers keep their first frame.
     const blob = await resizeImage(file, 256, 0.85, 'image/webp');
     const res = await fetch(`/api/stickers?name=${encodeURIComponent(myName)}`, {
       method: 'POST',
@@ -337,11 +352,49 @@ stickerFileInput.addEventListener('change', async () => {
     if (!stickerFiles.includes(data.sticker)) applyStickerFiles([...stickerFiles, data.sticker]);
     pickLobbySticker(data.sticker);
   } catch (err) {
-    stickerError.textContent = err.message === 'The sticker bank is full'
+    showStickerError(err.message === 'The sticker bank is full'
       ? err.message
-      : 'Could not add sticker - try a smaller or different image.';
-    stickerError.classList.remove('hidden');
+      : 'Could not add sticker - try a smaller or different image.');
   }
+}
+
+function takeFile(input) {
+  const file = input.files[0];
+  input.value = '';
+  return file;
+}
+
+stickerFileInput.addEventListener('change', () => uploadStickerFile(takeFile(stickerFileInput)));
+stickerAnyFileInput.addEventListener('change', () => {
+  const file = takeFile(stickerAnyFileInput);
+  if (!file) return;
+  if (file.type && !file.type.startsWith('image/')) return showStickerError('That file is not an image.');
+  uploadStickerFile(file);
+});
+
+async function pasteSticker() {
+  if (!navigator.clipboard || !navigator.clipboard.read) {
+    return showStickerError('Copy a sticker or image, then paste it here (Ctrl+V / long-press > Paste).');
+  }
+  try {
+    for (const item of await navigator.clipboard.read()) {
+      const type = item.types.find((t) => t.startsWith('image/'));
+      if (type) return uploadStickerFile(await item.getType(type));
+    }
+    showStickerError('Nothing to paste - copy a sticker or image first.');
+  } catch {
+    showStickerError('Could not read the clipboard - copy a sticker or image, then try again.');
+  }
+}
+
+// Pasting an image anywhere while the picker is open adds it too (desktop Ctrl+V, keyboards
+// that insert stickers as images).
+document.addEventListener('paste', (e) => {
+  if (!stickerDropdown.classList.contains('open') || !e.clipboardData) return;
+  const file = Array.from(e.clipboardData.files || []).find((f) => f.type.startsWith('image/'));
+  if (!file) return;
+  e.preventDefault();
+  uploadStickerFile(file);
 });
 
 function setHost(hostName) {

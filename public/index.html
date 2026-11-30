@@ -214,6 +214,10 @@
             <h2 class="scoreboard-heading">Pick your shora</h2>
             <div id="lobby-sticker-grid" class="sticker-grid"></div>
             <input id="sticker-file-input" type="file" accept="image/*" class="hidden" />
+            <!-- No accept filter: opens the system file browser, which can reach chat-app sticker
+                 folders that the photo picker hides. -->
+            <input id="sticker-any-file-input" type="file" class="hidden" />
+            <p class="muted sticker-add-hint">📁 adds a sticker from your files (WhatsApp: Android › media › com.whatsapp › WhatsApp › Media › WhatsApp Stickers) · 📋 pastes a copied one</p>
             <p id="sticker-error" class="error hidden"></p>
           </div>
         </div>
