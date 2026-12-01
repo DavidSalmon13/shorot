@@ -107,12 +107,14 @@ const GAGS = {
     build: buildLightning,
   },
   him: {
-    ms: () => HIM_MS, // a function: HIM_MS is declared further down
+    // With the player's AI video (server/himVideos.js) the clip replaces the whole drawn show.
+    ms: (a) => (a.video ? HIM_VIDEO_T0 + 5600 : HIM_MS), // HIM_* declared further down
     avatarClass: 'store-av-him',
     caption: (from) => `😎 ${from} is HIM.`,
-    sound: () => sfx.him(),
-    // Silent while the lights go down, then a thump on "I", "AM", and a long one on "HIM."
-    haptic: [0, 2000, 70, 380, 70, 480, 450],
+    sound: (a) => sfx.him({ video: !!a.video, dropAt: (HIM_VIDEO_T0 + HIM_SHADES) / 1000 }),
+    // Drawn: silent while the lights go down, then a thump on "I", "AM", and a long one on "HIM."
+    // Video: one buzz when the shades land on their face.
+    haptic: (a) => (a.video ? [HIM_VIDEO_T0 + HIM_SHADES, 120] : [0, 2000, 70, 380, 70, 480, 450]),
     build: buildHim,
   },
   aura: {
@@ -277,9 +279,19 @@ function buildLightning(stage) {
  */
 const HIM_MS = 6600;
 const HIM_WORDS_AT = [2000, 2450, 3000]; // when "I", "AM" and "HIM." land, in ms
+const HIM_VIDEO_T0 = 400; // with an AI video, when the clip pops up, in ms
+const HIM_SHADES = 2800; // with an AI video, roughly when the shades land on their face, in ms after t0
 
-function buildHim(stage, { targetName }) {
+function buildHim(stage, { targetName, video }) {
   const later = (ms, fn) => setTimeout(() => stage.isConnected && fn(), ms);
+  if (video) {
+    // The player's own AI clip (shades drop onto their face, cocky smirk) replaces the whole drawn
+    // "I AM HIM." show: the screen dims and the 4:5 card plays it over their icon.
+    const target = centerOf(targetName) || { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
+    stage.style.setProperty('--t0', `${HIM_VIDEO_T0}ms`);
+    playGagVideo(stage, target, video, later, HIM_VIDEO_T0);
+    return;
+  }
   part(stage, 'sfx-him-dim');
   part(stage, 'sfx-him-beam');
   part(stage, 'sfx-him-aura');
@@ -1077,7 +1089,7 @@ function loadVideo(src) {
 }
 
 function prepare(action) {
-  if (action.itemId === 'tomato') {
+  if (action.itemId === 'tomato' || action.itemId === 'him') {
     if (!action.video) return Promise.resolve();
     return Promise.race([loadVideo(action.video), new Promise((resolve) => setTimeout(resolve, 2500))]);
   }

@@ -144,6 +144,18 @@ are not to be reworded to get past the check. Cached in `DATA_DIR/spankvideos/<s
 puppets vanish, the screen dims and the clip plays in the 4:5 card instead of the drawn smacks
 (gag ~8.2s). No ready clip, or it doesn't load within 2.5s = the drawn version.
 
+**Realistic AI video for the 😎 I Am Him** (`server/himVideos.js`, same two-step machinery as the
+Spanking via `server/gagVideos.js`): made in two steps so it looks like them - an image-edit model
+(`FAL_FRAME_MODEL`, default Seedream v4 edit) builds the opening frame (the player standing with arms
+crossed, shown from the knees up, in front of a wall of five framed photos of random rivals each
+crossed out with a big red X), then the video model drops a pair of black sunglasses down onto their
+face and they break into a cocky smirk (~5s, with sound). The five rivals are generic made-up people,
+not the actual room - the clip is cached once per sticker (`DATA_DIR/himvideos/<sticker>/`, served at
+`/himvideos/`) with no knowledge of who else is playing. Unlike the other clips this one **replaces**
+the whole gag: once ready, instead of the drawn "I AM HIM." show the screen dims and the 4:5 card
+plays the clip over the player's icon. Players without a ready clip (no `FAL_KEY`, no photo sticker,
+a GIF one, or one that doesn't load within 2.5s) get the drawn "I AM HIM." animation.
+
 **Realistic bodies for the 🍑 Spanking** (`server/bodies.js`): for each player photo sticker, the
 OpenAI image API draws that same person as a photorealistic full body in 8 side-view poses (stand,
 two walking steps, bent over, arm raised, arm swung through, cheering, hopping while rubbing their

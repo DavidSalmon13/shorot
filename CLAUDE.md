@@ -46,7 +46,12 @@ Requires Node >=18. Environment variables (see `.env.example`):
   on themselves for a photo sticker they uploaded while signed in; admins can only turn it off):
   `server/spankVideos.js` first makes an opening frame with an image-edit model (`FAL_FRAME_MODEL`,
   default `fal-ai/bytedance/seedream/v4/edit`), then animates it; cached in `DATA_DIR/spankvideos`.
-  Both share `server/gagVideos.js`. Don't reword prompts to get past fal's content check.
+  The 😎 I Am Him gag has one too (`server/himVideos.js`, `DATA_DIR/himvideos`), same two-step
+  frame-then-video as the Spanking: the player stands arms-crossed in front of a wall of crossed-out
+  rivals, black shades drop onto their face, cocky smirk — it **replaces** the drawn "I AM HIM."
+  animation when ready (the drawn one plays until then, or with no clip). The five rivals are generic,
+  not the real room (the clip is cached once per sticker).
+  All share `server/gagVideos.js`. Don't reword prompts to get past fal's content check.
 - `RECAPS_ENABLED` — `true` turns on recap videos: a short video of each finished game
   (`server/recaps/`, templates in `recaps/templates/`, spec `docs/specs/recap-videos-specs.md`),
   rendered by the HyperFrames CLI in a child process and cached in `DATA_DIR/recaps` for 24 h.

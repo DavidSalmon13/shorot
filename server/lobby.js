@@ -16,6 +16,7 @@ const bodies = require('./bodies');
 const dishVideos = require('./dishVideos');
 const tomatoVideos = require('./tomatoVideos');
 const spankVideos = require('./spankVideos');
+const himVideos = require('./himVideos');
 const spankConsent = require('./spankConsent');
 const { getItem: getStoreItem } = require('./store/catalog');
 const {
@@ -795,6 +796,11 @@ function registerLobbyHandlers(socket) {
       const targetSticker = (room.players.get(target) || {}).sticker || null;
       payload.video = tomatoVideos.videoFor(targetSticker);
       tomatoVideos.ensureVideo(targetSticker);
+    } else if (itemId === 'him') {
+      // The actor's own AI clip (self-targeted), which replaces the drawn "I AM HIM." animation if
+      // their sticker has one cached; a missing one starts generating for next time.
+      payload.video = himVideos.videoFor(actor.sticker || null);
+      himVideos.ensureVideo(actor.sticker || null);
     }
     roomEmit(roomCode, 'storeAction', payload);
   });

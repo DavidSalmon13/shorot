@@ -636,8 +636,21 @@ export const sfx = {
   },
   // I Am Him: a stage light clanks on over a rising bass swell, the shades go "ching", two
   // bass hits on "I" and "AM", then the drop on "HIM." - a sub boom, three air-horn blasts
-  // and a bright major chord hanging over it.
-  him() {
+  // and a bright major chord hanging over it. With the AI video (shades drop onto their face,
+  // cocky smirk) it's a slow bass swell, a crisp "ching" as the shades land, then a cocky
+  // sub-hit and a bright chord on the smirk.
+  him({ video, dropAt } = {}) {
+    if (video) {
+      const d = dropAt || 3;
+      slide(50, 120, d, { type: 'sawtooth', gain: 0.05, delay: 0.2 });
+      slide(100, 240, d, { type: 'triangle', gain: 0.03, delay: 0.2 });
+      tone(2637, 0.15, { type: 'sine', gain: 0.07, delay: d });
+      tone(3951, 0.4, { type: 'sine', gain: 0.05, delay: d + 0.05 });
+      noise(0.1, { gain: 0.18, delay: d, freq: 6000, type: 'highpass' });
+      voice({ freq: 90, freqEnd: 30, type: 'sine', dur: 0.8, peak: 0.55, delay: d + 0.45 });
+      [523, 659, 784, 1046].forEach((f) => tone(f, 1.2, { type: 'triangle', attack: 0.1, gain: 0.04, delay: d + 0.5 }));
+      return;
+    }
     noise(0.18, { gain: 0.35, delay: 0.2, freq: 1800, type: 'bandpass' });
     tone(110, 0.25, { type: 'square', gain: 0.05, delay: 0.2 });
     slide(45, 140, 1.8, { type: 'sawtooth', gain: 0.05, delay: 0.2 });
