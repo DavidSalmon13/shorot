@@ -3,6 +3,7 @@
  */
 
 import { renderScoreboard } from '../shared/scoreboard.js';
+import { playRatingShowdown } from '../shared/ratingShowdown.js';
 import { confirmDialog } from '../shared/confirmDialog.js';
 import { emojiForName } from '../shared/playerEmoji.js';
 import { setTokenBalance } from '../shared/tokens.js';
@@ -44,6 +45,9 @@ const bfHandHeading = document.getElementById('bf-hand-heading');
 const bfSpectatorHands = document.getElementById('bf-spectator-hands');
 const bfGameoverPanel = document.getElementById('bf-gameover-panel');
 const bfChampion = document.getElementById('bf-champion');
+let bfShowdownEl = document.getElementById('bf-showdown');
+let bfLastShowdown = null;
+let bfShowdownPlayed = false;
 const bfStandings = document.getElementById('bf-standings');
 const bfScoreboard = document.getElementById('bf-scoreboard');
 const bfResetBtn = document.getElementById('bf-reset-btn');
@@ -1375,6 +1379,16 @@ function applyGameover(data) {
   });
 
   renderScoreboard(bfScoreboard, data.scoreboard || []);
+  maybePlayShowdown();
+}
+
+// The gameShowdown event and the bluffState gameover push can arrive in either order; this is
+// guarded so whichever lands last plays the showdown exactly once.
+function maybePlayShowdown() {
+  if (backPhase !== 'gameover' || !bfLastShowdown || bfShowdownPlayed) return;
+  if (!bfShowdownEl) bfShowdownEl = document.getElementById('bf-showdown');
+  bfShowdownPlayed = true;
+  playRatingShowdown(bfShowdownEl, bfLastShowdown);
 }
 
 function applyState(data) {
@@ -1388,7 +1402,12 @@ function applyState(data) {
   bfGameoverPanel.classList.toggle('hidden', data.phase !== 'gameover');
   // The 🛒 drop-down in the store tray: buy gags mid-hand without leaving the table.
   setInGameShop(data.phase === 'playing');
-  if (data.phase !== 'gameover') bfAnnouncedGameover = false;
+  if (data.phase !== 'gameover') {
+    bfAnnouncedGameover = false;
+    bfShowdownPlayed = false;
+    bfLastShowdown = null;
+    if (bfShowdownEl) { bfShowdownEl.innerHTML = ''; bfShowdownEl.classList.add('hidden'); }
+  }
 
   if (data.phase !== 'playing') {
     applyCheck(null);
@@ -1538,6 +1557,12 @@ export const Bluff = {
           bfBetTarget = null;
         }
       );
+    });
+
+    socket.on('gameShowdown', (p) => {
+      if (!p || p.gameType !== 'bluff') return;
+      bfLastShowdown = p;
+      maybePlayShowdown();
     });
 
     socket.on('bluffState', (data) => {

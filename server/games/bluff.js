@@ -20,7 +20,7 @@ const BF_CHECK_COUNTDOWN_MS = 3000;
 // Keys within room.state.bluff to persist (see docs/plans/yes-sketch-a-low-risk-quiet-chipmunk.md).
 // hands/lastResult/check/editing/editCounts are intentionally ephemeral - a mid-round restart
 // re-deals off the persisted counts (see repairOnLoad).
-const SAVED_FIELDS = ['players', 'counts', 'roundNumber', 'eliminationOrder'];
+const SAVED_FIELDS = ['players', 'counts', 'roundNumber', 'eliminationOrder', 'ratingEvents'];
 
 /** Bluff's namespaced room state. Replaces the former flat room.bf* fields. */
 function createState() {
@@ -35,6 +35,7 @@ function createState() {
     check: null, // { id, ranks, label, revealAt, present } for the host's hand-check (NOT persisted)
     editing: false, // host is adjusting card counts via Edit Game (NOT persisted)
     editCounts: {}, // name -> draft count while editing (NOT persisted)
+    ratingEvents: {}, // name -> { rounds, correctCalls, wrongCalls, caughtBluffing } (NOT dealt per round)
   };
 }
 
@@ -85,6 +86,13 @@ function hasActiveRound(room) {
 
 function activeBluffPlayers(room) {
   return room.state.bluff.players.filter((n) => (room.state.bluff.counts[n] || 0) > 0);
+}
+
+/** Accrue a per-match rating event for `name` (see finishBluffMatch / server/gameRatings.js). */
+function bumpEvent(room, name, field, n = 1) {
+  const ev = room.state.bluff.ratingEvents || (room.state.bluff.ratingEvents = {});
+  if (!ev[name]) ev[name] = { rounds: 0, correctCalls: 0, wrongCalls: 0, caughtBluffing: 0 };
+  ev[name][field] += n;
 }
 
 /**
@@ -143,6 +151,16 @@ function startCheck(ctx, roomCode, room, ranks, call) {
       check.perCard = calledRanksPresence(ranks, pooled);
       check.strongest = strongestHand(pooled);
       if (check.caller) check.suggestedLoser = check.present ? check.caller : check.target;
+      // Rating: a player's call (not the host's own check) is judged on the cards at reveal,
+      // independent of which loser the host later picks.
+      if (check.caller) {
+        if (check.present === false) {
+          bumpEvent(room, check.caller, 'correctCalls');
+          if (check.target) bumpEvent(room, check.target, 'caughtBluffing');
+        } else {
+          bumpEvent(room, check.caller, 'wrongCalls');
+        }
+      }
       broadcastBluff(ctx, roomCode, room);
     }, BF_CHECK_COUNTDOWN_MS)
   );
@@ -169,26 +187,52 @@ function finishBluffMatch(ctx, roomCode, room) {
   const ranking = computeBluffRanking(room);
   const winnerName = ranking.length ? ranking[0].name : null;
   for (const row of ranking) ctx.addScore(room, row.name, row.points);
-  ctx.recordGameResult(
-    room,
-    'bluff',
-    ranking.map((row, index) => ({
+
+  // One entry per player with their tracked rating events folded into details.
+  const participants = ranking.map((row, index) => {
+    const ev = room.state.bluff.ratingEvents[row.name] || {};
+    return {
       name: row.name,
       won: index === 0,
       points: row.points,
-      details: { place: index + 1 },
-    })),
-    {
-      // Global bets resolve against the match's winner the moment its game row
-      // exists - this is the only place that id is ever available (see
-      // accounts.js's recordGameResult / server.js's ctx.recordGameResult).
-      onRecorded(gameId) {
-        ctx.betting.resolveGlobalBets(room, roomCode, { gameId, winnerName });
+      rank: index + 1,
+      fieldSize: ranking.length,
+      details: {
+        place: index + 1,
+        rounds: ev.rounds || 0,
+        correctCalls: ev.correctCalls || 0,
+        wrongCalls: ev.wrongCalls || 0,
+        caughtBluffing: ev.caughtBluffing || 0,
+        won: index === 0,
       },
-    }
-  );
+    };
+  });
+
   room.phase = 'gameover';
   broadcastBluff(ctx, roomCode, room);
+
+  const record = () =>
+    ctx.recordGameResult(
+      room,
+      'bluff',
+      participants.map(({ name, won, points, details }) => ({ name, won, points, details })),
+      {
+        // Global bets resolve against the match's winner the moment its game row
+        // exists - this is the only place that id is ever available (see
+        // accounts.js's recordGameResult / server.js's ctx.recordGameResult).
+        onRecorded(gameId) {
+          ctx.betting.resolveGlobalBets(room, roomCode, { gameId, winnerName });
+        },
+      }
+    );
+
+  // The showdown reads each player's PRE-match history for its "before"; record only after it
+  // settles so recordGameResult's INSERT can't land before that read. pushGameShowdown may be
+  // absent (unit-test harness) — Promise.resolve(undefined) still records.
+  const showdown = participants.map(({ name, details, rank, fieldSize }) => ({ name, details, rank, fieldSize }));
+  Promise.resolve(ctx.pushGameShowdown && ctx.pushGameShowdown(room, roomCode, 'bluff', showdown))
+    .catch(() => {})
+    .finally(record);
 }
 
 /** Pure: 1..floor(52/connectedCount), defaulting to the max when `count` is missing/invalid. */
@@ -362,6 +406,10 @@ function dealBluffRound(ctx, roomCode, room) {
  * highlight pause) or schedules the next deal after the highlight + deal-animation pause.
  */
 function applyBluffLoss(ctx, roomCode, room, name) {
+  // Rating: everyone dealt a hand this round except the loser survived it.
+  for (const n of Object.keys(room.state.bluff.hands)) {
+    if (n !== name) bumpEvent(room, n, 'rounds');
+  }
   room.state.bluff.counts[name] = (room.state.bluff.counts[name] || 0) - 1;
   const newCount = room.state.bluff.counts[name];
   const eliminated = newCount === 0;
@@ -509,6 +557,7 @@ function registerHandlers(ctx, io, socket) {
     for (const name of names) room.state.bluff.counts[name] = startCount;
     room.state.bluff.roundNumber = 0;
     room.state.bluff.eliminationOrder = [];
+    room.state.bluff.ratingEvents = {};
     room.phase = 'playing';
 
     callback({ ok: true });

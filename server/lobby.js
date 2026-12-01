@@ -23,6 +23,7 @@ const {
   userFromSocket,
   setAccountSticker,
   playerCardForUser,
+  recentGameForm,
   isBanned,
   linkDeviceToUser,
 } = require('./accounts');
@@ -101,6 +102,16 @@ function connectedRatings(room) {
   return out;
 }
 
+// name -> 'up' | 'down' form arrow for connected players (guests included) whose last 3 rated
+// games all moved the same way. Cached on the player like ratings (see refreshRatings).
+function connectedForm(room) {
+  const out = {};
+  for (const [name, p] of room.players.entries()) {
+    if (p.connected && p.form) out[name] = p.form;
+  }
+  return out;
+}
+
 // name -> equipped cosmetics { frame, nameColor, title, ... } for connected signed-in
 // players who have any equipped. Cached on the player like ratings (see refreshRatings),
 // since equipped choices only change out-of-band on the account page.
@@ -136,24 +147,31 @@ function announceEntrance(roomCode, room, name) {
 // ratings only move when a game is recorded: called on join and on every return to the
 // lobby. Best-effort - a failed lookup just leaves the previous value (or none).
 async function refreshRatings(roomCode, room, names) {
-  const targets = names
-    .map((n) => [n, room.players.get(n)])
-    .filter(([, p]) => p && p.signedIn && p.userId);
+  const targets = names.map((n) => room.players.get(n)).filter((p) => p && p.connected);
   if (!targets.length) return;
   let changed = false;
   await Promise.all(
-    targets.map(async ([, p]) => {
-      const result = await playerCardForUser(p.userId);
-      const r = result && result.card && result.card.ratings;
-      if (r && (!p.rating || p.rating.ovr !== r.ovr || p.rating.tier !== r.tier)) {
-        p.rating = { ovr: r.ovr, tier: r.tier };
-        changed = true;
+    targets.map(async (p) => {
+      if (p.signedIn && p.userId) {
+        const result = await playerCardForUser(p.userId);
+        const r = result && result.card && result.card.ratings;
+        if (r && (!p.rating || p.rating.ovr !== r.ovr || p.rating.tier !== r.tier)) {
+          p.rating = { ovr: r.ovr, tier: r.tier };
+          changed = true;
+        }
+        // Equipped cosmetics ride the same cache/refresh lifecycle as the rating - they only
+        // change when the player equips something on the account page, out of band from here.
+        const cosmetics = await ctx.store.getEquipped(p.userId);
+        if (JSON.stringify(cosmetics) !== JSON.stringify(p.cosmetics || {})) {
+          p.cosmetics = cosmetics;
+          changed = true;
+        }
       }
-      // Equipped cosmetics ride the same cache/refresh lifecycle as the rating - they only
-      // change when the player equips something on the account page, out of band from here.
-      const cosmetics = await ctx.store.getEquipped(p.userId);
-      if (JSON.stringify(cosmetics) !== JSON.stringify(p.cosmetics || {})) {
-        p.cosmetics = cosmetics;
+      // Form arrow is per-identity (guests included via clientId), so it refreshes for every
+      // connected player, not just signed-in ones.
+      const form = await recentGameForm({ userId: p.userId, clientId: p.clientId });
+      if ((form || null) !== (p.form || null)) {
+        p.form = form || null;
         changed = true;
       }
     })
@@ -199,6 +217,7 @@ function broadcastLobby(roomCode, room) {
     playerStickers: connectedStickers(room),
     playerSignedIn: connectedSignedIn(room),
     playerRatings: connectedRatings(room),
+    playerForm: connectedForm(room),
     playerCosmetics: connectedCosmetics(room),
     host: room.hostName,
     roomCode,
@@ -256,6 +275,7 @@ function reconnectPayload(room, existing) {
     playerStickers: connectedStickers(room),
     playerSignedIn: connectedSignedIn(room),
     playerRatings: connectedRatings(room),
+    playerForm: connectedForm(room),
     playerCosmetics: connectedCosmetics(room),
     host: room.hostName,
     scoreboard: scoreboardEntries(room),

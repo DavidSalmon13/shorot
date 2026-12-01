@@ -54,6 +54,11 @@ function createTestCtx() {
       // Fake gameId: good enough for tests asserting resolveGlobalBets gets one.
       if (onRecorded) onRecorded(recordedResults.length);
     },
+    // No-op in tests (no DB / no sockets to push a rating showdown to). Returns a resolved
+    // Promise so finishBluffMatch's record-after-showdown chain still fires.
+    pushGameShowdown() {
+      return Promise.resolve();
+    },
     // Mirrors server.js's real ctx.betting wrapper (server.js ~line 150): delegates to
     // the real server/betting.js (so a test's `placeGlobalBet`/`proposeSideBet`/
     // `acceptSideBet` calls - made directly against that same module, same as
