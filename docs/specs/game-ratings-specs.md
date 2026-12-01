@@ -4,7 +4,8 @@ A per-game skill rating (1–10, shown in 0.5 steps), separate from the overall 
 (`server/ratings.js`, read-only here). Each finished rated match pushes every player an
 end-of-game **showdown** on their own phone — their rating ticking from before → after with the
 line items that moved it — and, if their OVR crossed a multiple of ten, a rank-up/down flourish.
-Back in the lobby, players on a streak get a ▲/▼ **form arrow** next to their name.
+Back in the lobby, a player whose **level** has climbed or dropped over their last 3 games gets a
+▲/▼ **form arrow** next to their name.
 
 Only games listed in `SPECS` (`server/gameRatings.js`) are rated; today that's **Bluff**.
 Everything degrades to nothing with no `DATABASE_URL` / no identity: the match still finishes with
@@ -63,11 +64,15 @@ The result is emitted as a `gameShowdown` event to that player's own socket. The
 
 ## Lobby form arrows
 
-`accounts.recentGameForm` looks at a player's **last 3 rated games'** deltas (`formFromDeltas`):
-all positive → `'up'` (▲, green), all negative → `'down'` (▼, red), anything else (or fewer than 3)
-→ none. Computed for every connected player, guests included (keyed by `userId` or `clientId`),
-cached on the player in `server/lobby.js`'s `refreshRatings`, and shipped as `playerForm` on the
-lobby payloads. `public/js/main.js`'s `renderLobby` draws the arrow next to the name.
+`accounts.recentGameForm` is the trend of a player's own **level** (the OVR from
+`server/ratings.js`) over their **last 3 games of any type** — not just rated ones. It recomputes the
+OVR twice from the same rows the card is built from (`ratingInputRows`): the level **now** (all
+games) and the level **3 games ago** (all games bar the 3 most recent). Level climbed → `'up'`
+(▲, green), dropped → `'down'` (▼, red), held or fewer than 3 games → none. So the arrow follows how
+recent games actually placed the player, independent of any per-game rating. Computed for every
+connected player, guests included (keyed by `userId` or `clientId`), cached on the player in
+`server/lobby.js`'s `refreshRatings`, and shipped as `playerForm` on the lobby payloads.
+`public/js/main.js`'s `renderLobby` draws the arrow next to the name.
 
 ## Adding a game to the ratings
 

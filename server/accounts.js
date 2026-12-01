@@ -667,25 +667,35 @@ async function gameShowdownFor({ userId, clientId }, { gameType, details, rank, 
   }
 }
 
-/** Lobby form arrow for one identity: 'up' | 'down' | null from the last 3 rated games' deltas. */
+/**
+ * Lobby form arrow for one identity: 'up' | 'down' | null. It's the trend of the player's own
+ * LEVEL (the OVR from server/ratings.js) over their last 3 games of ANY type - the level they had
+ * three games ago vs. the level they have now. Up if the level climbed, down if it dropped, null if
+ * it held or they have fewer than 3 games. Reads the same rows the OVR card is built from, so it's
+ * driven by how each game actually placed them, not by any per-game rating.
+ */
 async function recentGameForm({ userId, clientId }) {
   if (!db.isEnabled()) return null;
   const scope = scopeFor({ userId, clientId });
   if (!scope) return null;
   try {
-    const { rows } = await db.query(
-      `SELECT g.game_type, gp.details
-         FROM game_participants gp
-         JOIN players p ON p.id = gp.player_id
-         JOIN games g   ON g.id = gp.game_id
-        WHERE ${scope.where} AND g.game_type = ANY($2)
-        ORDER BY g.ended_at DESC, g.id DESC
-        LIMIT 3`,
-      [scope.param, gameRatings.ratedTypes()]
-    );
+    const rows = await ratingInputRows(scope); // newest first
     if (rows.length < 3) return null;
-    const deltas = rows.map((r) => gameRatings.matchDelta(r.game_type, r.details || {}).delta);
-    return gameRatings.formFromDeltas(deltas);
+    const history = rows
+      .slice()
+      .reverse() // computeRatings wants oldest first
+      .map((r) => ({
+        gameType: r.game_type,
+        placement: r.placement,
+        opponents: r.opponents,
+        won: r.won,
+        endedAt: r.ended_at,
+      }));
+    const levelNow = computeRatings(history).ovr;
+    const levelThen = computeRatings(history.slice(0, -3)).ovr; // the level 3 games ago
+    if (levelNow > levelThen) return 'up';
+    if (levelNow < levelThen) return 'down';
+    return null;
   } catch (err) {
     console.error('recentGameForm failed:', err.message);
     return null;
