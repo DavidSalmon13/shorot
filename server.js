@@ -185,6 +185,23 @@ const ctx = {
       },
     });
   },
+  // End-of-match rating showdown: per-game rating + OVR before/after, pushed to each player's own
+  // phone. Reads pre-match history, so games must call this BEFORE ctx.recordGameResult (see
+  // server/games/bluff.js). Best-effort: no DB / guests simply get no event. Returns a Promise so
+  // the caller can chain recording off it.
+  async pushGameShowdown(room, roomCode, gameType, participants) {
+    await Promise.all(
+      (participants || []).map(async ({ name, details, rank, fieldSize }) => {
+        const p = room.players.get(name);
+        if (!p || !p.connected) return;
+        const result = await accounts.gameShowdownFor(
+          { userId: p.userId, clientId: p.clientId },
+          { gameType, details, rank, fieldSize }
+        );
+        if (result) emitToPlayer(room, name, 'gameShowdown', { gameType, ...result });
+      })
+    );
+  },
   // server/betting.js only knows userIds; these three wrap its resolution calls to
   // translate back to room names and push a 'betResolved' toast to each affected
   // player's own phone (which may not be whoever triggered the resolution - e.g. the

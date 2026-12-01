@@ -7818,3 +7818,35 @@ body.store-picking [data-player] {
   cursor: pointer;
 }
 .recap-btn-primary { background: #f0a020; color: #1a1200; }
+
+/* --- End-of-game rating showdown --- */
+.rating-showdown { margin: 0.5rem auto 1rem; max-width: 22rem; text-align: center; }
+.rating-showdown.hidden { display: none; }
+.rs-title { font-size: 0.9rem; opacity: 0.8; letter-spacing: 0.02em; }
+.rs-number { font-size: 2.6rem; font-weight: 800; line-height: 1.1; transition: color 0.2s; }
+.rs-number.rs-up { color: #39d353; }
+.rs-number.rs-down { color: #e5534b; }
+.rs-items { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; gap: 0.25rem; }
+.rs-item {
+  display: flex; justify-content: space-between; gap: 0.75rem;
+  padding: 0.3rem 0.6rem; border-radius: 0.5rem; background: rgba(127,127,127,0.12);
+  opacity: 0; transform: translateY(6px); animation: rs-in 0.32s ease forwards;
+}
+.rs-item .rs-pts { font-variant-numeric: tabular-nums; font-weight: 700; }
+.rs-pos .rs-pts { color: #39d353; }
+.rs-neg .rs-pts { color: #e5534b; }
+@keyframes rs-in { to { opacity: 1; transform: none; } }
+
+.rank-flourish { margin-top: 0.75rem; animation: rank-pop 0.5s ease; }
+.rank-flourish-label { font-weight: 800; letter-spacing: 0.08em; }
+.rank-flourish-ovr { font-size: 2rem; font-weight: 900; }
+.rank-flourish-up { color: #f5c518; animation: rank-rise 0.6s ease; }
+.rank-flourish-down { color: #8a8f98; animation: rank-sink 0.6s ease; }
+@keyframes rank-rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rank-sink { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rank-pop { from { transform: scale(0.85); } to { transform: scale(1); } }
+
+/* --- Lobby form arrows --- */
+.lobby-form { margin-left: 0.3rem; font-size: 0.75em; vertical-align: middle; }
+.lobby-form-up { color: #39d353; }
+.lobby-form-down { color: #e5534b; }

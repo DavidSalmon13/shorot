@@ -529,7 +529,7 @@ function buildKickButton(name, pushRight) {
   return btn;
 }
 
-function renderLobby(players, roomHistory, playerStickers, playerSignedIn, playerRatings, playerCosmetics = {}) {
+function renderLobby(players, roomHistory, playerStickers, playerSignedIn, playerRatings, playerCosmetics = {}, playerForm = {}) {
   // First render after a join/reconnect shouldn't animate anyone in — only
   // players who arrive while this client is already sitting in the lobby.
   const isFirstRender = knownLobbyNames === null;
@@ -572,6 +572,15 @@ function renderLobby(players, roomHistory, playerStickers, playerSignedIn, playe
     label.textContent = n === currentHostName ? `${n} (host)` : n;
     li.appendChild(avatar);
     li.appendChild(label);
+    // Form arrow: this player's last 3 rated games all trended the same way (server-computed).
+    const form = playerForm && playerForm[n];
+    if (form === 'up' || form === 'down') {
+      const arrow = document.createElement('span');
+      arrow.className = `lobby-form lobby-form-${form}`;
+      arrow.textContent = form === 'up' ? '▲' : '▼';
+      arrow.title = form === 'up' ? 'In form' : 'Out of form';
+      label.appendChild(arrow);
+    }
     // Equipped cosmetics (frame/name color/title) for signed-in players - a no-op
     // for anyone without any. Done before the mini-card/kick button so the title chip trails
     // the name, not the row's trailing controls.
@@ -670,7 +679,7 @@ function routeFromJoin(res) {
 
   applyWordLanguage(res.wordLanguage);
   applyWordTheme(res.wordTheme);
-  renderLobby(res.players || [], res.roomHistory || [], res.playerStickers || {}, res.playerSignedIn || {}, res.playerRatings || {}, res.playerCosmetics || {});
+  renderLobby(res.players || [], res.roomHistory || [], res.playerStickers || {}, res.playerSignedIn || {}, res.playerRatings || {}, res.playerCosmetics || {}, res.playerForm || {});
   showScreen('lobby');
 }
 
@@ -888,11 +897,11 @@ socket.on('backgroundChanged', ({ background }) => {
   applyBackground(background);
 });
 
-socket.on('lobbyUpdate', ({ players, host, roomHistory, wordLanguage: lang, wordTheme: theme, playerStickers, playerSignedIn, playerRatings, playerCosmetics }) => {
+socket.on('lobbyUpdate', ({ players, host, roomHistory, wordLanguage: lang, wordTheme: theme, playerStickers, playerSignedIn, playerRatings, playerCosmetics, playerForm }) => {
   setHost(host);
   applyWordLanguage(lang);
   applyWordTheme(theme);
-  renderLobby(players, roomHistory, playerStickers, playerSignedIn, playerRatings, playerCosmetics);
+  renderLobby(players, roomHistory, playerStickers, playerSignedIn, playerRatings, playerCosmetics, playerForm || {});
 });
 
 const adminNotice = document.getElementById('admin-notice');

@@ -19,6 +19,7 @@ const bodies = require('./bodies');
 const store = require('./store');
 const { BADGES, publicBadge } = require('./badges');
 const { computeRatings } = require('./ratings');
+const gameRatings = require('./gameRatings');
 const { isValidSticker } = require('./stickers');
 const { logActivity } = require('./activity');
 
@@ -466,19 +467,17 @@ async function setAccountSticker(userId, sticker) {
  * badges: [{ id, emoji, sticker, name, description, earned }], rivals: [...] }
  * (rivals: see rivalries()).
  */
-async function playerCard({ userId, clientId }) {
-  const scope = scopeFor({ userId, clientId });
-  if (!scope) return null;
+/**
+ * Rows computeRatings() consumes: one per recorded game for `scope`, NEWEST first, with its
+ * placement (the share of opponents this player finished ahead of, ties count half) and opponent
+ * count. Teammates (same `team`, e.g. Codenames) aren't opponents, so a team win scores 1 and a
+ * loss 0 instead of being diluted toward 0.5 by "ties" with your own side. Order is details.place
+ * when both rows have one (10 Seconds, whose points don't separate middle waves), else (won,
+ * points) like rivalries(). With no opponent at all the win flag stands in. Shared by playerCard
+ * (the OVR card) and gameShowdownFor (the end-of-match OVR before/after).
+ */
+async function ratingInputRows(scope) {
   const { where, param } = scope;
-  // One row per game played, newest first, with its placement: the share of the
-  // opponents this player finished ahead of (ties count half). Teammates (same
-  // `team`, e.g. Codenames) aren't opponents, so a team win scores 1 and a loss 0
-  // instead of being diluted toward 0.5 by "ties" with your own side. Order is
-  // details.place when both rows have one (10 Seconds, whose points don't separate
-  // middle waves), else (won, points) like rivalries(). With no opponent at all the
-  // win flag stands in. Feeds the rating card (server/ratings.js), which replays the
-  // games oldest first: the old formula up to the switch, then a fixed change per game
-  // (Bluff: per opponent).
   const { rows } = await db.query(
     `SELECT g.game_type,
             g.ended_at,
@@ -509,6 +508,14 @@ async function playerCard({ userId, clientId }) {
       ORDER BY g.ended_at DESC, g.id DESC`,
     [param]
   );
+  return rows;
+}
+
+async function playerCard({ userId, clientId }) {
+  const scope = scopeFor({ userId, clientId });
+  if (!scope) return null;
+  // One row per game played, newest first (see ratingInputRows for the placement/opponents shape).
+  const rows = await ratingInputRows(scope);
   const byGame = {};
   let gamesPlayed = 0;
   let wins = 0;
@@ -594,6 +601,95 @@ async function recentGames({ userId, clientId }, limit = 5) {
     place: Number(r.place) || 0,
     field: Number(r.field) || 0,
   }));
+}
+
+/**
+ * End-of-match rating showdown for one identity: the per-game rating before/after this match with
+ * line items, plus the OVR before/after and whether it crossed a ten (rank up/down). Pure read of
+ * PRIOR history — must run before recordGameResult inserts this match. null when no DB / no scope.
+ * details/rank/fieldSize describe THIS finished match (see server/games/bluff.js finishBluffMatch).
+ */
+async function gameShowdownFor({ userId, clientId }, { gameType, details, rank, fieldSize }) {
+  if (!db.isEnabled()) return null;
+  const scope = scopeFor({ userId, clientId });
+  if (!scope) return null;
+  try {
+    // Per-game rating: this identity's prior matches of gameType, oldest first.
+    const prior = await db.query(
+      `SELECT gp.details
+         FROM game_participants gp
+         JOIN players p ON p.id = gp.player_id
+         JOIN games g   ON g.id = gp.game_id
+        WHERE ${scope.where} AND g.game_type = $2
+        ORDER BY g.ended_at, g.id`,
+      [scope.param, gameType]
+    );
+    const s = gameRatings.spec(gameType);
+    const before = gameRatings.ratingFromMatches(gameType, prior.rows.map((r) => r.details || {}));
+    const { delta, items } = gameRatings.matchDelta(gameType, details);
+    const game = before && s
+      ? {
+          before: before.value,
+          after: gameRatings.HALF(gameRatings.clamp(before.raw + delta, s.min, s.max)),
+          delta,
+          items,
+        }
+      : null;
+
+    // OVR before/after — same rows playerCard feeds computeRatings (newest first → reverse).
+    const rows = await ratingInputRows(scope);
+    const entries = rows.slice().reverse().map((r) => ({
+      gameType: r.game_type,
+      placement: r.placement,
+      opponents: r.opponents,
+      won: r.won,
+      endedAt: r.ended_at,
+    }));
+    const ovrBefore = computeRatings(entries).ovr;
+    const synthetic = {
+      gameType,
+      placement: fieldSize > 1 ? (fieldSize - rank) / (fieldSize - 1) : 0.5,
+      opponents: Math.max(0, fieldSize - 1),
+      won: rank === 1,
+      endedAt: new Date(),
+    };
+    const ovrAfter = computeRatings([...entries, synthetic]).ovr;
+    const ovr = {
+      before: ovrBefore,
+      after: ovrAfter,
+      rankUp: gameRatings.ovrRankBracket(ovrAfter) > gameRatings.ovrRankBracket(ovrBefore),
+      rankDown: gameRatings.ovrRankBracket(ovrAfter) < gameRatings.ovrRankBracket(ovrBefore),
+    };
+    return { game, ovr };
+  } catch (err) {
+    console.error('gameShowdownFor failed:', err.message);
+    return null;
+  }
+}
+
+/** Lobby form arrow for one identity: 'up' | 'down' | null from the last 3 rated games' deltas. */
+async function recentGameForm({ userId, clientId }) {
+  if (!db.isEnabled()) return null;
+  const scope = scopeFor({ userId, clientId });
+  if (!scope) return null;
+  try {
+    const { rows } = await db.query(
+      `SELECT g.game_type, gp.details
+         FROM game_participants gp
+         JOIN players p ON p.id = gp.player_id
+         JOIN games g   ON g.id = gp.game_id
+        WHERE ${scope.where} AND g.game_type = ANY($2)
+        ORDER BY g.ended_at DESC, g.id DESC
+        LIMIT 3`,
+      [scope.param, gameRatings.ratedTypes()]
+    );
+    if (rows.length < 3) return null;
+    const deltas = rows.map((r) => gameRatings.matchDelta(r.game_type, r.details || {}).delta);
+    return gameRatings.formFromDeltas(deltas);
+  } catch (err) {
+    console.error('recentGameForm failed:', err.message);
+    return null;
+  }
 }
 
 function publicUser(u) {
@@ -915,6 +1011,8 @@ module.exports = {
   setAccountSticker,
   playerCardForUser,
   recentGames,
+  gameShowdownFor,
+  recentGameForm,
   startCleanup,
   isBanned,
   deleteUser,
