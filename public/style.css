@@ -5811,8 +5811,47 @@ body:has(.aiof-overlay:not(.hidden)) .store-action-row {
   flex-wrap: wrap;
 }
 
+/* The owned-gag icons scroll horizontally so a big inventory stays reachable instead of
+   overflowing off the left edge of the floating tray. Nested inside the row (not the row itself)
+   so the 🛒 shop button and its upward drop-down panel aren't clipped by the scroll. overflow-y
+   is hidden (not the default auto) with matching padding, so the count badge that sticks up out of
+   each button isn't clipped; the negative margin cancels that padding so the tray's size is
+   unchanged. Scrollbar hidden (touch/trackpad/wheel still scroll); edge fade hints there's more. */
+.store-action-items {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: calc(100vw - 6.5rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 4px;
+  margin: -6px -4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+}
+
+.store-action-items::-webkit-scrollbar {
+  display: none;
+}
+
+/* Docked in the lobby there's room to wrap, so keep the old multi-line layout (no scroll/fade). */
+.store-action-row-docked .store-action-items {
+  flex-wrap: wrap;
+  max-width: 100%;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 .store-action-btn {
   position: relative;
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   padding: 0;

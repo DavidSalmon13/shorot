@@ -73,8 +73,14 @@ function renderTray() {
   } else {
     shopOpen = false;
   }
-  // Highest-value (priciest) consumables first, so the glove leads.
+  // Highest-value (priciest) consumables first, so the glove leads. The icons live in their own
+  // horizontally scrollable strip, so owning more gags than fit on screen scrolls instead of
+  // running the ones past ~5 off the left edge. (The strip is nested, not the whole row, so the
+  // 🛒 shop button and its drop-up panel stay outside the clipping.)
   const owned = [...charges.keys()].sort((a, b) => (catalog.get(b)?.price || 0) - (catalog.get(a)?.price || 0));
+  if (!owned.length) return;
+  const items = document.createElement('div');
+  items.className = 'store-action-items';
   for (const itemId of owned) {
     const item = catalog.get(itemId);
     const btn = document.createElement('button');
@@ -93,8 +99,9 @@ function renderTray() {
       e.stopPropagation();
       onItemTap(itemId);
     });
-    row.appendChild(btn);
+    items.appendChild(btn);
   }
+  row.appendChild(items);
 }
 
 function shopButton() {
