@@ -693,6 +693,18 @@ button.secondary:active:not(:disabled) {
   animation: signedin-glow-pulse 2.2s ease-in-out infinite;
 }
 
+/* Form frame: a solid green (in form) / red (out of form) ring framing the gold signed-in ring.
+   An outline rather than box-shadow so it doesn't fight the gold ring's animated box-shadow;
+   the offset seats it just outside the 2px gold core. */
+.player-avatar-signedin.player-form-up {
+  outline: 3px solid #39d353;
+  outline-offset: 3px;
+}
+.player-avatar-signedin.player-form-down {
+  outline: 3px solid #e5534b;
+  outline-offset: 3px;
+}
+
 .player-emoji.player-avatar-signedin {
   display: inline-flex;
   align-items: center;

@@ -572,9 +572,12 @@ function renderLobby(players, roomHistory, playerStickers, playerSignedIn, playe
     label.textContent = n === currentHostName ? `${n} (host)` : n;
     li.appendChild(avatar);
     li.appendChild(label);
-    // Form arrow: this player's last 3 rated games all trended the same way (server-computed).
+    // Form (server-computed): the player's level trended up/down over their last 3 games. Shown as
+    // a green (in form) / red (out of form) ring just outside the signed-in gold frame, plus a small
+    // arrow by the name for anyone with form (guests, who have no gold frame, still get the arrow).
     const form = playerForm && playerForm[n];
     if (form === 'up' || form === 'down') {
+      if (playerSignedIn && playerSignedIn[n]) avatar.classList.add(`player-form-${form}`);
       const arrow = document.createElement('span');
       arrow.className = `lobby-form lobby-form-${form}`;
       arrow.textContent = form === 'up' ? '▲' : '▼';
