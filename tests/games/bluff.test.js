@@ -258,6 +258,9 @@ test('the match ending resolves global bets once the game is recorded, naming th
 
   await call(host, 'bfSelectLoser', { name: 'Bob' });
   assert.equal(room.phase, 'gameover');
+  // finishBluffMatch now records (and so resolves global bets) only after the showdown
+  // promise settles - a microtask later than the handler's own callback.
+  await flush();
   assert.equal(calls.length, 1);
   assert.equal(calls[0].winnerName, 'Ann', 'Ann is the one player left with cards');
   assert.equal(typeof calls[0].gameId, 'number', 'the fake gameId from ctx.recordGameResult\'s onRecorded');
@@ -524,4 +527,46 @@ test('the payload tells each player who they can call bluff on', async () => {
   assert.equal(last('Dee').bluffTarget, 'Ann');
   assert.equal(last('Bob').bluffTarget, 'Dee', 'skips Cid, who is out');
   assert.equal(last('Cid').bluffTarget, null);
+});
+
+test('finishing a match folds each player\'s tracked rating events into the recorded details', async () => {
+  const { ctx, recordedResults } = createTestCtx();
+  const room = createRoom(ctx, 'AAAA', ['Ann', 'Bob'], { game: 'bluff', phase: 'playing' });
+  room.state.bluff.players = ['Ann', 'Bob'];
+  room.state.bluff.counts = { Ann: 1, Bob: 1 };
+  room.state.bluff.hands = { Ann: ['Ah'], Bob: ['2c'] };
+  room.state.bluff.roundNumber = 1;
+  room.state.bluff.eliminationOrder = [];
+
+  const host = registerGame(bluff, ctx, makeHandlerSocket('AAAA', room.hostName));
+  await call(host, 'bfSelectLoser', { name: 'Bob' });
+  // Recording is deferred behind the showdown promise - let that microtask chain settle.
+  await flush();
+
+  const rec = recordedResults.find((r) => r.gameType === 'bluff');
+  assert.ok(rec, 'the match was recorded');
+  const champ = rec.participants.find((p) => p.won);
+  assert.equal(champ.name, 'Ann');
+  assert.ok(champ.details.rounds >= 1, 'winner survived >=1 round');
+  assert.equal(champ.details.won, true);
+  assert.equal(typeof champ.details.correctCalls, 'number');
+  assert.equal(typeof champ.details.caughtBluffing, 'number');
+});
+
+test('a correct bluff call records correctCalls for the caller and caughtBluffing for the target', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctx } = createTestCtx();
+  const room = callBluffRoom(ctx);
+  const dee = registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Dee'));
+
+  // Dee calls Bob on two Aces; only one A is on the table -> the call is correct.
+  const res = await call(dee, 'bfCallBluff', { ranks: ['A', 'A'] });
+  assert.equal(res.ok, true);
+  assert.equal(res.target, 'Bob');
+
+  t.mock.timers.tick(3000);
+  assert.equal(room.state.bluff.check.present, false);
+  assert.equal(room.state.bluff.ratingEvents.Dee.correctCalls, 1);
+  assert.equal(room.state.bluff.ratingEvents.Bob.caughtBluffing, 1);
+  assert.equal(room.state.bluff.ratingEvents.Dee.wrongCalls, 0);
 });
