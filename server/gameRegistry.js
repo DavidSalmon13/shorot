@@ -43,6 +43,7 @@ const SHARED_SAVED_FIELDS = [
   'phase',
   'hostName',
   'scoreboard',
+  'gameHistory', // last few finished games, for the lobby's History panel (roomStore.js)
   'backgroundImage',
   'wordLanguage',
   'wordTheme',

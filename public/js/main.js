@@ -13,7 +13,7 @@ import { Bluff } from './games/bluff.js';
 import { Warfront } from './games/warfront/index.js';
 import { sfx, haptics, isMuted, toggleMuted } from './fx.js';
 import { screens, showScreen, showGenerating, selectChip } from './shared/dom.js';
-import { renderScoreboard } from './shared/scoreboard.js';
+import { initHistory, setLobbyHistory } from './shared/history.js';
 import { confirmDialog } from './shared/confirmDialog.js';
 import { emojiForName } from './shared/playerEmoji.js';
 import { initAccount, refreshCard, onLockedStickers, openPlayerCard } from './shared/account.js';
@@ -132,8 +132,6 @@ const stickerAnyFileInput = document.getElementById('sticker-any-file-input');
 const stickerError = document.getElementById('sticker-error');
 const scoreboardToggleBtn = document.getElementById('scoreboard-toggle-btn');
 const scoreboardDropdown = document.getElementById('scoreboard-dropdown');
-const scoreboardList = document.getElementById('scoreboard-list');
-const resetScoreboardBtn = document.getElementById('reset-scoreboard-btn');
 const chooseError = document.getElementById('choose-error');
 const chooseImposterBtn = document.getElementById('choose-imposter-btn');
 const chooseCodenamesBtn = document.getElementById('choose-codenames-btn');
@@ -531,7 +529,7 @@ function buildKickButton(name, pushRight) {
   return btn;
 }
 
-function renderLobby(players, scoreboard, playerStickers, playerSignedIn, playerRatings, playerCosmetics = {}) {
+function renderLobby(players, roomHistory, playerStickers, playerSignedIn, playerRatings, playerCosmetics = {}) {
   // First render after a join/reconnect shouldn't animate anyone in — only
   // players who arrive while this client is already sitting in the lobby.
   const isFirstRender = knownLobbyNames === null;
@@ -594,13 +592,7 @@ function renderLobby(players, scoreboard, playerStickers, playerSignedIn, player
   lastLobbyPlayerCount = players.length;
   updateAiofTile();
 
-  const scoreMap = new Map((scoreboard || []).map((e) => [e.name, e.points]));
-  const names = new Set(players);
-  (scoreboard || []).forEach((e) => names.add(e.name));
-  const entries = Array.from(names)
-    .map((name) => ({ name, points: scoreMap.get(name) || 0 }))
-    .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
-  renderScoreboard(scoreboardList, entries);
+  setLobbyHistory(roomHistory || []);
 }
 
 const gameCtx = {
@@ -678,7 +670,7 @@ function routeFromJoin(res) {
 
   applyWordLanguage(res.wordLanguage);
   applyWordTheme(res.wordTheme);
-  renderLobby(res.players || [], res.scoreboard || [], res.playerStickers || {}, res.playerSignedIn || {}, res.playerRatings || {}, res.playerCosmetics || {});
+  renderLobby(res.players || [], res.roomHistory || [], res.playerStickers || {}, res.playerSignedIn || {}, res.playerRatings || {}, res.playerCosmetics || {});
   showScreen('lobby');
 }
 
@@ -742,6 +734,7 @@ scoreboardToggleBtn.addEventListener('click', () => {
   const open = scoreboardDropdown.classList.toggle('open');
   scoreboardToggleBtn.classList.toggle('open', open);
 });
+initHistory({ getClientId });
 
 stickerBtn.addEventListener('click', () => {
   const open = stickerDropdown.classList.toggle('open');
@@ -799,20 +792,6 @@ chooseAllInOrFoldBtn.addEventListener('click', () => {
     }
     AllInOrFold.setAtTable(true);
   });
-});
-
-resetScoreboardBtn.addEventListener('click', async () => {
-  if (!isHost) {
-    flashHostOnly('Only the host can reset the scoreboard');
-    return;
-  }
-  const ok = await confirmDialog('Everyone in this room goes back to zero.', {
-    title: 'Reset the scoreboard?',
-    confirmLabel: 'Reset',
-    danger: true,
-  });
-  if (!ok) return;
-  socket.emit('resetScoreboard', () => {});
 });
 
 renameBtn.addEventListener('click', () => {
@@ -909,11 +888,11 @@ socket.on('backgroundChanged', ({ background }) => {
   applyBackground(background);
 });
 
-socket.on('lobbyUpdate', ({ players, host, scoreboard, wordLanguage: lang, wordTheme: theme, playerStickers, playerSignedIn, playerRatings, playerCosmetics }) => {
+socket.on('lobbyUpdate', ({ players, host, roomHistory, wordLanguage: lang, wordTheme: theme, playerStickers, playerSignedIn, playerRatings, playerCosmetics }) => {
   setHost(host);
   applyWordLanguage(lang);
   applyWordTheme(theme);
-  renderLobby(players, scoreboard, playerStickers, playerSignedIn, playerRatings, playerCosmetics);
+  renderLobby(players, roomHistory, playerStickers, playerSignedIn, playerRatings, playerCosmetics);
 });
 
 const adminNotice = document.getElementById('admin-notice');

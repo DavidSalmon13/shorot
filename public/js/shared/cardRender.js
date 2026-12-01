@@ -65,6 +65,7 @@ export const GAME_LABELS = {
   allinorfold: '🎰 All-In or Fold',
   mindmeld: '🧠 Mind Meld',
   bluff: '🂠 Bluff',
+  warfront: '⚔️ Warfront',
 };
 
 /**

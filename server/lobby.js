@@ -179,6 +179,20 @@ function addScore(room, name, delta) {
   room.scoreboard[name] = (Number(room.scoreboard[name]) || 0) + delta;
 }
 
+const ROOM_HISTORY_MAX = 5;
+
+/**
+ * Records one finished game into the room's History (newest first, capped). Called from
+ * ctx.recordGameResult (server.js). Pure in-room state - works with no database, and
+ * persists via SHARED_SAVED_FIELDS ('gameHistory').
+ */
+function recordRoomGame(room, gameType, winners) {
+  if (!room) return;
+  if (!Array.isArray(room.gameHistory)) room.gameHistory = [];
+  room.gameHistory.unshift({ gameType, endedAt: Date.now(), winners: winners || [] });
+  room.gameHistory.length = Math.min(room.gameHistory.length, ROOM_HISTORY_MAX);
+}
+
 function broadcastLobby(roomCode, room) {
   roomEmit(roomCode, 'lobbyUpdate', {
     players: connectedNames(room),
@@ -189,6 +203,7 @@ function broadcastLobby(roomCode, room) {
     host: room.hostName,
     roomCode,
     scoreboard: scoreboardEntries(room),
+    roomHistory: room.gameHistory || [],
     wordLanguage: room.wordLanguage || 'english',
     wordTheme: room.wordTheme || '',
   });
@@ -244,6 +259,7 @@ function reconnectPayload(room, existing) {
     playerCosmetics: connectedCosmetics(room),
     host: room.hostName,
     scoreboard: scoreboardEntries(room),
+    roomHistory: room.gameHistory || [],
     wordLanguage: room.wordLanguage || 'english',
     wordTheme: room.wordTheme || '',
   };
@@ -881,6 +897,7 @@ module.exports = {
   connectedNames,
   scoreboardEntries,
   addScore,
+  recordRoomGame,
   broadcastLobby,
   setHost,
   resetToLobby,
