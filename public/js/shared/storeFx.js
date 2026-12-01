@@ -115,6 +115,14 @@ const GAGS = {
     haptic: [0, 2000, 70, 380, 70, 480, 450],
     build: buildHim,
   },
+  aura: {
+    ms: () => AURA_MS, // a function: AURA_MS is declared further down
+    avatarClass: 'store-av-aura',
+    caption: (from) => `🌌 ${from} is farming aura.`,
+    sound: () => sfx.aura({ drop: AURA_DROP / 1000, bpm: AURA_BPM }),
+    haptic: () => auraHaptics(),
+    build: buildAura,
+  },
   crown: {
     ms: 5200,
     avatarClass: 'store-av-glow',
@@ -347,6 +355,156 @@ function buildHim(stage, { targetName }) {
         ),
       );
     });
+  }
+}
+
+/**
+ * 🌌 Aura Farming: a phone-sized "aura edit". The screen goes black-and-white behind cinema
+ * bars while your icon slowly zooms in and a heartbeat and riser build up; on the drop
+ * (AURA_DROP, synced to sfx.aura's beat) there's a white flash and the screen shakes, purple
+ * flames roar up around you, light rays spin, lightning crackles, a glitching "AURA" slams in
+ * and a "+AURA" counter races up. The whole app pulses on every kick until a final hit
+ * stamps "+∞ AURA" and 🗿 rises.
+ */
+const AURA_MS = 8000;
+const AURA_DROP = 1600;
+const AURA_BPM = 140;
+const AURA_STEP = 60000 / AURA_BPM / 4; // one 16th note, in ms
+const AURA_END = AURA_DROP + 48 * AURA_STEP; // the final hit, after three bars
+// When the kick lands, in ms: steps 0 and 10 of each of the three bars after the drop.
+const AURA_KICKS = [0, 1, 2].flatMap((bar) => [0, 10].map((s) => AURA_DROP + (bar * 16 + s) * AURA_STEP));
+
+/** A vibration pattern that thumps with the heartbeat, the drop, every kick and the last hit. */
+function auraHaptics() {
+  const hits = [[150, 40], [360, 30], [750, 40], [960, 30], [AURA_DROP, 380]];
+  AURA_KICKS.slice(1).forEach((t) => hits.push([t, 70]));
+  hits.push([AURA_END, 600]);
+  const pattern = [];
+  let now = 0;
+  hits.forEach(([t, len]) => {
+    pattern.push(Math.max(0, Math.round(t - now)), len);
+    now = t + len;
+  });
+  return pattern;
+}
+
+/** A jagged lightning bolt as an inline SVG pointing up; CSS sizes it to the icon. */
+function boltSvg() {
+  const pts = [[20, 100]];
+  for (let i = 1; i <= 6; i++) pts.push([20 + (Math.random() - 0.5) * 28, 100 - (100 * i) / 6]);
+  const d = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const line = (color, width, op) =>
+    `<polyline points="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-opacity="${op}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  return `<svg viewBox="0 0 40 100" preserveAspectRatio="none">${line('#a855f7', 9, 0.45)}${line('#f5edff', 3, 1)}</svg>`;
+}
+
+function buildAura(stage, { targetName }) {
+  const later = (ms, fn) => setTimeout(() => stage.isConnected && fn(), ms);
+
+  // The "edit" look: everything goes black-and-white behind cinema bars.
+  part(stage, 'sfx-aura-mono');
+  part(stage, 'sfx-aura-dim');
+  part(stage, 'sfx-aura-bar sfx-aura-bar-top');
+  part(stage, 'sfx-aura-bar sfx-aura-bar-bottom');
+
+  // Build-up: a faint glow breathing in, and "aura check..." whispered on screen.
+  part(stage, 'sfx-aura-pre-glow');
+  const at = centerOf(targetName);
+  const high = at && at.y < window.innerHeight * 0.5;
+  const pre = part(stage, 'sfx-aura-pre', 'aura check…');
+  pre.style.setProperty('--wy', high ? '72vh' : '26vh');
+
+  // The drop: rays, a pulsing core, roaring flames, sparks and lightning.
+  part(stage, 'sfx-aura-rays');
+  part(stage, 'sfx-aura-core');
+  const fire = part(stage, 'sfx-aura-fire');
+  for (let i = 0; i < 16; i++) {
+    const k = (i / 15) * 2 - 1; // -1 .. 1 across the icon
+    part(fire, 'sfx-aura-flame', '', {
+      '--x': (k * 0.62).toFixed(2),
+      '--r': `${Math.round(k * 22)}deg`,
+      '--h': (1.15 + Math.random() * 0.9 - Math.abs(k) * 0.45).toFixed(2),
+      animationDuration: `${Math.round(380 + Math.random() * 320)}ms`,
+      animationDelay: `${-Math.round(Math.random() * 600)}ms`,
+    });
+  }
+  for (let i = 0; i < 26; i++) {
+    part(stage, 'sfx-aura-spark', '', {
+      '--k': (Math.random() * 1.6 - 0.8).toFixed(2),
+      '--rise': `${Math.round(110 + Math.random() * 160)}px`,
+      animationDelay: `${Math.round(AURA_DROP + Math.random() * (AURA_END - AURA_DROP + 400))}ms`,
+    });
+  }
+  const boltTimes = AURA_KICKS.concat([AURA_DROP + 60, AURA_DROP + 4 * AURA_STEP, AURA_END, AURA_END + 120]);
+  boltTimes.forEach((t) => {
+    const b = part(stage, 'sfx-aura-bolt', '', {
+      '--r': `${Math.round(Math.random() * 360)}deg`,
+      '--len': (1.1 + Math.random() * 0.7).toFixed(2),
+      animationDelay: `${Math.round(t)}ms`,
+    });
+    b.innerHTML = boltSvg();
+  });
+
+  part(stage, 'sfx-aura-flash');
+  part(stage, 'sfx-aura-ring');
+  part(stage, 'sfx-aura-ring sfx-aura-ring-2');
+  part(stage, 'sfx-aura-flash sfx-aura-flash-end');
+  part(stage, 'sfx-aura-ring sfx-aura-ring-end');
+
+  // "AURA" (glitching, with red/cyan split copies) and the counter, above or below the icon.
+  const words = part(stage, 'sfx-aura-words');
+  words.style.setProperty('--wy', high ? '68vh' : '28vh');
+  const title = document.createElement('span');
+  title.className = 'sfx-aura-title';
+  title.textContent = 'AURA';
+  title.setAttribute('data-text', 'AURA');
+  const counter = document.createElement('span');
+  counter.className = 'sfx-aura-count';
+  words.append(title, counter);
+
+  const span = AURA_END - AURA_DROP - 300;
+  later(AURA_DROP + 300, () => {
+    const start = performance.now();
+    const tick = setInterval(() => {
+      if (!stage.isConnected) return clearInterval(tick);
+      const f = Math.min(1, (performance.now() - start) / span);
+      if (f >= 1) {
+        clearInterval(tick);
+        counter.textContent = '+∞ AURA';
+        counter.classList.add('sfx-aura-count-inf');
+        return;
+      }
+      const v = Math.round(100 * Math.pow(10000, f) + Math.random() * 37);
+      counter.textContent = `+${v.toLocaleString('en-US')} AURA`;
+    }, 55);
+  });
+
+  ['🗿', '⚡', '💜', '🗿', '🔥', '⚡'].forEach((g, i) => {
+    part(stage, 'sfx-aura-float', g, {
+      '--k': ((i % 2 ? 1 : -1) * (0.7 + (i % 3) * 0.25)).toFixed(2),
+      animationDelay: `${Math.round(AURA_END + 100 + i * 140)}ms`,
+    });
+  });
+
+  const app = document.querySelector('.app-main');
+  // The whole app punches on the drop, bumps on every kick, and slams on the final hit.
+  if (app && app.animate) {
+    const shake = (k, ms) =>
+      app.animate(
+        [
+          { transform: 'translate(0, 0) scale(1.04)' },
+          { transform: `translate(${-k}px, ${k / 2}px) scale(1.03)` },
+          { transform: `translate(${k}px, ${-k / 2}px) scale(1.02)` },
+          { transform: `translate(${-k / 2}px, ${k / 3}px) scale(1.01)` },
+          { transform: 'translate(0, 0) scale(1)' },
+        ],
+        { duration: ms, easing: 'ease-out' },
+      );
+    later(AURA_DROP, () => shake(16, 600));
+    AURA_KICKS.slice(1).forEach((t) =>
+      later(t, () => app.animate([{ transform: 'scale(1.025)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' })),
+    );
+    later(AURA_END, () => shake(20, 800));
   }
 }
 

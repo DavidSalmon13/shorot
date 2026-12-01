@@ -232,6 +232,212 @@ const N = {
   C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98,
 };
 
+/*
+ * A small phonk kit for the 🌌 Aura Farming gag (sfx.aura): a distorted 808, a pitched 808-style
+ * cowbell with a dotted echo, hats, a clap, a noise riser and a formant "vocal" chop. Each
+ * helper schedules its own nodes `delay` seconds from now, like voice() and noiseBurst().
+ */
+const phonkBuses = new WeakMap(); // AudioContext -> { drive, bell }
+
+function phonkBus(ctx) {
+  let b = phonkBuses.get(ctx);
+  if (b) return b;
+  // The 808 runs into a hard tanh clipper, then a lowpass to tame the fizz: that grit is
+  // what makes it audible on a phone speaker, which can't play the sub itself.
+  const shaper = ctx.createWaveShaper();
+  const curve = new Float32Array(2048);
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i / (curve.length - 1)) * 2 - 1;
+    curve[i] = Math.tanh(x * 7) / Math.tanh(7);
+  }
+  shaper.curve = curve;
+  shaper.oversample = '4x';
+  const driveLp = ctx.createBiquadFilter();
+  driveLp.type = 'lowpass';
+  driveLp.frequency.value = 2200;
+  const driveOut = ctx.createGain();
+  driveOut.gain.value = 0.32;
+  shaper.connect(driveLp);
+  driveLp.connect(driveOut);
+  driveOut.connect(master.input);
+  // The cowbell goes dry to the master plus into a dotted-eighth echo.
+  const bell = ctx.createGain();
+  const echo = ctx.createDelay(1);
+  echo.delayTime.value = (60 / 140) * 0.75;
+  const fb = ctx.createGain();
+  fb.gain.value = 0.32;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.38;
+  bell.connect(master.input);
+  bell.connect(echo);
+  echo.connect(fb);
+  fb.connect(echo);
+  echo.connect(wet);
+  wet.connect(master.input);
+  b = { drive: shaper, bell };
+  phonkBuses.set(ctx, b);
+  return b;
+}
+
+function phonkCtx() {
+  if (muted) return null;
+  const ctx = getAudioCtx();
+  if (!ctx || ctx.state !== 'running' || !master) return null;
+  return ctx;
+}
+
+/** One distorted 808 note; `slideTo` glides the pitch over the last part of the note. */
+function phonk808(freq, { delay = 0, dur = 0.4, peak = 0.9, slideTo = null } = {}) {
+  const ctx = phonkCtx();
+  if (!ctx) return;
+  const t0 = ctx.currentTime + delay;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak, t0 + 0.006);
+  g.gain.setValueAtTime(peak, t0 + dur * 0.6);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  g.connect(phonkBus(ctx).drive);
+  [['sine', 1], ['triangle', 2]].forEach(([type, mult]) => {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    // A tiny downward "punch" at the start of every note, like a tuned 808 kick.
+    osc.frequency.setValueAtTime(freq * mult * 1.6, t0);
+    osc.frequency.exponentialRampToValueAtTime(freq * mult, t0 + 0.04);
+    if (slideTo) {
+      osc.frequency.setValueAtTime(freq * mult, t0 + dur * 0.45);
+      osc.frequency.exponentialRampToValueAtTime(slideTo * mult, t0 + dur);
+    }
+    const og = ctx.createGain();
+    og.gain.value = mult === 1 ? 1 : 0.35;
+    osc.connect(og);
+    og.connect(g);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  });
+}
+
+/** An 808-style cowbell, pitched: two square waves a ~1.48 ratio apart through a bandpass. */
+function cowbell(freq, { delay = 0, dur = 0.2, peak = 0.09, muffled = false } = {}) {
+  const ctx = phonkCtx();
+  if (!ctx) return;
+  const t0 = ctx.currentTime + delay;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = muffled ? freq * 0.9 : freq * 1.7;
+  bp.Q.value = muffled ? 2.5 : 1.1;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(peak, t0 + 0.002);
+  g.gain.exponentialRampToValueAtTime(peak * 0.35, t0 + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  bp.connect(g);
+  g.connect(phonkBus(ctx).bell);
+  [1, 1.48].forEach((m) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.value = freq * m;
+    osc.connect(bp);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  });
+}
+
+function phonkKick(delay, peak = 0.75) {
+  voice({ freq: 170, freqEnd: 42, type: 'sine', dur: 0.3, peak, delay });
+  noiseBurst({ dur: 0.02, peak: 0.18, hp: 1500, lp: 6000, delay });
+}
+
+function phonkHat(delay, peak = 0.05, open = false) {
+  noiseBurst({ dur: open ? 0.16 : 0.032, peak, hp: 7500, lp: 15000, delay });
+}
+
+function phonkClap(delay) {
+  [0, 0.011, 0.022].forEach((d) => noiseBurst({ dur: 0.02, peak: 0.22, hp: 900, lp: 4200, q: 1.4, delay: delay + d }));
+  noiseBurst({ dur: 0.18, peak: 0.16, hp: 1100, lp: 3800, q: 1.2, delay: delay + 0.033 });
+}
+
+/** Filtered noise swelling up into the drop (its own buffer: it outlasts the shared 1s one). */
+function phonkRiser(delay, dur) {
+  const ctx = phonkCtx();
+  if (!ctx) return;
+  const t0 = ctx.currentTime + delay;
+  const len = Math.floor(ctx.sampleRate * dur);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.Q.value = 1.6;
+  bp.frequency.setValueAtTime(250, t0);
+  bp.frequency.exponentialRampToValueAtTime(7000, t0 + dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.01, t0);
+  g.gain.exponentialRampToValueAtTime(0.22, t0 + dur - 0.02);
+  g.gain.linearRampToValueAtTime(0, t0 + dur);
+  src.connect(bp);
+  bp.connect(g);
+  g.connect(master.input);
+  src.start(t0);
+  src.stop(t0 + dur + 0.02);
+}
+
+/**
+ * A pitched-down, gritty "vocal" chop made from formants: a buzzy source through three
+ * bandpass filters whose frequencies glide between vowels. `syllables` are
+ * { at, dur, pitch, from: [f1, f2, f3], to: [f1, f2, f3] }, times relative to `delay`.
+ */
+function phonkVox(delay, syllables, peak = 0.5) {
+  const ctx = phonkCtx();
+  if (!ctx) return;
+  const base = ctx.currentTime + delay;
+  syllables.forEach(({ at, dur, pitch, pitchEnd, from, to }) => {
+    const t0 = base + at;
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, t0);
+    out.gain.exponentialRampToValueAtTime(peak, t0 + 0.03);
+    out.gain.setValueAtTime(peak, t0 + dur * 0.7);
+    out.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    out.connect(master.input);
+    const src = ctx.createGain();
+    [['sawtooth', 1, 0], ['square', 0.5, 7]].forEach(([type, mult, detune]) => {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.detune.value = detune;
+      osc.frequency.setValueAtTime(pitch * mult, t0);
+      osc.frequency.exponentialRampToValueAtTime((pitchEnd || pitch) * mult, t0 + dur);
+      osc.connect(src);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    });
+    [[0, 1], [1, 0.55], [2, 0.3]].forEach(([i, gain]) => {
+      const f = ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.Q.value = 9;
+      f.frequency.setValueAtTime(from[i], t0);
+      f.frequency.linearRampToValueAtTime(to[i], t0 + dur * 0.8);
+      const fg = ctx.createGain();
+      fg.gain.value = gain * 2.2;
+      src.connect(f);
+      f.connect(fg);
+      fg.connect(out);
+    });
+  });
+}
+
+// "AU-RA": an "ah" sliding into "oo", then an "r" opening into a long "ah", pitched low.
+function auraVox(delay, peak) {
+  phonkVox(
+    delay,
+    [
+      { at: 0, dur: 0.3, pitch: 116, pitchEnd: 110, from: [780, 1180, 2500], to: [420, 880, 2300] },
+      { at: 0.31, dur: 0.55, pitch: 104, pitchEnd: 87, from: [460, 1250, 1650], to: [800, 1220, 2500] },
+    ],
+    peak,
+  );
+}
+
 export const sfx = {
   // Fires on every button tap, so it stays quiet and crisp: a filtered noise tick with a
   // tiny pitched blip underneath, like a soft mechanical key.
@@ -449,6 +655,61 @@ export const sfx = {
       [466, 587, 698].forEach((f) => voice({ freq: f, type: 'sawtooth', dur: d, hold: d * 0.6, peak: 0.05, fat: 14, cutoff: 3200, delay: t }));
     });
     [523, 659, 784, 1046].forEach((f) => voice({ freq: f, type: 'triangle', dur: 1.8, attack: 0.25, peak: 0.05, delay: 4.6 }));
+  },
+  // 🌌 Aura Farming: an original drift-phonk beat at 140 BPM. A riser and muffled cowbell
+  // pickups build up to `drop` seconds in, then a boom and an "AU-RA" chop, and three bars of
+  // cowbell lead, distorted 808, half-time clap and hats (with a roll), then a final hit
+  // and slide-down. storeFx.js times the visuals to the same `drop` and tempo.
+  aura({ drop = 1.6, bpm = 140 } = {}) {
+    const S = 60 / bpm / 4; // one 16th note
+    const F = { C5: 523.25, Eb5: 622.25, F5: 698.46, G5: 783.99, Ab5: 830.61, Bb5: 932.33 };
+    const B = { Eb2: 77.78, F2: 87.31, Ab2: 103.83, C3: 130.81 };
+
+    // Build-up: a heartbeat, a riser that cuts out one 16th before the drop, a low swell,
+    // and three muffled cowbell pickups.
+    [0.15, 0.36, 0.75, 0.96].forEach((t, i) => voice({ freq: 70, freqEnd: 38, dur: 0.22, peak: i % 2 ? 0.35 : 0.5, delay: t }));
+    phonkRiser(0.05, drop - S - 0.05);
+    slide(41, 82, drop - 0.05, { type: 'sawtooth', gain: 0.035, delay: 0.05 });
+    [[F.C5, 3], [F.Eb5, 2], [F.F5, 1]].forEach(([f, n]) => cowbell(f, { delay: drop - n * S, dur: 0.1, peak: 0.06, muffled: true }));
+
+    // The drop: a sub boom, a crash and the "AU-RA" chop.
+    voice({ freq: 90, freqEnd: 28, type: 'sine', dur: 1.5, peak: 0.6, delay: drop });
+    noise(0.9, { gain: 0.4, delay: drop, freq: 380 });
+    noise(1.3, { gain: 0.16, delay: drop, freq: 6000, type: 'highpass' });
+    auraVox(drop, 0.42);
+
+    // Three bars: lead A, B, A. [step, note] for the cowbell; [step, note, length, slide] for the 808.
+    const lead = [
+      [[0, 'F5'], [3, 'F5'], [6, 'Ab5'], [8, 'G5'], [10, 'F5'], [12, 'Eb5'], [14, 'C5']],
+      [[0, 'F5'], [3, 'F5'], [6, 'Ab5'], [8, 'Bb5'], [10, 'Ab5'], [11, 'G5'], [12, 'F5'], [14, 'Eb5']],
+    ];
+    const bass = [
+      [0, 'F2', 6],
+      [6, 'F2', 4],
+      [10, 'Ab2', 4],
+      [14, 'C3', 2, 'F2'],
+    ];
+    for (let bar = 0; bar < 3; bar++) {
+      const t = drop + bar * 16 * S;
+      lead[bar % 2].forEach(([s, n]) => cowbell(F[n], { delay: t + s * S, dur: 0.24 }));
+      bass.forEach(([s, n, len, to]) => phonk808(B[n], { delay: t + s * S, dur: len * S, slideTo: to ? B[to] : null }));
+      [0, 10].forEach((s) => phonkKick(t + s * S));
+      phonkClap(t + 8 * S);
+      for (let s = 0; s < 16; s += 2) {
+        if (bar === 1 && s >= 12) continue; // the roll below
+        phonkHat(t + s * S, s % 4 ? 0.035 : 0.055, s === 6);
+      }
+      if (bar === 1) for (let r = 0; r < 8; r++) phonkHat(t + (12 + r / 2) * S, 0.03 + r * 0.006);
+    }
+    auraVox(drop + 32 * S, 0.3); // the chop again at the top of bar 3
+
+    // The final hit: everything at once, then the 808 slides all the way down.
+    const end = drop + 48 * S;
+    phonkKick(end, 0.85);
+    phonk808(B.F2, { delay: end, dur: 1.3, slideTo: 36 });
+    voice({ freq: 80, freqEnd: 26, type: 'sine', dur: 1.3, peak: 0.55, delay: end });
+    noise(1.2, { gain: 0.18, delay: end, freq: 6000, type: 'highpass' });
+    cowbell(F.F5, { delay: end, dur: 0.5, peak: 0.1 });
   },
   // A royal fanfare with a shimmer on top.
   royal() {
