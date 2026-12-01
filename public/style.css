@@ -1228,6 +1228,88 @@ button.secondary:active:not(:disabled) {
   text-transform: uppercase;
 }
 
+/* Lobby Game History panel (js/shared/history.js) - replaces the old scoreboard list. */
+.history-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+}
+
+.history-tabs {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.history-tab {
+  flex: 1;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--glass-bg);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.history-tab.history-tab-active {
+  background: var(--glass-bg-strong);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--glass-bg-strong);
+  border: 2px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 0.45rem 0.7rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.history-game {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.history-detail {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.history-time {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.history-empty {
+  list-style: none;
+  padding: 0.8rem 0.4rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
 /* Rows get a rank badge; the top three are gold / silver / bronze. */
 .scoreboard-list {
   margin: 0;

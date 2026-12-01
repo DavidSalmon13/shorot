@@ -42,6 +42,10 @@ function createRoomState() {
     // see server/games/bluff.js createState and server/betting.js createState).
     // Shared scoreboard: name -> total points (survives disconnect/rejoin by name)
     scoreboard: {},
+    // Last few finished games in this room (newest first, capped), for the lobby's History
+    // panel. Each entry: { gameType, endedAt, winners: [name, ...] }. See ctx.recordGameResult
+    // (server.js) / recordRoomGame (server/lobby.js).
+    gameHistory: [],
     backgroundImage: null,
     // Per-game namespaced state. As each game migrates off its flat prefix, its fields
     // move under state[gameId] (populated by gameRegistry.initGameState); see

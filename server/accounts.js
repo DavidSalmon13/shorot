@@ -553,6 +553,49 @@ async function playerCard({ userId, clientId }) {
   };
 }
 
+/**
+ * The last `limit` games this identity (account, or this guest device) played, newest first,
+ * for the lobby's "My games" History tab. Each row: { gameType, endedAt, won, points, place,
+ * field } - `place`/`field` give "2nd of 5"; `won` gives "You won". Placement compares to the
+ * other participants the same way playerCard()/rivalries() do (details.place when both have one,
+ * else (won, points)). Returns [] when there's no scope (no account, no clientId).
+ */
+async function recentGames({ userId, clientId }, limit = 5) {
+  const scope = scopeFor({ userId, clientId });
+  if (!scope) return [];
+  const { where, param } = scope;
+  const { rows } = await db.query(
+    `SELECT g.game_type,
+            g.ended_at,
+            coalesce(gp.won, false) AS won,
+            gp.points,
+            (SELECT count(*) FROM game_participants t WHERE t.game_id = g.id)::int AS field,
+            (1 + (SELECT count(*) FROM game_participants t
+                    WHERE t.game_id = g.id AND t.player_id <> gp.player_id
+                      AND CASE
+                            WHEN gp.details->>'place' IS NOT NULL AND t.details->>'place' IS NOT NULL
+                              THEN (t.details->>'place')::numeric < (gp.details->>'place')::numeric
+                            ELSE (coalesce(t.won, false), t.points) > (coalesce(gp.won, false), gp.points)
+                          END)
+            )::int AS place
+       FROM game_participants gp
+       JOIN players p ON p.id = gp.player_id
+       JOIN games g   ON g.id = gp.game_id
+      WHERE ${where}
+      ORDER BY g.ended_at DESC, g.id DESC
+      LIMIT $2`,
+    [param, limit]
+  );
+  return rows.map((r) => ({
+    gameType: r.game_type,
+    endedAt: r.ended_at,
+    won: r.won === true,
+    points: Number(r.points) || 0,
+    place: Number(r.place) || 0,
+    field: Number(r.field) || 0,
+  }));
+}
+
 function publicUser(u) {
   return {
     id: String(u.id),
@@ -604,7 +647,8 @@ function registerAccountRoutes(app) {
       // null (not 0) when there's nothing to show - no account, or betting disabled -
       // so the client can tell "no wallet" apart from "an empty one".
       const balance = user && betting.isEnabled() ? await betting.getBalance(user.id) : null;
-      res.json({ enabled: signInEnabled(), user: user ? selfUser(user) : null, card, balance });
+      const recent = await recentGames({ userId: user && user.id, clientId: cleanClientId(req.query.clientId) });
+      res.json({ enabled: signInEnabled(), user: user ? selfUser(user) : null, card, balance, recentGames: recent });
     } catch (err) {
       console.error('GET /api/me failed:', err.message);
       res.status(500).json({ ok: false, error: 'Could not load your card' });
@@ -870,6 +914,7 @@ module.exports = {
   userFromSocket,
   setAccountSticker,
   playerCardForUser,
+  recentGames,
   startCleanup,
   isBanned,
   deleteUser,

@@ -22,6 +22,7 @@ const {
   connectedNames,
   scoreboardEntries,
   addScore,
+  recordRoomGame,
   broadcastLobby,
   attachToRoom,
   registerBackgroundRoutes,
@@ -149,6 +150,8 @@ const ctx = {
   recordGameResult(room, gameType, participants, { onRecorded } = {}) {
     const winners = participants.filter((p) => p.won).map((p) => p.name);
     logActivity('result', `${gameType} finished${winners.length ? ` - won: ${winners.join(', ')}` : ''}`);
+    // Lobby History panel: remember this game in the room (newest first, capped).
+    recordRoomGame(room, gameType, winners);
     const roomCode = [...rooms.entries()].find(([, r]) => r === room)?.[0] || '';
     // Recap video: reads the room now, while it still holds the finished game's state.
     recaps.onGameResult({ room, roomCode, gameType, participants });
