@@ -178,6 +178,12 @@ pipeline; only the art and sound differ.
 
 ## Buying, owning, equipping
 
+- **Getting there**: the lobby's 🛍️ **Store** button (shown wherever the Store is on) opens the
+  account page straight on its Store tab (`/account.html?tab=store`; add `&section=onetime` to land on
+  that section). A guest lands on the sign-in prompt there.
+- **Sections**: the Store tab is split into two section tabs: **♾️ Lifetime** (permanent cosmetics)
+  and **🎯 One-time** (consumable gags). They are defined by `STORE_SECTIONS` in
+  `public/js/account-page.js`, so adding a section is one entry there.
 - **Buy**: from the Store tab, tap Buy on an item you can afford. The stake is debited atomically — a
   purchase either fully happens (tokens out, item in your inventory) or not at all. Your balance pill
   updates immediately.

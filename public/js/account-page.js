@@ -51,6 +51,8 @@ const tabStoreEl = document.getElementById('tab-store');
 const storeBalanceEl = document.getElementById('store-balance');
 const storeGridEl = document.getElementById('store-grid');
 const storeErrorEl = document.getElementById('store-error');
+const storeTabsEl = document.getElementById('store-tabs');
+const storeHintEl = document.getElementById('store-section-hint');
 
 function getClientId() {
   return localStorage.getItem('imposterClientId') || '';
@@ -68,6 +70,24 @@ let allStickers = [];
 let myAccountSticker = null;
 // Store (docs/specs/store-specs.md): { items, inventory, equipped, balance } or null.
 let storeData = null;
+
+// Store sections, one tab each. To add a section later, add an entry here with a `match`
+// that picks its items from the catalog.
+const STORE_SECTIONS = [
+  {
+    id: 'lifetime',
+    label: '♾️ Lifetime',
+    hint: 'Buy once, keep forever. Equip and switch them for free.',
+    match: (item) => item.type === 'cosmetic',
+  },
+  {
+    id: 'onetime',
+    label: '🎯 One-time',
+    hint: 'Each one plays once in a room. Stock up and use them during games.',
+    match: (item) => item.type === 'consumable',
+  },
+];
+let storeSection = STORE_SECTIONS[0].id;
 
 async function loadGoogleScript() {
   if (window.google && window.google.accounts) return;
@@ -245,6 +265,32 @@ function switchTab(tab) {
 
 tabsEl.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
+// The lobby's Store button links to /account.html?tab=store (optionally &section=onetime).
+const urlParams = new URLSearchParams(window.location.search);
+const wantsStore = urlParams.get('tab') === 'store';
+if (STORE_SECTIONS.some((s) => s.id === urlParams.get('section'))) storeSection = urlParams.get('section');
+
+function renderStoreTabs() {
+  storeTabsEl.innerHTML = '';
+  for (const section of STORE_SECTIONS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(section.id === storeSection));
+    btn.className = section.id === storeSection ? 'active' : '';
+    btn.textContent = section.label;
+    btn.addEventListener('click', () => {
+      if (storeSection === section.id) return;
+      storeSection = section.id;
+      storeError('');
+      renderStore();
+    });
+    storeTabsEl.appendChild(btn);
+  }
+  const current = STORE_SECTIONS.find((s) => s.id === storeSection);
+  storeHintEl.textContent = current ? current.hint : '';
+}
+
 function storeError(msg) {
   storeErrorEl.textContent = msg || '';
   storeErrorEl.classList.toggle('hidden', !msg);
@@ -264,6 +310,7 @@ async function loadStore() {
     storeData = data;
     tabsEl.classList.remove('hidden');
     renderStore();
+    if (wantsStore) switchTab('store');
     applyCardCosmetics();
   } catch (err) {
     tabsEl.classList.add('hidden');
@@ -331,8 +378,10 @@ function previewButton(item) {
 function renderStore() {
   if (!storeData) return;
   storeBalanceEl.textContent = `🪙 ${storeData.balance} token${storeData.balance === 1 ? '' : 's'}`;
+  renderStoreTabs();
   storeGridEl.innerHTML = '';
-  for (const item of storeData.items) {
+  const section = STORE_SECTIONS.find((s) => s.id === storeSection) || STORE_SECTIONS[0];
+  for (const item of storeData.items.filter(section.match)) {
     const owned = inventoryCount(item.id) > 0;
     const card = document.createElement('div');
     card.className = 'store-card' + (owned ? ' store-card-owned' : '');

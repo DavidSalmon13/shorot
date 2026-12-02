@@ -1347,6 +1347,35 @@
   .cosmetic-frame { box-shadow: 0 0 0 2px #0a0a12, 0 0 0 5px var(--frame-c, #ffcf3f), 0 0 16px 3px var(--frame-c, #ffcf3f); }
 }
 
+/* Store sections (Lifetime / One-time): a pill switch above the grid. */
+:where(:root[data-theme="afterglow"]) .store-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 6px 0 8px;
+  border-radius: 999px;
+  background: var(--ag-glass);
+  border: 1px solid var(--ag-line);
+}
+:where(:root[data-theme="afterglow"]) .store-tabs button {
+  flex: 1;
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-family: var(--font);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+:where(:root[data-theme="afterglow"]) .store-tabs button.active {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+:where(:root[data-theme="afterglow"]) .store-section-hint { font-size: 0.82rem; margin: 0 0 12px; }
+
 /* Store tab on the account page. */
 :where(:root[data-theme="afterglow"]) .store-grid {
   display: grid;

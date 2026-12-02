@@ -14,6 +14,7 @@ import { sfx, haptics } from '../fx.js';
 import { setTokenBalance } from './tokens.js';
 
 const cardBtn = document.getElementById('card-btn');
+const storeBtn = document.getElementById('store-btn');
 const adminBtn = document.getElementById('admin-btn');
 
 const TOAST_MS = 6000;
@@ -250,12 +251,23 @@ export async function initAccount(clientIdGetter, socket) {
   adminBtn.addEventListener('click', () => {
     window.location.href = '/admin';
   });
+  // Straight to the account page's Store tab (a guest lands on the sign-in prompt there).
+  storeBtn.addEventListener('click', () => {
+    window.location.href = '/account.html?tab=store';
+  });
 
   try {
     const res = await fetch('/api/auth/config');
     const config = await res.json();
     historyEnabled = !!config.history;
     if (config.enabled) cardBtn.classList.remove('hidden');
+    // Store button only where the server has the Store turned on.
+    if (config.enabled) {
+      fetch('/api/store')
+        .then((r) => r.json())
+        .then((s) => storeBtn.classList.toggle('hidden', !s.enabled))
+        .catch(() => {});
+    }
     // Load up front: badge pop-ups need to know whether we're signed in, and the
     // sticker picker needs the locks.
     await refreshCard();
