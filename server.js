@@ -100,9 +100,13 @@ app.use('/images/stickers', express.static(CUSTOM_STICKERS_DIR));
 const recaps = createRecaps({ dataDir: DATA_DIR, roomEmit, getGame, log: logActivity, renderer: recapRenderer });
 recaps.registerRoutes(app);
 
-// Clean URL for the privacy policy (public/privacy.html) — used in the app store listing.
+// Clean URLs for the policy pages (public/privacy.html, public/terms.html) — used in the
+// app store listing and linked from each other.
 app.get('/privacy', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
+});
+app.get('/terms', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'terms.html'));
 });
 
 app.get('/api/stickers', (req, res) => {
