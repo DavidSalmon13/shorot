@@ -73,6 +73,11 @@ app.get(['/', '/index.html'], (req, res) => {
 // guessing they're still fresh. Images and fonts keep the default heuristic caching.
 const REVALIDATE_RE = /\.(html|js|css|webmanifest)$/;
 app.use(express.static(path.join(__dirname, 'public'), {
+  // `dotfiles: 'allow'` lets /.well-known/assetlinks.json be served — the Digital Asset
+  // Links file that pairs the Google Play (TWA) wrapper with this domain so the installed
+  // app runs full-screen with no browser address bar. Fill in the signing-key SHA-256 in
+  // public/.well-known/assetlinks.json after generating the Android package.
+  dotfiles: 'allow',
   setHeaders(res, filePath) {
     if (REVALIDATE_RE.test(filePath)) res.set('Cache-Control', 'no-cache');
   },
@@ -93,6 +98,11 @@ app.use('/images/stickers', express.static(CUSTOM_STICKERS_DIR));
 // Recap videos of finished games (docs/specs/recap-videos-specs.md). Off unless RECAPS_ENABLED=true.
 const recaps = createRecaps({ dataDir: DATA_DIR, roomEmit, getGame, log: logActivity, renderer: recapRenderer });
 recaps.registerRoutes(app);
+
+// Clean URL for the privacy policy (public/privacy.html) — used in the app store listing.
+app.get('/privacy', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
+});
 
 app.get('/api/stickers', (req, res) => {
   res.json({ stickers: stickerFiles() });

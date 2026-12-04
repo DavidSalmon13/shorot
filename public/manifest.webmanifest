@@ -1,6 +1,8 @@
 {
   "name": "Shorot",
   "short_name": "Shorot",
+  "lang": "en",
+  "categories": ["games", "entertainment"],
   "description": "Same-room party game night: Imposter, Codenames, 10 Seconds, Menifot and more.",
   "start_url": "/",
   "scope": "/",
