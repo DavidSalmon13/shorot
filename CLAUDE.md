@@ -52,6 +52,10 @@ Requires Node >=18. Environment variables (see `.env.example`):
   animation when ready (the drawn one plays until then, or with no clip). The five rivals are generic,
   not the real room (the clip is cached once per sticker).
   All share `server/gagVideos.js`. Don't reword prompts to get past fal's content check.
+  `DISABLE_SPANK_GAG=true` drops the 🍑 Spanking gag from the Store catalog entirely
+  (`server/store/catalog.js` filters it out, so it can't be bought and `getItem('spank')`
+  returns null) — used for the Google Play build, where its photo-realistic output trips
+  app-store mature-content policies. Other gags are unaffected.
 - `RECAPS_ENABLED` — `true` turns on recap videos: a short video of each finished game
   (`server/recaps/`, templates in `recaps/templates/`, spec `docs/specs/recap-videos-specs.md`),
   rendered by the HyperFrames CLI in a child process and cached in `DATA_DIR/recaps` for 24 h.
@@ -79,7 +83,10 @@ Requires Node >=18. Environment variables (see `.env.example`):
   search/rename/ban/delete, device bans (enforced on `join` and Google sign-in)
   and recent game history, plus a Messages tab listing what players sent through the
   header's 💡 suggestion box (`server/suggestions.js`, `public/js/shared/suggestionBox.js`,
-  stored in Postgres - needs `DATABASE_URL`).
+  stored in Postgres - needs `DATABASE_URL`), and a Reports tab for content reports: any
+  player can flag another with the ⚑ control on their lobby row (`server/reports.js`,
+  `/api/reports`, stored in Postgres), which the admin marks handled or deletes — the
+  user-generated-content reporting path app stores require.
 
 ## Architecture
 

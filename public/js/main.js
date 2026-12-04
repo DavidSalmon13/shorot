@@ -529,6 +529,52 @@ function buildKickButton(name, pushRight) {
   return btn;
 }
 
+// A ⚑ Report control on each player row (every player, for anyone but themselves). App-store
+// user-generated-content policy requires a way to flag another player's uploaded sticker/photo
+// or behaviour; this POSTs to /api/reports, where it lands for the admin's Reports tab.
+function buildReportButton(name, sticker, pushRight) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'lobby-report-btn';
+  if (pushRight) btn.style.marginLeft = 'auto';
+  btn.title = `Report ${name}`;
+  btn.setAttribute('aria-label', `Report ${name} for objectionable content`);
+  btn.textContent = '⚑';
+  btn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const ok = await confirmDialog(
+      `Report ${name} for an offensive photo, sticker, or behaviour? Our team reviews every report.`,
+      { title: `Report ${name}?`, confirmLabel: 'Report', danger: true }
+    );
+    if (!ok) return;
+    try {
+      const res = await fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          reportedName: name,
+          reportedSticker: sticker || '',
+          reporterName: myName || '',
+          room: myRoomCode || '',
+          clientId: getClientId(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        alert((data && data.error) || 'Could not send the report');
+        return;
+      }
+      btn.textContent = '✓';
+      btn.disabled = true;
+      btn.title = `Reported ${name}`;
+    } catch {
+      alert('Could not reach the server');
+    }
+  });
+  return btn;
+}
+
 function renderLobby(players, roomHistory, playerStickers, playerSignedIn, playerRatings, playerCosmetics = {}, playerForm = {}) {
   // First render after a join/reconnect shouldn't animate anyone in — only
   // players who arrive while this client is already sitting in the lobby.
@@ -590,7 +636,10 @@ function renderLobby(players, roomHistory, playerStickers, playerSignedIn, playe
     applyCosmetics({ avatar, name: label, row: li }, playerCosmetics && playerCosmetics[n]);
     const rating = playerSignedIn && playerSignedIn[n] && playerRatings && playerRatings[n];
     if (rating) li.appendChild(buildMiniCard(n, rating, sticker));
-    if (isHost && n !== myName) li.appendChild(buildKickButton(n, !rating));
+    // Report control takes the push-right the kick button used to own, so it's the first
+    // trailing control; the kick button (host-only) then follows without its own push.
+    if (n !== myName) li.appendChild(buildReportButton(n, sticker, !rating));
+    if (isHost && n !== myName) li.appendChild(buildKickButton(n, false));
     lobbyList.appendChild(li);
   });
   lobbyCount.textContent = `${players.length} joined`;

@@ -1060,7 +1060,8 @@ button.secondary:active:not(:disabled) {
 }
 
 /* Host-only "remove from room" button at the end of a lobby row. */
-.lobby-kick-btn {
+.lobby-kick-btn,
+.lobby-report-btn {
   flex: none;
   width: 2rem;
   height: 2rem;
@@ -1082,6 +1083,26 @@ button.secondary:active:not(:disabled) {
 .lobby-kick-btn:hover {
   color: #ff9aa4;
   border-color: #ff9aa4;
+}
+
+/* Report control: present on every row, so it sits quieter than the destructive kick
+   until hovered, when it warms to amber. */
+.lobby-report-btn {
+  opacity: 0.55;
+  font-size: 0.8rem;
+}
+
+.lobby-report-btn:hover {
+  opacity: 1;
+  color: #ffc864;
+  border-color: #ffc864;
+}
+
+.lobby-report-btn:disabled {
+  opacity: 1;
+  color: var(--lime, #c6ff5e);
+  border-color: currentColor;
+  cursor: default;
 }
 
 /* Mini rating card at the end of a signed-in player's lobby row - same tier colours
@@ -8243,3 +8264,27 @@ body.store-picking [data-player] {
 .lobby-form { margin-left: 0.3rem; font-size: 0.75em; vertical-align: middle; }
 .lobby-form-up { color: #39d353; }
 .lobby-form-down { color: #e5534b; }
+
+/* --- Taki (functional baseline; polish in taki-plan Step 10) --- */
+#tk-opponents { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 0.75rem 0; }
+.tk-seat { padding: 0.4rem 0.6rem; border-radius: 0.5rem; background: rgba(0,0,0,0.15); text-align: center; min-width: 4.5rem; }
+.tk-seat-active { outline: 2px solid #39d353; }
+.tk-seat-name { font-weight: 600; font-size: 0.85rem; }
+.tk-seat-count { font-size: 0.8rem; opacity: 0.85; }
+.tk-center { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; margin: 0.75rem 0; }
+.tk-turn { font-weight: 600; }
+.tk-hand { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; margin-top: 0.75rem; }
+.tk-card {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.6rem; height: 3.6rem; border-radius: 0.45rem; font-weight: 700; font-size: 0.95rem;
+  color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.35); user-select: none;
+}
+.tk-card-lg { width: 3.4rem; height: 4.8rem; font-size: 1.1rem; }
+.tk-red { background: #d7263d; }
+.tk-yellow { background: #e0a800; }
+.tk-green { background: #2e9e4f; }
+.tk-blue { background: #2566c7; }
+.tk-wild { background: linear-gradient(135deg,#d7263d 0%,#e0a800 33%,#2e9e4f 66%,#2566c7 100%); }
+.tk-card.tk-playable { cursor: pointer; outline: 2px solid #39d353; transform: translateY(-4px); transition: transform 0.1s; }
+.tk-card.tk-playable:hover { transform: translateY(-8px); }
+#tk-draw-btn { margin-top: 0.3rem; }

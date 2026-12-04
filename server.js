@@ -39,6 +39,7 @@ const betting = require('./server/betting');
 const store = require('./server/store');
 const admin = require('./server/admin');
 const suggestions = require('./server/suggestions');
+const reports = require('./server/reports');
 const spankConsent = require('./server/spankConsent');
 const { logActivity } = require('./server/activity');
 const { createRecaps } = require('./server/recaps');
@@ -73,6 +74,11 @@ app.get(['/', '/index.html'], (req, res) => {
 // guessing they're still fresh. Images and fonts keep the default heuristic caching.
 const REVALIDATE_RE = /\.(html|js|css|webmanifest)$/;
 app.use(express.static(path.join(__dirname, 'public'), {
+  // `dotfiles: 'allow'` lets /.well-known/assetlinks.json be served — the Digital Asset
+  // Links file that pairs the Google Play (TWA) wrapper with this domain so the installed
+  // app runs full-screen with no browser address bar. Fill in the signing-key SHA-256 in
+  // public/.well-known/assetlinks.json after generating the Android package.
+  dotfiles: 'allow',
   setHeaders(res, filePath) {
     if (REVALIDATE_RE.test(filePath)) res.set('Cache-Control', 'no-cache');
   },
@@ -93,6 +99,15 @@ app.use('/images/stickers', express.static(CUSTOM_STICKERS_DIR));
 // Recap videos of finished games (docs/specs/recap-videos-specs.md). Off unless RECAPS_ENABLED=true.
 const recaps = createRecaps({ dataDir: DATA_DIR, roomEmit, getGame, log: logActivity, renderer: recapRenderer });
 recaps.registerRoutes(app);
+
+// Clean URLs for the policy pages (public/privacy.html, public/terms.html) — used in the
+// app store listing and linked from each other.
+app.get('/privacy', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
+});
+app.get('/terms', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'terms.html'));
+});
 
 app.get('/api/stickers', (req, res) => {
   res.json({ stickers: stickerFiles() });
@@ -272,6 +287,7 @@ initLobby({
 });
 admin.registerAdminRoutes(app, { ctx });
 suggestions.registerSuggestionRoutes(app);
+reports.registerReportRoutes(app);
 
 io.on('connection', (socket) => {
   socket.emit('serverBuild', SERVER_BUILD);
