@@ -140,6 +140,7 @@
         <button type="button" data-tab="users">Users</button>
         <button type="button" data-tab="games">Games</button>
         <button type="button" data-tab="messages">Messages</button>
+        <button type="button" data-tab="reports">Reports</button>
       </nav>
 
       <!-- Live -->
@@ -239,6 +240,15 @@
         <div id="messages-body">
           <p class="muted" style="margin:0 0 10px">Sent from the 💡 suggestion box in the app, newest first.</p>
           <div id="messages-list"></div>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="tab-reports" class="hidden">
+        <p id="reports-nodb" class="card empty hidden">The database isn't configured (DATABASE_URL), so content reports can't be stored.</p>
+        <div id="reports-body">
+          <p class="muted" style="margin:0 0 10px">Players flagging another player's sticker/photo or behaviour from the ⚑ Report control, newest first. Act on a room from the Live tab (kick) or the Users tab (ban).</p>
+          <div id="reports-list"></div>
         </div>
       </section>
     </section>
@@ -380,11 +390,12 @@
     function switchTab(tab) {
       activeTab = tab;
       document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-      ['live', 'users', 'games', 'messages'].forEach((t) => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
+      ['live', 'users', 'games', 'messages', 'reports'].forEach((t) => $(`tab-${t}`).classList.toggle('hidden', t !== tab));
       if (tab === 'live') refreshLive();
       if (tab === 'users') refreshUsers();
       if (tab === 'games') refreshGames();
       if (tab === 'messages') refreshMessages();
+      if (tab === 'reports') refreshReports();
     }
     document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
@@ -723,6 +734,48 @@
       const btn = e.target.closest('button[data-msg]');
       if (btn && confirm('Delete this message?')) {
         act('POST', '/api/admin/suggestions/delete', { id: Number(btn.dataset.msg) }, 'Message deleted', refreshMessages);
+      }
+    });
+
+    // ---- reports (content reports) ----
+    async function refreshReports() {
+      const res = await api('GET', '/api/admin/reports');
+      const noDb = res.status === 503;
+      $('reports-nodb').classList.toggle('hidden', !noDb);
+      $('reports-body').classList.toggle('hidden', noDb);
+      if (!res.ok) return;
+      $('reports-list').innerHTML = res.reports.length
+        ? res.reports.map((r) => {
+            const reporter = r.reporter_name || r.reporter_account_name || 'Anonymous';
+            const account = r.reporter_user_id
+              ? `<span class="pill accent" title="${esc(r.reporter_account_email || '')}">👤 ${esc(r.reporter_account_name || 'Account')}</span>`
+              : '<span class="pill">guest</span>';
+            const room = r.room_code ? `<span class="pill">room ${esc(r.room_code)}</span>` : '';
+            const img = r.reported_sticker
+              ? `<img src="/images/stickers/${esc(r.reported_sticker)}" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px" onerror="this.style.display='none'">`
+              : '';
+            return `<div class="card${r.handled ? ' empty' : ''}">
+              <p class="message">${img}Reported <strong>${esc(r.reported_name)}</strong>${r.reason ? ` — ${esc(r.reason)}` : ''}</p>
+              <div class="message-meta">
+                <span>by <strong>${esc(reporter)}</strong> ${account} ${room}</span>
+                <span class="muted">${esc(fmtDateTime(r.created_at))} · ${esc(ago(r.created_at))}
+                  <button class="small" data-report-handle="${r.id}" data-handled="${r.handled ? 1 : 0}">${r.handled ? 'Reopen' : 'Mark handled'}</button>
+                  <button class="danger small" data-report-del="${r.id}">Delete</button></span>
+              </div>
+            </div>`;
+          }).join('')
+        : '<p class="card empty">No reports.</p>';
+    }
+    $('reports-list').addEventListener('click', (e) => {
+      const handleBtn = e.target.closest('button[data-report-handle]');
+      if (handleBtn) {
+        const handled = handleBtn.dataset.handled === '1';
+        act('POST', '/api/admin/reports/handle', { id: Number(handleBtn.dataset.reportHandle), handled: !handled }, handled ? 'Report reopened' : 'Report marked handled', refreshReports);
+        return;
+      }
+      const delBtn = e.target.closest('button[data-report-del]');
+      if (delBtn && confirm('Delete this report?')) {
+        act('POST', '/api/admin/reports/delete', { id: Number(delBtn.dataset.reportDel) }, 'Report deleted', refreshReports);
       }
     });
 

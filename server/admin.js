@@ -423,6 +423,35 @@ function registerAdminRoutes(app, { ctx }) {
     await db.query('DELETE FROM suggestions WHERE id = $1', [id]);
     res.json({ ok: true });
   }));
+
+  // Content reports (server/reports.js), newest first, unhandled ones first.
+  app.get('/api/admin/reports', requireAdmin, requireDb, route(async (req, res) => {
+    const { rows } = await db.query(
+      `SELECT r.id, r.reported_name, r.reported_sticker, r.reason, r.reporter_name,
+              r.reporter_user_id, r.client_id, r.room_code, r.handled, r.created_at,
+              u.display_name AS reporter_account_name, u.email AS reporter_account_email
+         FROM reports r
+         LEFT JOIN users u ON u.id = r.reporter_user_id
+        ORDER BY r.handled ASC, r.created_at DESC
+        LIMIT 500`
+    );
+    res.json({ ok: true, reports: rows });
+  }));
+
+  app.post('/api/admin/reports/handle', requireAdmin, requireDb, json, route(async (req, res) => {
+    const id = Number(req.body && req.body.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ ok: false, error: 'Bad id' });
+    const handled = !!(req.body && req.body.handled);
+    await db.query('UPDATE reports SET handled = $1 WHERE id = $2', [handled, id]);
+    res.json({ ok: true });
+  }));
+
+  app.post('/api/admin/reports/delete', requireAdmin, requireDb, json, route(async (req, res) => {
+    const id = Number(req.body && req.body.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ ok: false, error: 'Bad id' });
+    await db.query('DELETE FROM reports WHERE id = $1', [id]);
+    res.json({ ok: true });
+  }));
 }
 
 module.exports = { registerAdminRoutes };

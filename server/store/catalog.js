@@ -32,6 +32,13 @@ const EQUIP_SLOTS = {
   entrance: { column: 'equipped_entrance', item: 'entrance.grand', variants: ['entrance.grand'] },
 };
 
+// The 🍑 Spanking gag renders a photo-realistic image/video from a player's uploaded photo,
+// which trips app-store mature/sexual-content policies. Set DISABLE_SPANK_GAG=true (e.g. for
+// the Google Play build) to drop it from the catalog entirely: it never reaches the client
+// store, can't be bought, and getItem('spank') returns null so any lingering use attempt is
+// rejected by the existing unknown-item guards. All other gags are unaffected.
+const SPANK_DISABLED = String(process.env.DISABLE_SPANK_GAG || '').toLowerCase() === 'true';
+
 const STORE_ITEMS = [
   // Permanent cosmetics - bought once, quantity stays 1, then equipped (equipping is free).
   { id: 'frame.pack', type: 'cosmetic', slot: 'frame', price: 14400, icon: '🖼️', name: 'Avatar Frame Pack', description: 'Four frames - gold, neon, flames, crown - to ring your avatar everywhere you appear.' },
@@ -57,7 +64,7 @@ const STORE_ITEMS = [
   { id: 'aura', type: 'consumable', target: 'self', price: 350, icon: '🌌', name: 'Aura Farming', description: 'Farm aura in front of the whole room: the screen goes black-and-white, a phonk beat drops, purple flames and lightning erupt around you, and "+∞ AURA" stamps onto every screen.' },
   { id: 'dishes', type: 'consumable', target: 'other', price: 200, icon: '🧽', name: 'Go Do the Dishes!', description: 'Your photo stomps over to another player and yells at them to do the dishes - then they grow stick arms and scrub a pile of dirty plates.' },
   { id: 'spank', type: 'consumable', target: 'other', price: 300, icon: '🍑', name: 'Spanking', description: 'Your own photo marches out of your icon, over to another player, and spanks them. Three times.' },
-];
+].filter((i) => !(SPANK_DISABLED && i.id === 'spank'));
 
 const BY_ID = new Map(STORE_ITEMS.map((i) => [i.id, i]));
 
