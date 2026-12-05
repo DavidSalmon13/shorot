@@ -30,6 +30,7 @@ const {
 } = require('./accounts');
 const stats = require('./stats');
 const { logActivity } = require('./activity');
+const { computeRoomBadges, syncRoomBadges } = require('./roomBadges');
 
 // Single shared room for now - no room codes to create or join, everyone
 // who connects lands in the same game.
@@ -178,6 +179,8 @@ async function refreshRatings(roomCode, room, names) {
     })
   );
   if (changed && room.phase === 'lobby') broadcastLobby(roomCode, room);
+  // Crown / tembel hat follow players into games too, so a rating change mid-game still moves them.
+  else if (changed) syncRoomBadges(roomEmit, roomCode, room);
 }
 
 // Connected players only - someone who closed the app drops off right away (see
@@ -227,6 +230,7 @@ function broadcastLobby(roomCode, room) {
     wordLanguage: room.wordLanguage || 'english',
     wordTheme: room.wordTheme || '',
   });
+  syncRoomBadges(roomEmit, roomCode, room);
 }
 
 function setHost(roomCode, room, name) {
@@ -354,6 +358,9 @@ function joinExistingRoom(socket, roomCode, name, clientId, callback, sticker, u
     const payload = reconnectPayload(room, existing);
     payload.roomCode = roomCode;
     payload.background = room.backgroundImage;
+    payload.playerBadges = computeRoomBadges(room);
+    // A reconnect mid-game doesn't go through broadcastLobby, so tell the others too.
+    syncRoomBadges(roomEmit, roomCode, room);
     return callback(payload);
   }
 
@@ -395,6 +402,7 @@ function joinExistingRoom(socket, roomCode, name, clientId, callback, sticker, u
   const payload = reconnectPayload(room, room.players.get(name));
   payload.roomCode = roomCode;
   payload.background = room.backgroundImage;
+  payload.playerBadges = computeRoomBadges(room);
   callback(payload);
 }
 
@@ -911,6 +919,8 @@ function registerLobbyHandlers(socket) {
       return;
     }
 
+    // Someone leaving mid-game can hand the crown / tembel hat to another player.
+    syncRoomBadges(roomEmit, roomCode, room);
     const game = getGame(room.game);
     if (game) {
       game.onDisconnect(ctx, roomCode, room, name);
