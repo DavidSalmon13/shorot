@@ -8288,3 +8288,70 @@ body.store-picking [data-player] {
 .tk-card.tk-playable { cursor: pointer; outline: 2px solid #39d353; transform: translateY(-4px); transition: transform 0.1s; }
 .tk-card.tk-playable:hover { transform: translateY(-8px); }
 #tk-draw-btn { margin-top: 0.3rem; }
+
+/* ===== Room badges (public/js/shared/roomBadges.js, server/roomBadges.js) ===========
+   Highest card level in the room wears a crown, lowest a כובע טמבל (tembel hat) - drawn on
+   their avatar wherever it appears, and as a small icon in front of their name in games. */
+:root {
+  --room-badge-crown: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 46'><path d='M5 15 L19 27 L32 6 L45 27 L59 15 L53 39 H11 Z' fill='%23ffc928' stroke='%239a6400' stroke-width='3' stroke-linejoin='round'/><rect x='10' y='36' width='44' height='8' rx='2' fill='%23f2a900' stroke='%239a6400' stroke-width='3'/><circle cx='5' cy='15' r='4' fill='%23ff4d6d' stroke='%239a6400' stroke-width='2'/><circle cx='32' cy='6' r='4.5' fill='%234dd2ff' stroke='%239a6400' stroke-width='2'/><circle cx='59' cy='15' r='4' fill='%23ff4d6d' stroke='%239a6400' stroke-width='2'/><circle cx='32' cy='30' r='3.5' fill='%233ddc84' stroke='%239a6400' stroke-width='1.5'/></svg>");
+  --room-badge-tembel: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'><path d='M11 39 C11 23 21 7 32 5 C43 7 53 23 53 39 Z' fill='%23cdbd8c' stroke='%235e4f26' stroke-width='2.5' stroke-linejoin='round'/><path d='M32 6 C30 18 30 29 31 39 M21 15 C23 25 23 32 22 39 M43 15 C41 25 41 32 42 39' fill='none' stroke='%238d7a46' stroke-width='1.6'/><path d='M3 40 C14 47 50 47 61 40 C50 35 14 35 3 40 Z' fill='%23b8a672' stroke='%235e4f26' stroke-width='2.5' stroke-linejoin='round'/></svg>");
+}
+
+.room-badge-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+}
+
+.room-badge-hat {
+  position: absolute;
+  left: 50%;
+  bottom: 74%;
+  width: 72%;
+  aspect-ratio: 64 / 46;
+  min-width: 1.4rem;
+  background: center / contain no-repeat;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  transform-origin: 50% 100%;
+  animation: room-badge-drop 0.55s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+.room-badge-hat-crown {
+  background-image: var(--room-badge-crown);
+  --room-badge-tilt: 8deg;
+}
+.room-badge-hat-tembel {
+  background-image: var(--room-badge-tembel);
+  aspect-ratio: 64 / 48;
+  bottom: 70%;
+  --room-badge-tilt: -14deg;
+  animation: room-badge-drop 0.55s cubic-bezier(0.3, 1.5, 0.6, 1) both, room-badge-wobble 2.6s ease-in-out 0.6s infinite;
+}
+
+@keyframes room-badge-drop {
+  from { opacity: 0; transform: translate(-50%, -120%) rotate(var(--room-badge-tilt)); }
+  to { opacity: 1; transform: translate(-50%, 0) rotate(var(--room-badge-tilt)); }
+}
+@keyframes room-badge-wobble {
+  0%, 100% { transform: translate(-50%, 0) rotate(var(--room-badge-tilt)); }
+  50% { transform: translate(-50%, 0) rotate(calc(var(--room-badge-tilt) + 8deg)); }
+}
+
+.room-badge-name::before {
+  content: '';
+  display: inline-block;
+  width: 1.15em;
+  height: 0.85em;
+  margin-inline-end: 0.25em;
+  vertical-align: -0.05em;
+  background: center / contain no-repeat;
+  flex: none;
+}
+.room-badge-name-crown::before { background-image: var(--room-badge-crown); }
+.room-badge-name-tembel::before { background-image: var(--room-badge-tembel); }
+
+@media (prefers-reduced-motion: reduce) {
+  .room-badge-hat, .room-badge-hat-tembel { animation: none; transform: translate(-50%, 0) rotate(var(--room-badge-tilt)); }
+}

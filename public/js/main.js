@@ -25,6 +25,7 @@ import { initSuggestionBox } from './shared/suggestionBox.js';
 import { initRecaps, refreshRecapStatus } from './shared/recaps.js';
 import { applyCosmetics, applyMyBoardSkin } from './shared/cosmetics.js';
 import { initFitTileNames } from './shared/fitTileNames.js';
+import { initRoomBadges, setRoomBadges } from './shared/roomBadges.js';
 import { initGameRules, showRulesFirstTime } from './shared/gameRules.js';
 
 if ('serviceWorker' in navigator) {
@@ -712,6 +713,8 @@ function attemptJoin(name) {
 
 function routeFromJoin(res) {
   currentGame = res.game || null;
+  // 👑 / כובע טמבל holders (highest / lowest card level in the room) - see roomBadges.js.
+  setRoomBadges(res.playerBadges);
   setHost(res.host);
   refreshRecapStatus();
 
@@ -955,6 +958,9 @@ socket.on('lobbyUpdate', ({ players, host, roomHistory, wordLanguage: lang, word
   applyWordTheme(theme);
   renderLobby(players, roomHistory, playerStickers, playerSignedIn, playerRatings, playerCosmetics, playerForm || {});
 });
+
+initRoomBadges();
+socket.on('playerBadges', ({ badges }) => setRoomBadges(badges));
 
 const adminNotice = document.getElementById('admin-notice');
 let adminNoticeTimer = null;
