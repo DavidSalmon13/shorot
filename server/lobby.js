@@ -15,6 +15,7 @@ const { isValidSticker } = require('./stickers');
 const bodies = require('./bodies');
 const dishVideos = require('./dishVideos');
 const tomatoVideos = require('./tomatoVideos');
+const salmonVideos = require('./salmonVideos');
 const spankVideos = require('./spankVideos');
 const himVideos = require('./himVideos');
 const spankConsent = require('./spankConsent');
@@ -804,6 +805,11 @@ function registerLobbyHandlers(socket) {
       const targetSticker = (room.players.get(target) || {}).sticker || null;
       payload.video = tomatoVideos.videoFor(targetSticker);
       tomatoVideos.ensureVideo(targetSticker);
+    } else if (itemId === 'salmon') {
+      // Same for the salmon: the target's AI fish-catch clip plays after the drawn slap, if ready.
+      const targetSticker = (room.players.get(target) || {}).sticker || null;
+      payload.video = salmonVideos.videoFor(targetSticker);
+      salmonVideos.ensureVideo(targetSticker);
     } else if (itemId === 'him') {
       // The actor's own AI clip (self-targeted), which replaces the drawn "I AM HIM." animation if
       // their sticker has one cached; a missing one starts generating for next time.

@@ -53,6 +53,15 @@ const GAGS = {
     haptic: [0, 450, 140],
     build: buildTomato,
   },
+  salmon: {
+    // With the target's AI video (server/salmonVideos.js) the clip pops up after the slap lands.
+    ms: (a) => (a.video ? SALMON_T0 + 5600 : 4800),
+    avatarClass: 'store-av-dizzy',
+    caption: (from, to) => `🐟 ${from} salmon-slapped ${to}!`,
+    sound: () => sfx.fishSlap(),
+    haptic: [0, 520, 160, 120, 60, 120, 60],
+    build: buildSalmon,
+  },
   glove: {
     ms: 4500,
     avatarClass: 'store-av-dizzy',
@@ -207,6 +216,27 @@ function buildTomato(stage, { targetName, video }) {
     const target = centerOf(targetName) || { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
     const later = (ms, fn) => setTimeout(() => stage.isConnected && fn(), ms);
     playGagVideo(stage, target, video, later, TOMATO_T0);
+  }
+}
+
+const SALMON_T0 = 1500; // with an AI video, when the clip pops up, in ms (after the slap lands)
+
+function buildSalmon(stage, { targetName, video }) {
+  part(stage, 'sfx-salmon', '🐟');
+  part(stage, 'sfx-impact-flash');
+  part(stage, 'sfx-slap', 'SLAP!');
+  part(stage, 'sfx-salmon-flop', '🐟');
+  burst(stage, { count: 14, colors: ['#9fd8ff', '#d6f0ff', '#6cb8e6'], spread: 110, className: 'sfx-juice', delay: 560 });
+  burst(stage, { count: 5, glyphs: ['💦', '💧'], spread: 120, delay: 580 });
+  for (let i = 0; i < 3; i++) {
+    part(stage, 'sfx-stink', '〰️', { animationDelay: `${1300 + i * 380}ms`, '--nx': `${-24 + i * 24}px` });
+  }
+  if (video) {
+    // Added last so the dimmed screen and the clip cover the drawn slap.
+    stage.style.setProperty('--t0', `${SALMON_T0}ms`);
+    const target = centerOf(targetName) || { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
+    const later = (ms, fn) => setTimeout(() => stage.isConnected && fn(), ms);
+    playGagVideo(stage, target, video, later, SALMON_T0);
   }
 }
 
@@ -1046,7 +1076,7 @@ function loadImage(src) {
   });
 }
 
-// The Dishes, Spanking and Tomato AI videos: URLs that are ready to start, and ones that failed to load
+// The Dishes, Spanking, Tomato, Salmon and Him AI videos: URLs that are ready to start, and ones that failed to load
 // (those play the drawn version). One that's merely slow is still used - the clip isn't due
 // until a few seconds into the gag (after the walk-up), and starts as soon as it can.
 const loadedVideos = new Set();
@@ -1089,7 +1119,7 @@ function loadVideo(src) {
 }
 
 function prepare(action) {
-  if (action.itemId === 'tomato' || action.itemId === 'him') {
+  if (action.itemId === 'tomato' || action.itemId === 'salmon' || action.itemId === 'him') {
     if (!action.video) return Promise.resolve();
     return Promise.race([loadVideo(action.video), new Promise((resolve) => setTimeout(resolve, 2500))]);
   }
@@ -1169,7 +1199,7 @@ function playNow(layer, { itemId, fromName, targetName, icon, bodies, video }) {
       stage.style.top = '45%';
       stage.style.setProperty('--size', '110px');
     }
-    // Things that fly in (glove, trumpet, tomato) come from the side with more room, and
+    // Things that fly in (glove, trumpet, tomato, salmon) come from the side with more room, and
     // wide labels (POW!, HA HA HA) are nudged back onscreen near the edges.
     stage.style.setProperty('--side', x < window.innerWidth / 2 ? '-1' : '1');
     const margin = 95;
