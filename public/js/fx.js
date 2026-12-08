@@ -577,6 +577,15 @@ export const sfx = {
     slide(160, 40, 0.35, { type: 'sine', gain: 0.35, delay: 0.32 });
     [0, 1, 2, 3].forEach((i) => tone(i % 2 ? 1760 : 2093, 0.08, { type: 'sine', gain: 0.05, delay: 0.9 + i * 0.16 }));
   },
+  // A wobbly whoosh, a big wet SLAP, then the fish flopping about.
+  fishSlap() {
+    slide(400, 1100, 0.45, { type: 'sine', gain: 0.05 });
+    noise(0.45, { gain: 0.06, freq: 1800, type: 'bandpass' });
+    noise(0.12, { gain: 0.6, delay: 0.5, freq: 2200 });
+    noise(0.4, { gain: 0.3, delay: 0.52, freq: 800 });
+    slide(220, 60, 0.25, { type: 'sine', gain: 0.3, delay: 0.5 });
+    [0, 1, 2, 3].forEach((i) => noise(0.06, { gain: 0.18, delay: 1.1 + i * 0.32, freq: 1400 }));
+  },
   // Whoosh, a rubbery pop, a big splash, then drips.
   waterBalloon() {
     noise(0.45, { gain: 0.06, freq: 2000, type: 'bandpass' });

@@ -85,7 +85,7 @@ recordGameResult, `server/lobby.js` announceEntrance) and `public/js/shared/cosm
 plays on every phone; frames, name colors and titles are animated. Table Skin stays personal. The Premium Sticker Pack plugs into the existing
 sticker-unlock system rather than adding a parallel one.
 
-### Consumable actions (12)
+### Consumable actions (13)
 
 | Item | Price / charge | Target | Show (self-resets) |
 |---|---|---|---|
@@ -98,6 +98,7 @@ sticker-unlock system rather than adding a parallel one.
 | 💦 **Water Balloon** | 60 | another player | ~4.5s: a wobbly balloon is lobbed in and bursts in a splash ring and droplets; their icon turns blue and shivers, drips and a puddle stay |
 | 🥧 **Pie in the Face** | 90 | another player | ~5s: a pie flies in and smacks flat; a blob of cream with a cherry slowly slides down their icon and drips off |
 | ⚡ **Lightning Strike** | 150 | another player | ~4.5s: a storm cloud, the whole screen flashes, a bolt strikes with "ZAP!" and sparks; their icon is left charred and smoking, with thunder |
+| 🐟 **Salmon Slap** | 180 | another player | ~5s: a big salmon spins in on an arc and lands with a wet "SLAP!", a flash and a water spray; the fish flops about on their icon with stink lines rising; their icon goes dizzy |
 | 😎 **I Am Him** | 250 | yourself | ~6.6s: the lights go down on everyone else (every other icon greys out and shrinks), a stage spotlight clanks on over you, a purple-and-gold aura spins up with rising embers, shades drop onto your face with a glint, then "I" ... "AM" ... "HIM." slam onto the screen one word at a time with bass hits and a screen shake; on "HIM." a gold flash, shockwaves, sparks, air horns, and 🐐 💯 🔥 👑 floating up. Your icon swells and glows |
 | 🌌 **Aura Farming** | 350 | yourself | ~8s "aura edit" set to an original drift-phonk beat synthesized live (140 BPM: cowbell lead, distorted 808, clap, hat rolls, an "AU-RA" vocal chop), with haptics on every kick. Build-up (1.6s): the screen goes black-and-white behind cinema bars, a heartbeat and riser, "aura check..." whispered while your icon slowly zooms. The drop: a white flash, shockwaves and a screen shake; purple flames roar up around your icon, light rays spin, sparks rise, lightning cracks out on every kick, a glitching red/cyan "AURA" slams in and pulses on the beat, and a "+AURA" counter races up. The final hit (~6.7s): a purple flash, "+∞ AURA", and 🗿 ⚡ 🔥 floating up |
 | 🧽 **Go Do the Dishes!** | 200 | another player | ~8.4s, the longest gag, in two acts with the **players' own photos**: the sender's photo pops out of their icon (or walks in from the edge if they're not on screen) and stomps over to the target, red-faced with a pulsing 💢 and steam, points 👉 and yells "GO DO THE DISHES!!!", then storms off. Then, under a dim spotlight, the target's photo pops up behind a sink, grows stick arms and scrubs a grimy plate with a sponge while bubbles rise; one plate a second goes from the dirty stack to the clean one with a ✨ and a clink |
@@ -121,6 +122,16 @@ tomato hitting their face, was refused by fal's content check.) Made once per st
 background, the first time that player is splatted. Once it's ready, the drawn tomato still lands and
 splats on their icon, then at 1.4s the screen dims and the clip plays in the 4:5 card (~7s in all).
 Without a ready clip (or one that doesn't load within 2.5s) the drawn splat plays alone.
+
+**Realistic AI video for the 🐟 Salmon Slap** (`server/salmonVideos.js`, same machinery as the
+Tomato clip via `server/gagVideos.js`, cached in `DATA_DIR/salmonvideos/`, served at `/salmonvideos/`):
+the target's photo sticker filmed at a sunny seaside fish market, where a fishmonger off camera tosses
+them a big whole salmon; it slaps wetly against their chest, they fumble and hug the wiggling fish,
+look grossed out, then laugh and hold it up like a trophy (~5s, with sound). It lands on the chest,
+not the face, because fal's content check refused the Tomato's face-hit version. Made once per
+sticker, in the background, the first time that player is hit. Once it's ready, the drawn salmon
+still lands and flops on their icon, then at 1.5s the screen dims and the clip plays in the 4:5 card
+(~7s in all). Without a ready clip (or one that doesn't load within 2.5s) the drawn slap plays alone.
 
 **Realistic AI video for the 🍑 Spanking - opt-in only** (`server/spankVideos.js`,
 `server/spankConsent.js`, same machinery as the Dishes clip via `server/gagVideos.js`). A player
