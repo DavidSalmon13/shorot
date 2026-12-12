@@ -30,7 +30,7 @@ covering each game's server-side logic (one file per game under
 `tests/helpers/harness.js`) — see "Testing" below for what it does and
 doesn't cover.
 
-Requires Node >=18. Environment variables (see `.env.example`):
+Requires Node 22 (`engines` in package.json, `.nvmrc`; `sharp` needs >=18.17). Environment variables (see `.env.example`):
 - `OPENAI_API_KEY`, `OPENAI_MODEL` (default `gpt-4o-mini`) — used for
   Imposter word/hint generation and Codenames board generation. The key also powers the
   🍑 Spanking gag's realistic bodies (`server/bodies.js`, image model `OPENAI_IMAGE_MODEL`,

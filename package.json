@@ -5,7 +5,7 @@
   "description": "Same-room party word game - shared board, private roles.",
   "main": "server.js",
   "engines": {
-    "node": ">=18"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node server.js",
@@ -18,7 +18,7 @@
     "hyperframes": "0.9.86",
     "pg": "^8.23.1",
     "pokersolver": "^2.1.4",
-    "sharp": "^0.35.6",
+    "sharp": "^0.34.5",
     "socket.io": "^4.7.5"
   }
 }

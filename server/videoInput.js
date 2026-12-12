@@ -10,7 +10,7 @@ let sharp = null;
 try {
   sharp = require('sharp');
 } catch (err) {
-  console.warn('[videoInput] sharp unavailable, small stickers are sent as-is:', err.message);
+  console.warn(`[videoInput] sharp unavailable on Node ${process.version}, small stickers are sent as-is (fal will reject them):`, err.message);
 }
 
 const MIN_SIDE = 720; // matches the 720p clips we ask for
