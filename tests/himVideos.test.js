@@ -63,7 +63,7 @@ test('makes an opening frame from the sticker, then animates that frame, and cac
   assert.equal(submits.length, 2);
   assert.match(submits[0].url, /seedream\/v4\/edit$/);
   const frame = JSON.parse(submits[0].body);
-  assert.match(frame.image_urls[0], /^data:image\/webp;base64,/);
+  assert.match(frame.image_urls[0], /^data:image\/png;base64,/);
   assert.match(frame.prompt, /arms crossed/);
   assert.match(submits[1].url, /image-to-video$/);
   const vid = JSON.parse(submits[1].body);

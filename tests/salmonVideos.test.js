@@ -58,7 +58,7 @@ test('submits the sticker to fal, waits for the job, downloads and caches the vi
   assert.match(submit.url, /^https:\/\/queue\.fal\.run\/wan\/v2\.6\/image-to-video$/);
   assert.equal(submit.auth, 'Key test-key');
   const body = JSON.parse(submit.body);
-  assert.match(body.image_url, /^data:image\/webp;base64,/);
+  assert.match(body.image_url, /^data:image\/png;base64,/);
   assert.match(body.prompt, /salmon/);
 
   const url = salmonVideos.videoFor(STICKER);

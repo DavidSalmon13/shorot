@@ -21,6 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const { DATA_DIR } = require('./persistence');
 const { stickerPath, isValidSticker } = require('./stickers');
+const { prepareVideoInput } = require('./videoInput');
 
 const RETRY_MS = 10 * 60 * 1000; // wait after a failure before trying a sticker again
 const TIMEOUT_MS = 10 * 60 * 1000;
@@ -157,9 +158,12 @@ function createGagVideos({ kind, dir, prompt, version, frame = null }) {
   async function generateVideo(sticker) {
     const source = stickerPath(sticker);
     if (!source || !fs.existsSync(source)) throw new Error('sticker file missing');
-    const type = INPUT_TYPES[path.extname(source).slice(1).toLowerCase()];
-    const imageUrl = `data:${type};base64,${fs.readFileSync(source).toString('base64')}`;
-    console.log(`${tag} generating a video for ${sticker} with ${model()}`);
+    const input = await prepareVideoInput(
+      fs.readFileSync(source),
+      INPUT_TYPES[path.extname(source).slice(1).toLowerCase()]
+    );
+    const imageUrl = `data:${input.type};base64,${input.buffer.toString('base64')}`;
+    console.log(`${tag} generating a video for ${sticker} with ${model()}${input.upscaled ? ' (sticker upscaled)' : ''}`);
 
     let startUrl = imageUrl;
     if (frame) {

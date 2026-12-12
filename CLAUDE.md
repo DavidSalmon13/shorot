@@ -52,7 +52,9 @@ Requires Node >=18. Environment variables (see `.env.example`):
   rivals, black shades drop onto their face, cocky smirk — it **replaces** the drawn "I AM HIM."
   animation when ready (the drawn one plays until then, or with no clip). The five rivals are generic,
   not the real room (the clip is cached once per sticker).
-  All share `server/gagVideos.js`. Don't reword prompts to get past fal's content check.
+  All share `server/gagVideos.js`. Stickers are at most 256px, so before sending one to fal it is
+  upscaled (shorter side to 720px, `server/videoInput.js`, uses `sharp`); fal rejects tiny images.
+  Don't reword prompts to get past fal's content check.
   `DISABLE_SPANK_GAG=true` drops the 🍑 Spanking gag from the Store catalog entirely
   (`server/store/catalog.js` filters it out, so it can't be bought and `getItem('spank')`
   returns null) — used for the Google Play build, where its photo-realistic output trips

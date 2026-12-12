@@ -18,6 +18,7 @@
     "hyperframes": "0.9.86",
     "pg": "^8.23.1",
     "pokersolver": "^2.1.4",
+    "sharp": "^0.35.6",
     "socket.io": "^4.7.5"
   }
 }
