@@ -150,7 +150,8 @@ by `<html data-skin="arcade">` (same `:where(...)` zero-specificity rule). It tu
 grid into a featured hero (the first tile in `#game-choice`) plus a list. Keep `.game-tile` at two grid
 columns: `public/js/shared/fitTileNames.js` measures the last column as the name's width. Elements with
 `.skin-only` (header wordmark, join headline) are hidden by `style.css` and shown only by the skin.
-Removing `data-skin` brings Afterglow back.
+The skin also restyles the games (not Warfront): one graphite felt for the Bluff / All-In or Fold /
+Menifot tables, Imposter's role panel, Mind Meld's timer, disabled buttons. Removing `data-skin` brings Afterglow back.
 
 ## Testing
 

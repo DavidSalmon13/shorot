@@ -750,3 +750,340 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+
+/* ---------- Games: Afterglow's hard-coded lime, turned orange ---------- */
+
+:where(:root[data-skin="arcade"]) .bf-seat-drop-target .bf-seat-avatar {
+  box-shadow: 0 0 0 3px var(--accent), 0 0 22px 4px rgba(255, 138, 61, 0.45);
+}
+
+:where(:root[data-skin="arcade"]) .bf-reveal-spot {
+  background: radial-gradient(circle, rgba(255, 138, 61, 0.18) 0%, transparent 62%);
+}
+
+:where(:root[data-skin="arcade"]) .bf-reveal-num {
+  text-shadow: 0 0 40px rgba(255, 138, 61, 0.6);
+}
+
+:where(:root[data-skin="arcade"]) .bf-reveal-kicker {
+  font-family: var(--font-display);
+  text-shadow: 0 0 26px rgba(255, 138, 61, 0.5);
+}
+
+:where(:root[data-skin="arcade"]) .bf-rc-back {
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 4px, transparent 4px 10px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.12) 0 4px, transparent 4px 10px),
+    linear-gradient(160deg, #ff8a3d 0%, #8a3a0c 100%);
+}
+
+:where(:root[data-skin="arcade"]) .imp-board .cn-card.imp-hl {
+  color: var(--accent-text);
+  box-shadow: 0 0 18px rgba(255, 138, 61, 0.45);
+}
+
+:where(:root[data-skin="arcade"]) .store-card-owned {
+  border-color: rgba(255, 138, 61, 0.4);
+}
+
+:where(:root[data-skin="arcade"]) .suggest-box textarea:focus-visible {
+  box-shadow: var(--ar-ring);
+}
+
+:where(:root[data-skin="arcade"]) .recap-chip {
+  background: var(--ar-surface-2);
+  border: 1px solid var(--ar-line);
+  backdrop-filter: none;
+}
+
+:where(:root[data-skin="arcade"]) .recap-chip.ready {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  box-shadow: none;
+}
+
+/* ---------- Games: shared controls ---------- */
+
+/* Disabled buttons: a quiet grey slab instead of a dimmed orange (which reads as brown). */
+:where(:root[data-skin="arcade"]) button:disabled {
+  opacity: 1;
+  background: var(--ar-surface-2);
+  border-color: var(--ar-line);
+  color: #6e6e7c;
+}
+
+/* Unselected choice buttons read as real buttons, not as disabled ones. */
+:where(:root[data-skin="arcade"]) .screen:not(#lobby-screen) .level-btn:not(.selected) {
+  background: var(--ar-surface-2);
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) .screen:not(#lobby-screen) .level-btn:disabled:not(.selected) {
+  color: #6e6e7c;
+}
+
+/* Timer pills (Mind Meld). */
+:where(:root[data-skin="arcade"]) #mm-countdown {
+  background: var(--ar-accent-soft);
+  border: 1px solid rgba(255, 138, 61, 0.4);
+  color: var(--peach);
+}
+
+/* ---------- Imposter ---------- */
+
+:where(:root[data-skin="arcade"]) .role-panel {
+  border: 1px solid var(--ar-line);
+  border-radius: 20px;
+  background: var(--ar-surface-2);
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+:where(:root[data-skin="arcade"]) .role-panel.crew {
+  background: #2b1b12;
+  border-color: #4a2c17;
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) .role-panel.imposter {
+  background: #2e1218;
+  border-color: #5c2230;
+  color: #ffd6dc;
+}
+
+:where(:root[data-skin="arcade"]) .role-panel .hint-text {
+  font-family: var(--font);
+  color: var(--muted);
+}
+
+/* ---------- Card tables: one graphite felt for Bluff, All-In or Fold and Menifot ---------- */
+
+:where(:root[data-skin="arcade"]) .bf-table-felt {
+  background: radial-gradient(ellipse at 50% 38%, #262a35 0%, #191b23 65%, #121319 100%);
+  border: 6px solid #0f0f14;
+  box-shadow:
+    0 0 0 1px var(--ar-line),
+    0 18px 40px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 138, 61, 0.35),
+    inset 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+:where(:root[data-skin="arcade"]) .bf-table-center-label {
+  color: var(--peach);
+}
+
+:where(:root[data-skin="arcade"]) #aiof-screen {
+  background: var(--bg);
+}
+
+:where(:root[data-skin="arcade"]) .aiof-table-felt {
+  background: radial-gradient(ellipse at 50% 35%, #262a35 0%, #191b23 62%, #121319 100%);
+  border: 8px solid #0f0f14;
+  box-shadow:
+    0 0 0 1px var(--ar-line),
+    inset 0 0 0 1px rgba(255, 138, 61, 0.35),
+    inset 0 2px 22px rgba(0, 0, 0, 0.5),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+:where(:root[data-skin="arcade"]) .aiof-topbar-btn {
+  border-radius: 999px;
+  border: 1px solid var(--ar-line);
+  background: var(--ar-surface);
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) .aiof-gold-btn {
+  border-radius: 999px;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) .aiof-gold-btn:disabled {
+  background: var(--ar-surface-2);
+  color: #6e6e7c;
+}
+
+:where(:root[data-skin="arcade"]) #aiof-allin-btn,
+:where(:root[data-skin="arcade"]) #aiof-fold-btn {
+  border-radius: 16px;
+  font-family: var(--font-display);
+}
+
+/* Menifot: the whole screen was a green baize table in a wooden rail; now it is the same
+   dark ground as everything else, with boards drawn as hairline outlines. */
+:where(:root[data-skin="arcade"]) #mf-screen {
+  border: none;
+  box-shadow: none;
+  background: var(--bg);
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen #mf-title {
+  color: var(--text);
+  font-family: var(--font-display);
+  text-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen :is(#mf-subtitle, .muted) {
+  color: var(--muted);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-scores {
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  border-radius: 20px;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-sb-avatar {
+  border: 2px solid var(--bg);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-sb-me .mf-sb-avatar {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-sb-leader::before {
+  color: var(--accent);
+  text-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-sb-name {
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-sb-score {
+  color: var(--accent-text);
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  outline: none;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-sb-track {
+  background: var(--ar-surface-2);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-sb-fill {
+  background: var(--accent);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-board {
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-hand {
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen :is(#mf-player-list li, .ts-standings li) {
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .ts-champion {
+  color: var(--peach);
+  text-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .ts-standings li.ts-champion-row {
+  color: var(--accent-text);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .scoreboard-heading {
+  color: var(--muted);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-sticky-footer {
+  background: linear-gradient(to bottom, transparent, var(--bg) 22%);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-board::before {
+  border: none;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen :is(.mf-board, .mf-burn-row) .mf-board-title {
+  background: var(--bg);
+  border: 1px solid var(--ar-line);
+  color: var(--peach);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-hole-label {
+  color: var(--muted);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-hole-row {
+  background: transparent;
+  border: 1px dashed #3a3a46;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-burn-row {
+  border: 1px dashed #3a3a46;
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-card-btn.hidden-card {
+  box-shadow: 0 0 0 2px var(--accent), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-card.selected {
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 14px rgba(255, 138, 61, 0.6);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-card.mf-card-win {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 10px rgba(255, 138, 61, 0.6);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen :is(.mf-section-heading, .mf-winner-line, .mf-round-points) {
+  color: var(--peach);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-rankings li {
+  color: var(--muted);
+  border-bottom: 1px solid var(--ar-divider);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-rankings li.mf-rank-win {
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-rankings li.mf-rank-win .mf-rank-label::before {
+  color: var(--accent);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen #mf-lock-status li {
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen .mf-locked-badge {
+  background: var(--ar-accent-soft);
+  border-color: var(--accent);
+  color: var(--peach);
+}
+
+:where(:root[data-skin="arcade"]) #mf-screen #mf-subtitle.mf-all-ready {
+  color: var(--accent-text);
+  background: var(--accent);
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  text-shadow: none;
+  font-family: var(--font-display);
+}
