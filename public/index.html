@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="afterglow">
+<html lang="en" data-theme="afterglow" data-skin="arcade">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,12 +8,13 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <meta name="theme-color" content="#0a0a12" />
+  <meta name="theme-color" content="#0b0b0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Shorot" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="theme-afterglow.css" />
+  <link rel="stylesheet" href="theme-arcade.css" />
   <!-- Warfront styles, split by screen; keep this order (it is the cascade). -->
   <link rel="stylesheet" href="warfront/shell.css" />
   <link rel="stylesheet" href="warfront/team-select.css" />
@@ -38,6 +39,8 @@
       <button id="mute-btn" class="bg-btn" type="button" title="Mute sound"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path class="mute-wave mute-wave-1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="mute-wave mute-wave-2" d="M18 6a8 8 0 0 1 0 12"/><path class="mute-slash" d="M3 3l18 18"/></svg></button>
     </div>
     <img class="app-logo" src="images/logo-shorot.png" alt="Shorot" />
+    <!-- Text wordmark, shown in place of the logo picture by theme-arcade.css only. -->
+    <span class="app-wordmark skin-only" aria-hidden="true"><span class="app-wordmark-dot"></span>Shorot</span>
     <p id="token-pill" class="token-pill hidden" role="status"><span class="token-pill-coin" aria-hidden="true"></span><span id="token-pill-amount"></span></p>
     <div class="header-right">
       <div id="bg-controls" class="bg-controls hidden">
@@ -92,6 +95,8 @@
 
   <main class="app-main">
     <section id="join-screen" class="screen">
+      <!-- Headline shown by theme-arcade.css only (hidden by .skin-only elsewhere). -->
+      <h1 class="join-title skin-only">Who&rsquo;s playing tonight?</h1>
       <input id="name-input" type="text" placeholder="Your name" maxlength="20" autocomplete="off" />
       <p class="muted sticker-picker-label">Pick your shora</p>
       <div id="join-sticker-grid" class="sticker-grid"></div>

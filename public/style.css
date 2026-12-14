@@ -104,6 +104,11 @@ body::before {
   position: relative;
 }
 
+/* Elements only a skin shows (see theme-arcade.css); hidden in the base and Afterglow themes. */
+.skin-only {
+  display: none;
+}
+
 .app-logo {
   height: 64px;
   width: auto;
