@@ -1,0 +1,752 @@
+/* ---------- Night Arcade skin ----------
+   Premium dark look: near-black ground, flat surfaces with hairline borders, one warm
+   orange accent, Space Grotesk headings over Inter body text.
+
+   Layered ON TOP of the Afterglow theme: loaded after theme-afterglow.css and switched on
+   by <html data-skin="arcade"> (index.html, account.html). Drop the attribute to get
+   Afterglow back unchanged. Same rule as Afterglow: every selector is wrapped in :where(...)
+   so the prefix adds no specificity and a rule wins only because this file loads later.
+
+   Elements marked .skin-only (header wordmark, join headline) are hidden by style.css and
+   shown here. */
+
+@font-face {
+  font-family: 'Inter';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('fonts/inter.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('fonts/space-grotesk.woff2') format('woff2');
+}
+
+:root[data-skin="arcade"] {
+  --bark: #050507;
+  --wood: #16161d;
+  --wood-mid: #121218;
+  --wood-light: #22222b;
+  --cream: #f2f2f5;
+  --peach: #ffb07a;
+  --orange: #ff8a3d;
+
+  --bg: #0b0b0f;
+  --text: #f2f2f5;
+  --muted: #a1a1ae;
+  --accent: #ff8a3d;
+  --accent-2: #5b8cff;
+  --accent-text: #0b0b0f;
+  --danger: #ff5c6c;
+  --team-blue: #5b8cff;
+
+  --font: 'Inter', 'Rubik', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Space Grotesk', 'Rubik', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --glass-bg: rgba(22, 22, 29, 0.98);
+  --glass-bg-strong: #16161d;
+  --glass-border: #2a2a35;
+  --border-strong: #34343f;
+  --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-lift: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --bevel-hi: inset 0 0 0 transparent;
+  --plank: #16161d;
+
+  /* Afterglow's helpers, flattened: no frosted glass, no glow. */
+  --ag-glass: #16161d;
+  --ag-glass-hi: #1e1e27;
+  --ag-line: #2a2a35;
+  --ag-blur: none;
+  --ag-glow: none;
+  --ag-panel-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+
+  /* Skin-only helpers. */
+  --ar-surface: #16161d;
+  --ar-surface-2: #1c1c24;
+  --ar-line: #2a2a35;
+  --ar-divider: #1f1f28;
+  --ar-accent-hi: #ffa060;
+  --ar-accent-soft: rgba(255, 138, 61, 0.14);
+  --ar-ring: 0 0 0 4px rgba(255, 138, 61, 0.25);
+}
+
+/* ---------- Ground, header, type ---------- */
+
+/* Flat near-black. A room's uploaded background still shows, but heavily dimmed. */
+:where(:root[data-skin="arcade"]) body::before {
+  background:
+    linear-gradient(180deg, rgba(11, 11, 15, 0.86) 0%, rgba(11, 11, 15, 0.94) 100%),
+    var(--bg-image, linear-gradient(transparent, transparent)) center / cover no-repeat,
+    var(--bg);
+}
+
+:where(:root[data-skin="arcade"]) body {
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(:root[data-skin="arcade"]) .app-header {
+  justify-content: flex-start;
+  min-height: calc(64px + env(safe-area-inset-top));
+  padding-left: 1.25rem;
+}
+
+/* The sound button moves into the right-hand cluster's spot on the left edge; the
+   wordmark sits right after it. */
+:where(:root[data-skin="arcade"]) .app-logo {
+  display: none;
+}
+
+:where(:root[data-skin="arcade"]) .app-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 3.4rem;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) .app-wordmark-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+:where(:root[data-skin="arcade"]) :is(h1, h2, h3, .scoreboard-heading) {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+:where(:root[data-skin="arcade"]) h1 {
+  font-weight: 700;
+}
+
+:where(:root[data-skin="arcade"]) .muted {
+  color: var(--muted);
+}
+
+/* ---------- Panels ---------- */
+
+:where(:root[data-skin="arcade"]) .screen {
+  background: #121218;
+  border: 1px solid var(--ar-divider);
+  border-radius: 28px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--ag-panel-shadow);
+}
+
+/* Labels that sit straight on the ground: quiet, sentence-case captions. */
+:where(:root[data-skin="arcade"]) :is(
+  #join-screen .muted,
+  #lobby-screen > .muted,
+  #lobby-screen .lobby-top-row .muted,
+  #lobby-screen .cn-timer-section > .muted,
+  #lobby-screen .scoreboard-heading
+) {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+/* ---------- Inputs ---------- */
+
+:where(:root[data-skin="arcade"]) :is(input[type="text"], textarea) {
+  border-radius: 16px;
+  border: 1px solid var(--ar-line);
+  background: var(--ar-surface);
+  color: var(--text);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) input[type="text"] {
+  min-height: 56px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+:where(:root[data-skin="arcade"]) :is(input[type="text"], textarea)::placeholder {
+  color: #7c7c8a;
+  font-weight: 500;
+}
+
+:where(:root[data-skin="arcade"]) :is(input[type="text"], textarea):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ar-ring);
+}
+
+/* ---------- Buttons ---------- */
+
+:where(:root[data-skin="arcade"]) button {
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) button:hover:not(:disabled) {
+  transform: none;
+  background: var(--ar-accent-hi);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) button:active:not(:disabled) {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+:where(:root[data-skin="arcade"]) button.secondary {
+  background: var(--ar-surface-2);
+  border: 1px solid var(--ar-line);
+  color: var(--text);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:where(:root[data-skin="arcade"]) button.secondary:hover:not(:disabled) {
+  background: #24242e;
+  transform: none;
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) .bg-btn {
+  width: 44px;
+  height: 44px;
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  color: var(--text);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:where(:root[data-skin="arcade"]) .bg-btn:hover:not(:disabled) {
+  background: var(--ar-surface-2);
+  box-shadow: none;
+}
+
+/* ---------- Lists, chips, stickers ---------- */
+
+:where(:root[data-skin="arcade"]) .player-list li,
+:where(:root[data-skin="arcade"]) .scoreboard-list li {
+  border: 1px solid var(--ar-line);
+  background: var(--ar-surface);
+}
+
+:where(:root[data-skin="arcade"]) .sticker-option {
+  border-radius: 20px;
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) .sticker-option:hover:not(:disabled) {
+  background: var(--ar-surface-2);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) .sticker-option img {
+  filter: none;
+}
+
+:where(:root[data-skin="arcade"]) .sticker-add {
+  background: transparent;
+  border: 1.5px dashed #3a3a46;
+}
+
+:where(:root[data-skin="arcade"]) .sticker-option.selected {
+  background: #2b1b12;
+  border: 2px solid var(--accent);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) .level-btn,
+:where(:root[data-skin="arcade"]) #lobby-screen .level-btn:not(.selected) {
+  background: transparent;
+  border: 1px solid var(--ar-line);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) .level-btn:hover:not(:disabled) {
+  background: var(--ar-surface);
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) .level-btn.selected,
+:where(:root[data-skin="arcade"]) .level-btn.selected:hover:not(:disabled) {
+  background: var(--text);
+  border: 1px solid var(--text);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+/* ---------- Join screen ---------- */
+
+:where(:root[data-skin="arcade"]) #join-screen {
+  gap: 0.9rem;
+  padding-top: 0.5rem;
+}
+
+:where(:root[data-skin="arcade"]) .join-title {
+  display: block;
+  margin: 0 0 1rem;
+  max-width: 9ch;
+  font-size: 2.75rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-align: left;
+}
+
+/* Characters: one swipeable row of portrait cards instead of a tall grid. */
+:where(:root[data-skin="arcade"]) #join-sticker-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 128px);
+  grid-auto-columns: 104px;
+  grid-template-columns: none;
+  gap: 0.75rem;
+  overflow-x: auto;
+  margin: 0 -1.25rem;
+  padding: 0.25rem 1.25rem 0.5rem;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.25rem;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+:where(:root[data-skin="arcade"]) #join-sticker-grid::-webkit-scrollbar {
+  display: none;
+}
+
+:where(:root[data-skin="arcade"]) #join-sticker-grid .sticker-option {
+  aspect-ratio: auto;
+  height: 128px;
+  padding: 0.6rem;
+  scroll-snap-align: start;
+}
+
+:where(:root[data-skin="arcade"]) #join-btn {
+  width: 100%;
+  min-height: 58px;
+  font-size: 1.05rem;
+}
+
+:where(:root[data-skin="arcade"]) #join-screen .btn-row {
+  margin-top: 0.75rem;
+}
+
+/* ---------- Lobby: players ---------- */
+
+:where(:root[data-skin="arcade"]) #lobby-screen {
+  gap: 1rem;
+}
+
+:where(:root[data-skin="arcade"]) .scoreboard-toggle-btn {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+:where(:root[data-skin="arcade"]) .scoreboard-toggle-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+:where(:root[data-skin="arcade"]) :is(.scoreboard-toggle-btn.open, #sticker-btn.open) {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) :is(.scoreboard-toggle-btn.open, #sticker-btn.open) svg {
+  color: var(--bg);
+}
+
+/* The roster is one card of hairline-divided rows. */
+:where(:root[data-skin="arcade"]) #lobby-list {
+  gap: 0;
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  border-radius: 22px;
+  padding: 0.25rem 0.9rem;
+}
+
+:where(:root[data-skin="arcade"]) #lobby-list li {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ar-divider);
+  border-radius: 0;
+  padding: 0.6rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:where(:root[data-skin="arcade"]) #lobby-list li:last-child {
+  border-bottom: none;
+}
+
+:where(:root[data-skin="arcade"]) #lobby-list .player-emoji-img {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--ar-surface-2);
+  border-radius: 50%;
+  padding: 2px;
+}
+
+:where(:root[data-skin="arcade"]) :is(.lobby-report-btn, .lobby-kick-btn) {
+  background: transparent;
+  border: 1px solid var(--ar-line);
+  color: var(--muted);
+}
+
+:where(:root[data-skin="arcade"]) :is(.lobby-report-btn, .lobby-kick-btn):hover:not(:disabled) {
+  background: var(--ar-surface-2);
+  color: var(--text);
+}
+
+/* Board language (and recap videos): caption on the left, small pills on the right. */
+:where(:root[data-skin="arcade"]) #lobby-screen :is(#word-language-section, #recap-section):not(.hidden) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+:where(:root[data-skin="arcade"]) #lobby-screen :is(#word-language-section, #recap-section) > .muted {
+  margin: 0;
+}
+
+:where(:root[data-skin="arcade"]) #lobby-screen :is(#word-language-section, #recap-section) .cn-timer-choices {
+  display: flex;
+  gap: 0.4rem;
+  flex: none;
+}
+
+:where(:root[data-skin="arcade"]) #lobby-screen :is(#word-language-section, #recap-section) .level-btn {
+  flex: none;
+  width: auto;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ---------- Lobby: game picker ---------- */
+
+/* A featured hero for the first game, then a clean list for the rest. */
+:where(:root[data-skin="arcade"]) .game-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+:where(:root[data-skin="arcade"]) .game-tile {
+  /* Two columns only: fitTileNames.js measures the LAST grid column as the name's width,
+     so the chevron and the hero's Play pill are positioned, not gridded. */
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 0.9rem;
+  min-height: 68px;
+  padding: 0.6rem 0;
+  border: none;
+  border-bottom: 1px solid var(--ar-divider);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:where(:root[data-skin="arcade"]) .game-tile:hover:not(:disabled) {
+  transform: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Hover tint only where a real pointer hovers: on phones :hover sticks after a tap. */
+@media (hover: hover) {
+  :where(:root[data-skin="arcade"]) .game-tile:hover:not(:disabled) .game-tile-name {
+    color: var(--peach);
+  }
+}
+
+/* Chevron at the row's end. */
+:where(:root[data-skin="arcade"]) .game-tile::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  margin-top: -5px;
+  border-top: 2px solid #6e6e7c;
+  border-right: 2px solid #6e6e7c;
+  transform: rotate(45deg);
+}
+
+:where(:root[data-skin="arcade"]) .game-tile-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  color: var(--tile-c, var(--peach));
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) .game-tile-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+:where(:root[data-skin="arcade"]) .game-tile-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) .game-tile-sub {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Rules "?" sits just before the chevron. */
+:where(:root[data-skin="arcade"]) .game-tile {
+  padding-right: 2.6rem;
+}
+
+:where(:root[data-skin="arcade"]) .game-tile-help {
+  top: 50%;
+  right: 1.75rem;
+  margin-top: -13px;
+  width: 26px;
+  height: 26px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--ar-line);
+}
+
+:where(:root[data-skin="arcade"]) .game-tile-help:hover {
+  color: var(--text);
+  background: var(--ar-surface-2);
+}
+
+:where(:root[data-skin="arcade"]) .game-tile.tile-underfilled {
+  filter: none;
+  opacity: 0.45;
+}
+
+/* One icon colour per game. */
+:where(:root[data-skin="arcade"]) #choose-imposter-btn { --tile-c: #ff8a3d; }
+:where(:root[data-skin="arcade"]) #choose-codenames-btn { --tile-c: #5b8cff; }
+:where(:root[data-skin="arcade"]) #choose-tenseconds-btn { --tile-c: #ffb07a; }
+:where(:root[data-skin="arcade"]) #choose-menifot-btn { --tile-c: #5eead4; }
+:where(:root[data-skin="arcade"]) #choose-warfront-btn { --tile-c: #ff6b81; }
+:where(:root[data-skin="arcade"]) #choose-mindmeld-btn { --tile-c: #b57bff; }
+:where(:root[data-skin="arcade"]) #choose-bluff-btn { --tile-c: #3dd68c; }
+:where(:root[data-skin="arcade"]) #choose-allinorfold-btn { --tile-c: #fcd34d; }
+
+/* Featured hero: the first game the player can start from this phone. */
+:where(:root[data-skin="arcade"]) #game-choice > .game-tile:first-child {
+  position: relative;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 64px auto auto;
+  row-gap: 0.2rem;
+  align-items: end;
+  min-height: 200px;
+  margin-bottom: 1.25rem;
+  padding: 1.25rem 7rem 1.25rem 1.25rem;
+  border: 1px solid #3a2414;
+  border-radius: 28px;
+  background: #1e120b;
+}
+
+:where(:root[data-skin="arcade"]) #game-choice > .game-tile:first-child::before {
+  content: '';
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  top: -150px;
+  right: -150px;
+  border-radius: 50%;
+  border: 40px solid var(--tile-c);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+/* "Play" pill in place of the chevron. */
+:where(:root[data-skin="arcade"]) #game-choice > .game-tile:first-child::after {
+  content: 'Play';
+  position: absolute;
+  top: auto;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.7rem 1.25rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  transform: none;
+}
+
+:where(:root[data-skin="arcade"]) #game-choice > .game-tile:first-child .game-tile-icon {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: start;
+  width: 64px;
+  height: 64px;
+  border: none;
+  border-radius: 50%;
+  background: var(--tile-c);
+  color: #1e120b;
+}
+
+:where(:root[data-skin="arcade"]) #game-choice > .game-tile:first-child .game-tile-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+:where(:root[data-skin="arcade"]) #game-choice > .game-tile:first-child .game-tile-name {
+  grid-column: 1;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) #game-choice > .game-tile:first-child .game-tile-sub {
+  grid-column: 1;
+  font-size: 0.88rem;
+  color: #c9b8ac;
+}
+
+:where(:root[data-skin="arcade"]) #game-choice > .game-tile:first-child .game-tile-help {
+  top: 1.25rem;
+  right: 1.25rem;
+  margin-top: 0;
+  color: #c9b8ac;
+  border-color: #3a2414;
+  background: rgba(11, 11, 15, 0.35);
+}
+
+:where(:root[data-skin="arcade"]) #game-choice > .game-tile:first-child:hover:not(:disabled) .game-tile-name {
+  color: var(--text);
+}
+
+/* ---------- Lobby: action bar ---------- */
+
+/* Name / Character / Account / Store / Leave become one floating-style pill bar. */
+:where(:root[data-skin="arcade"]) .icon-row {
+  align-self: center;
+  gap: 0.15rem;
+  margin-top: 1rem;
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: var(--ar-surface-2);
+  border: 1px solid var(--ar-line);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:where(:root[data-skin="arcade"]) .icon-row .icon-btn {
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+}
+
+:where(:root[data-skin="arcade"]) .icon-row .icon-btn:hover:not(:disabled) {
+  background: #24242e;
+}
+
+:where(:root[data-skin="arcade"]) .icon-btn.labeled-btn {
+  min-height: 52px;
+  min-width: 56px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+:where(:root[data-skin="arcade"]) .icon-btn.labeled-btn svg {
+  color: var(--text);
+}
+
+:where(:root[data-skin="arcade"]) .icon-btn.danger-btn,
+:where(:root[data-skin="arcade"]) .icon-btn.danger-btn svg {
+  color: #ff8a96;
+}
+
+:where(:root[data-skin="arcade"]) .icon-btn {
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+  box-shadow: none;
+}
+
+/* ---------- Floating bars and dialogs ---------- */
+
+:where(:root[data-skin="arcade"]) :is(.reaction-row, .store-action-row) {
+  background: var(--ar-surface-2);
+  border: 1px solid var(--ar-line);
+  border-radius: 22px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+:where(:root[data-skin="arcade"]) .store-action-row.store-action-row-docked {
+  box-shadow: none;
+}
+
+:where(:root[data-skin="arcade"]) .spinner {
+  border-color: var(--ar-line);
+  border-top-color: var(--accent);
+}
+
+:where(:root[data-skin="arcade"]) .token-pill {
+  background: var(--ar-surface);
+  border: 1px solid var(--ar-line);
+}
+
+:where(:root[data-skin="arcade"]) .suggest-box {
+  background: var(--ar-surface-2);
+  border: 1px solid var(--ar-line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
