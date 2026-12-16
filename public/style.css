@@ -261,7 +261,9 @@ body::before {
   position: absolute;
   top: calc(100% + 0.4rem);
   right: 1rem;
-  z-index: 50;
+  /* Above the floating reaction/gag trays (90) and their effect layers, so nothing covers
+     the text box while typing. */
+  z-index: 220;
   width: min(320px, calc(100vw - 2rem));
   display: flex;
   flex-direction: column;
@@ -5922,9 +5924,12 @@ body:has(.aiof-overlay:not(.hidden)) .store-action-row {
 }
 
 /* In the lobby (shared/dom.js dockStoreTray) the tray sits at the top left of the lobby,
-   in the page flow instead of floating. */
+   in the page flow instead of floating. z-index back to auto: the lobby is a flex column, and a
+   flex item's z-index applies even when static, so 90 would paint it over the header's
+   suggestion box. */
 .store-action-row.store-action-row-docked {
   position: static;
+  z-index: auto;
   align-self: flex-start;
   width: fit-content;
   max-width: 100%;
