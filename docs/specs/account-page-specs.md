@@ -93,9 +93,10 @@ secondary source was forced onto them.
 
 ### Rating formula
 
-Goals: a progression system. Players climb slowly by playing; a win gains the same
-amount whatever the card currently reads (no pull back toward the middle), and a loss
-costs less than a win gains. Computed in `server/ratings.js` by replaying the player's
+Goals: a progression system. A win gains the same amount whatever the card currently
+reads (no pull back toward the middle), and finishing last costs as much as a win gains,
+so a card climbs only for players who beat more than half the table and drops for the
+rest. Computed in `server/ratings.js` by replaying the player's
 games oldest first.
 
 **Step 0 — per-game placement** (0–1): for each game played, the share of the
@@ -108,12 +109,19 @@ With no opponent at all, the win flag stands in (1/0).
 **Step 1 — the game's change:**
 
 ```
-most games: change = placement × 1 − (1 − placement) × 0.5   // win +1, last −0.5
-Bluff:      change = beaten × 0.5 − beatYou × 0.25            // per opponent
+most games: change = placement × 1 − (1 − placement) × 1     // win +1, last −1
+Bluff:      change = beaten × 0.5 − beatYou × 0.5             // per opponent
 ```
 
-At a 3-player table Bluff matches every other game (+1 / −0.5); winning an 8-player
-table is +3.5, going out first there −1.75, 2nd of 8 +2.75.
+Beating exactly half the table is break-even (0). At a 3-player table Bluff matches every
+other game (+1 / −1); winning an 8-player table is +3.5, going out first there −3.5,
+2nd of 8 +2.5.
+
+**Harsher losses (`HARSHER_LOSSES_SINCE`, 2026-12-20 00:00 UTC).** Before then a loss
+cost half as much (last −0.5, Bluff −0.25 per opponent who beat you), so break-even was
+beating a third of the table and a player who rarely finished in the bottom third never
+dropped. Games that ended before that date are still replayed at the old cost, so nobody's
+card jumped when it changed; only games after it use the full cost.
 
 **Step 2 — apply it:** the card starts where the *old* formula (a recency-weighted
 average of placements, frozen in `server/ratingsLegacy.js`) put it using only the games
@@ -124,8 +132,9 @@ moves by the change × that game's weight in the matrix above. Every value is cl
 [1, 99] after each game, so a card at 99 drops at once on a loss. Final values are
 rounded. Music Timeline and Mind Meld count for nothing.
 
-Rough feel: 10 wins = +10; alternating win/loss still climbs +0.25 a game; an
-average player rises slowly the more they play.
+Rough feel: 10 wins = +10, 10 last places = −10; alternating win/loss stays level; 2nd
+of 4 is +0.33, 3rd of 4 −0.33. An average player holds steady; only beating more than
+half the table, on average, moves a card up.
 
 ### Card tier (visual only, from OVR)
 

@@ -2,9 +2,9 @@
  * The six-stat rating card (FIFA Ultimate Team-style). A progression system: every
  * card starts at BASELINE and each recorded game adds or subtracts a fixed amount,
  * whatever the card currently reads - no pull back toward the middle. A win gains
- * more than a loss costs, so players who keep playing slowly climb. Pure function of
- * the player's game history - no DB, no HTTP. See docs/specs/account-page-specs.md
- * ("Rating formula").
+ * as much as finishing last costs, so a card climbs only for players who beat more
+ * than half the table, and drops for the rest. Pure function of the player's game
+ * history - no DB, no HTTP. See docs/specs/account-page-specs.md ("Rating formula").
  *
  * Cards weren't reset at the switch: games that ended before PROGRESSION_SINCE are
  * scored with the old formula (server/ratingsLegacy.js), and that card is the starting
@@ -39,26 +39,38 @@ const MIN_RATING = 1;
 const MAX_RATING = 99;
 
 // Change for one game, by placement (share of opponents beaten, 0..1): a win gains
-// WIN_GAIN, finishing last costs LOSS_COST, anything between is a straight line.
+// WIN_GAIN, finishing last costs LOSS_COST, anything between is a straight line. With
+// the two equal, beating half the table is break-even and the bottom half loses points.
 const WIN_GAIN = 1;
-const LOSS_COST = 0.5;
+const LOSS_COST = 1;
+
+// Losses used to cost half as much (break-even at a third of the table, so a player who
+// rarely finished bottom-third never dropped). Games that ended before this keep that
+// cost, so nobody's card jumped when it changed.
+const HARSHER_LOSSES_SINCE = Date.parse('2026-12-20T00:00:00Z');
+const OLD_LOSS_COST = 0.5;
 
 // Game types where every opponent counts on its own: each one you beat gains
-// GAIN_PER_OPPONENT, each one who beat you costs COST_PER_OPPONENT. At a 3-player
-// table that's the same +1 / -0.5 as every other game; an 8-player win is +3.5.
+// WIN_GAIN / 2, each one who beat you costs loss cost / 2. At a 3-player table that's
+// the same as every other game; an 8-player win is +3.5.
 const PER_OPPONENT = new Set(['bluff']);
-const GAIN_PER_OPPONENT = WIN_GAIN / 2;
-const COST_PER_OPPONENT = LOSS_COST / 2;
 
 const clamp = (x) => Math.min(MAX_RATING, Math.max(MIN_RATING, x));
 
-/** Rating change for one game: { gameType, placement (0..1), opponents }. */
-function gameDelta({ gameType, placement, opponents }) {
+const lossCostFor = (endedAt) =>
+  endedAt != null && new Date(endedAt).getTime() < HARSHER_LOSSES_SINCE ? OLD_LOSS_COST : LOSS_COST;
+
+/**
+ * Rating change for one game: { gameType, placement (0..1), opponents, endedAt }.
+ * No endedAt (e.g. the showdown's not-yet-recorded match) counts as a current game.
+ */
+function gameDelta({ gameType, placement, opponents, endedAt }) {
   const p = Number.isFinite(placement) ? Math.min(1, Math.max(0, placement)) : 0.5;
+  const lossCost = lossCostFor(endedAt);
   if (PER_OPPONENT.has(gameType) && opponents > 0) {
-    return p * opponents * GAIN_PER_OPPONENT - (1 - p) * opponents * COST_PER_OPPONENT;
+    return p * opponents * (WIN_GAIN / 2) - (1 - p) * opponents * (lossCost / 2);
   }
-  return p * WIN_GAIN - (1 - p) * LOSS_COST;
+  return p * WIN_GAIN - (1 - p) * lossCost;
 }
 
 function tierFor(ovr) {
@@ -113,4 +125,12 @@ function computeRatings(history = []) {
   return { ovr: rounded, tier: tierFor(rounded), stats };
 }
 
-module.exports = { computeRatings, gameDelta, GAME_STAT_WEIGHTS, STATS, BASELINE, PROGRESSION_SINCE };
+module.exports = {
+  computeRatings,
+  gameDelta,
+  GAME_STAT_WEIGHTS,
+  STATS,
+  BASELINE,
+  PROGRESSION_SINCE,
+  HARSHER_LOSSES_SINCE,
+};
