@@ -8443,3 +8443,14 @@ body.store-picking [data-player] {
 @media (prefers-reduced-motion: reduce) {
   .room-badge-hat, .room-badge-hat-tembel { animation: none; transform: translate(-50%, 0) rotate(var(--room-badge-tilt)); }
 }
+
+/* Account page: the "How it works" tab (plain-language explanations, account.html #tab-howto). */
+.howto-item {
+  margin: 0 0 1.25rem;
+}
+
+.howto-item p {
+  margin: 0.4rem 0 0;
+  line-height: 1.55;
+  text-align: start;
+}

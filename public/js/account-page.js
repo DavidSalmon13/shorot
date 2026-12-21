@@ -49,6 +49,8 @@ const errorEl = document.getElementById('acct-error');
 const tabsEl = document.getElementById('acct-tabs');
 const tabProfileEl = document.getElementById('tab-profile');
 const tabStoreEl = document.getElementById('tab-store');
+const tabHowtoEl = document.getElementById('tab-howto');
+const storeTabBtn = document.querySelector('#acct-tabs [data-tab="store"]');
 const storeBalanceEl = document.getElementById('store-balance');
 const storeGridEl = document.getElementById('store-grid');
 const storeErrorEl = document.getElementById('store-error');
@@ -262,6 +264,14 @@ function switchTab(tab) {
   tabsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   tabProfileEl.classList.toggle('hidden', tab !== 'profile');
   tabStoreEl.classList.toggle('hidden', tab !== 'store');
+  tabHowtoEl.classList.toggle('hidden', tab !== 'howto');
+}
+
+// The tab bar is always there (How it works is for everyone); only the Store button comes and
+// goes, and leaving the store hidden while it's open drops back to the profile.
+function setStoreAvailable(available) {
+  storeTabBtn.classList.toggle('hidden', !available);
+  if (!available && storeTabBtn.classList.contains('active')) switchTab('profile');
 }
 
 tabsEl.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -305,16 +315,16 @@ async function loadStore() {
     const data = await res.json();
     if (!data.enabled || !data.signedIn) {
       storeData = null;
-      tabsEl.classList.add('hidden');
+      setStoreAvailable(false);
       return;
     }
     storeData = data;
-    tabsEl.classList.remove('hidden');
+    setStoreAvailable(true);
     renderStore();
     if (wantsStore) switchTab('store');
     applyCardCosmetics();
   } catch (err) {
-    tabsEl.classList.add('hidden');
+    setStoreAvailable(false);
   }
 }
 
@@ -561,8 +571,7 @@ function render(user, card, balance) {
     loadStore();
   } else {
     storeData = null;
-    tabsEl.classList.add('hidden');
-    switchTab('profile');
+    setStoreAvailable(false);
   }
 }
 

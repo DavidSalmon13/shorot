@@ -28,10 +28,70 @@
       <p id="acct-email" class="card-email hidden"></p>
       <p id="acct-wallet" class="bf-bet-balance hidden"></p>
 
-      <nav id="acct-tabs" class="tabs hidden" role="tablist">
+      <nav id="acct-tabs" class="tabs" role="tablist">
         <button type="button" data-tab="profile" class="active">Profile</button>
-        <button type="button" data-tab="store">Store</button>
+        <button type="button" data-tab="store" class="hidden">Store</button>
+        <button type="button" data-tab="howto">How it works</button>
       </nav>
+
+      <!-- Plain-language explanations of the numbers and icons the app shows. Keep these in step
+           with server/ratings.js, server/accounts.js (recentGameForm), server/roomBadges.js and
+           server/games/bluffHandScore.js when any of them change. -->
+      <div id="tab-howto" class="howto hidden">
+        <section class="howto-item">
+          <h2 class="scoreboard-heading">⭐ Overall</h2>
+          <p>Your overall is the big number on your player card. It shows how well you do across
+            the games. New players start at 60, and every game you finish moves it a little. Win and
+            it goes up by 1. Finish last and it goes down by half a point. Finish in the middle and
+            it moves somewhere in between, depending on how many players you beat. Bluff works a
+            bit differently, because it can have a big table: you get half a point for every player
+            you outlast and lose a quarter of a point for every player who outlasts you, so winning
+            a big table is worth more. A win always gains more than a loss costs, so the more you
+            play, the higher you tend to climb. It can never go below 1 or above 99. The six smaller
+            numbers on your card move the same way, but each one only listens to certain games: for
+            example, 10 Seconds mostly moves your Speed and Imposter mostly moves your Deception.
+            Music Timeline, Mind Meld and Warfront don't change any of these numbers.</p>
+        </section>
+
+        <section class="howto-item">
+          <h2 class="scoreboard-heading">▲▼ Arrows in the lobby</h2>
+          <p>The small arrow next to a name in the lobby shows how that player has been doing
+            lately. The app looks at their overall right now and compares it with what it was three
+            games ago. If it went up, they get a green ▲, meaning they're on a good run. If it went
+            down, they get a red ▼, meaning things haven't been going their way. If it stayed the
+            same, or they've played fewer than three games, there's no arrow at all. Any game counts
+            as one of the three, but only the games that change the overall can make the arrow move.</p>
+        </section>
+
+        <section class="howto-item">
+          <h2 class="scoreboard-heading">👑 The crown and the כובע טמבל</h2>
+          <p>In every room, the player with the highest overall wears a 👑 crown, and the player
+            with the lowest overall wears the כובע טמבל (the tembel hat). You'll see them on that
+            player's picture and next to their name, in the lobby and inside the games. Only players
+            who are signed in and currently in the room are compared, because guests don't have an
+            overall. It needs at least two different numbers to compare, so if only one player is
+            signed in, or everyone has the same overall, nobody gets either one. If two players tie
+            for the top, they both get a crown, and the same goes for the hat. They change on their
+            own as soon as someone joins, leaves or moves up or down.</p>
+        </section>
+
+        <section class="howto-item">
+          <h2 class="scoreboard-heading">🍀 Hand strength in Bluff</h2>
+          <p>Every time you're dealt cards in Bluff, the app gives your hand a score from 0 to 1.
+            It finds the best five-card hand you hold, ranked like poker but without straights or
+            flushes: four of a kind beats a full house, which beats three of a kind, then two pair,
+            then one pair, then just high cards. Then it asks one simple question: if someone else
+            got the same number of cards at random, how often would your hand beat theirs? Beating
+            92 out of 100 hands gives you 0.92. Four aces with a king is always 1, and the weakest
+            possible hand is 0. Comparing with hands of the same size keeps it fair: a pair of aces
+            is great when you have 5 cards (0.92), but with 12 cards almost everyone has two pairs,
+            so the same pair is only worth 0.03. Your card average is all your scores added up and
+            divided by the number of hands you've been dealt, across every match you've played. It
+            shows on your Profile tab with your best hand ever, and the player with the highest
+            average in a match is named at the end of it. It's only about luck: it never changes
+            your overall or your points.</p>
+        </section>
+      </div>
 
       <div id="tab-store" class="hidden">
         <p id="store-balance" class="bf-bet-balance"></p>
