@@ -20,6 +20,7 @@ const store = require('./store');
 const { BADGES, publicBadge } = require('./badges');
 const { computeRatings } = require('./ratings');
 const gameRatings = require('./gameRatings');
+const { summarizeBluffStats } = require('./bluffStats');
 const { isValidSticker } = require('./stickers');
 const { logActivity } = require('./activity');
 
@@ -512,34 +513,23 @@ async function ratingInputRows(scope) {
 }
 
 /**
- * Lifetime Bluff "hand luck" for one identity: every dealt hand is scored 0..1 against random
- * hands of the same size (server/games/bluffHandScore.js); a match stores the sum and count
- * (details.handScoreSum / handsDealt), so this is the average over every hand ever dealt.
- * Returns { hands, avg, bestHand, bestHandScore } or null when no scored hand exists yet.
+ * Lifetime Bluff stats for one identity (ranking, hand luck, luck vs skill): reads one row per
+ * Bluff match - its details, points and how many players were at the table - and hands them to
+ * server/bluffStats.js. null when they have no Bluff matches.
  */
-async function bluffHandLuck(scope) {
+async function bluffStatsFor(scope) {
   const { where, param } = scope;
   const { rows } = await db.query(
-    `SELECT sum((gp.details->>'handsDealt')::int)::int           AS hands,
-            sum((gp.details->>'handScoreSum')::float8)            AS score_sum,
-            (array_agg(gp.details->>'bestHand' ORDER BY (gp.details->>'bestHandScore')::float8 DESC NULLS LAST))[1]
-                                                                  AS best_hand,
-            max((gp.details->>'bestHandScore')::float8)           AS best_score
+    `SELECT gp.details,
+            gp.points,
+            (SELECT count(*) FROM game_participants t WHERE t.game_id = g.id)::int AS field
        FROM game_participants gp
        JOIN players p ON p.id = gp.player_id
        JOIN games g   ON g.id = gp.game_id
-      WHERE ${where} AND g.game_type = 'bluff'
-        AND (gp.details->>'handsDealt')::int > 0`,
+      WHERE ${where} AND g.game_type = 'bluff'`,
     [param]
   );
-  const r = rows[0];
-  if (!r || !r.hands) return null;
-  return {
-    hands: r.hands,
-    avg: Math.round((r.score_sum / r.hands) * 1000) / 1000,
-    bestHand: r.best_hand || null,
-    bestHandScore: r.best_score == null ? null : Number(r.best_score),
-  };
+  return summarizeBluffStats(rows.map((r) => ({ details: r.details || {}, points: r.points, field: r.field })));
 }
 
 async function playerCard({ userId, clientId }) {
@@ -588,7 +578,7 @@ async function playerCard({ userId, clientId }) {
     lockedStickers,
     rivals: await rivalries(scope),
     ratings,
-    bluffLuck: await bluffHandLuck(scope),
+    bluffStats: await bluffStatsFor(scope),
   };
 }
 

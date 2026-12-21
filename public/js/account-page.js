@@ -36,7 +36,8 @@ const spankToggleEl = document.getElementById('acct-spank-toggle');
 const spankNoteEl = document.getElementById('acct-spank-note');
 const spankErrorEl = document.getElementById('acct-spank-error');
 const historyBodyEl = document.getElementById('acct-history-body');
-const bluffLuckEl = document.getElementById('acct-bluff-luck');
+const bluffHeadingEl = document.getElementById('acct-bluff-heading');
+const bluffStatsEl = document.getElementById('acct-bluff-stats');
 const badgesHeadingEl = document.getElementById('acct-badges-heading');
 const badgesGridEl = document.getElementById('acct-badges');
 const badgeDetailEl = document.getElementById('acct-badge-detail');
@@ -517,13 +518,57 @@ function renderHistoryTable(byGame) {
   }
 }
 
-// Bluff hand luck: average 0..1 score of every hand dealt (see server/games/bluffHandScore.js).
-function renderBluffLuck(luck) {
-  bluffLuckEl.classList.toggle('hidden', !luck);
-  if (!luck) return;
-  const hands = luck.hands === 1 ? '1 hand' : `${luck.hands} hands`;
-  const best = luck.bestHand ? ` · best: ${luck.bestHand}` : '';
-  bluffLuckEl.textContent = `🍀 Bluff hand luck: ${luck.avg.toFixed(2)} over ${hands}${best}`;
+// Lifetime Bluff stats (server/bluffStats.js); the "How it works" tab explains each line.
+const LUCK_VS_SKILL_LINES = {
+  above: '🧠 You play above your cards',
+  even: '⚖️ You play to your cards',
+  below: '🎲 Your results are below your cards',
+};
+
+function renderBluffStats(stats) {
+  const lines = [];
+  // "1 match" / "3 matches" (only used with words ending in "match").
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 'es'}`;
+  if (stats && stats.ranking) {
+    const r = stats.ranking;
+    lines.push({
+      main: `🏅 You outlast ${Math.round(r.share * 100)}% of the players you sit with`,
+      sub: `${r.beaten} of ${r.faced} opponents, over ${plural(r.matches, 'match')}`,
+    });
+  }
+  if (stats && stats.luck) {
+    const l = stats.luck;
+    lines.push({
+      main: `🍀 Hand strength: ${l.avg.toFixed(2)} on average`,
+      sub: `${l.hands === 1 ? '1 hand' : `${l.hands} hands`}${l.bestHand ? ` · best: ${l.bestHand}` : ''}`,
+    });
+  }
+  const lvs = stats && stats.luckVsSkill;
+  if (lvs && lvs.label) {
+    const sign = lvs.diff > 0 ? '+' : '';
+    lines.push({
+      main: LUCK_VS_SKILL_LINES[lvs.label],
+      sub: `Results ${lvs.results.toFixed(2)} vs cards ${lvs.cards.toFixed(2)} (${sign}${lvs.diff.toFixed(2)})`,
+    });
+  } else if (lvs) {
+    const left = lvs.needed - lvs.matches;
+    lines.push({ main: '⚖️ Luck vs skill', sub: `Play ${plural(left, 'more match')} to see it` });
+  }
+
+  bluffStatsEl.innerHTML = '';
+  for (const line of lines) {
+    const li = document.createElement('li');
+    const main = document.createElement('span');
+    main.className = 'bluff-stats-main';
+    main.textContent = line.main;
+    const sub = document.createElement('span');
+    sub.className = 'bluff-stats-sub muted';
+    sub.textContent = line.sub;
+    li.append(main, sub);
+    bluffStatsEl.appendChild(li);
+  }
+  bluffHeadingEl.classList.toggle('hidden', !lines.length);
+  bluffStatsEl.classList.toggle('hidden', !lines.length);
 }
 
 function render(user, card, balance) {
@@ -557,7 +602,7 @@ function render(user, card, balance) {
   }
 
   renderHistoryTable((card && card.byGame) || {});
-  renderBluffLuck(card && card.bluffLuck);
+  renderBluffStats(card && card.bluffStats);
   renderBadges(badgesGridEl, badgesHeadingEl, badgeDetailEl, (card && card.badges) || []);
   renderRivals(rivalsListEl, rivalsHeadingEl, (card && card.rivals) || []);
 

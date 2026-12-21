@@ -8454,3 +8454,27 @@ body.store-picking [data-player] {
   line-height: 1.55;
   text-align: start;
 }
+
+/* Account page: lifetime Bluff stats (account-page.js renderBluffStats). */
+.bluff-stats {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.bluff-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.bluff-stats-main {
+  font-weight: 600;
+}
+
+.bluff-stats-sub {
+  font-size: 0.85rem;
+}

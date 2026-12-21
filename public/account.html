@@ -91,6 +91,33 @@
             average in a match is named at the end of it. It's only about luck: it never changes
             your overall or your points.</p>
         </section>
+
+        <section class="howto-item">
+          <h2 class="scoreboard-heading">🏅 Ranking in Bluff</h2>
+          <p>Coming second means very different things at a table of 3 and at a table of 8, so
+            instead of averaging your places, the app counts people. After every match it looks at
+            how many of the other players you outlasted, and adds that up across all your Bluff
+            matches. Then it divides by the total number of opponents you've ever played against.
+            For example, if you came 2nd out of 8 (you beat 6 of the 7 others) and then last out of 3
+            (you beat 0 of the 2 others), you beat 6 of 9 opponents, so you outlast 67% of the
+            players you sit with. Big tables count for more, simply because there are more players
+            in them to beat. An average player sits around 50%, and someone who wins every match is at
+            100%.</p>
+        </section>
+
+        <section class="howto-item">
+          <h2 class="scoreboard-heading">🧠 Luck vs skill</h2>
+          <p>This puts your two Bluff numbers side by side to see whether your results come from
+            your cards or from how you play. Your cards are your average hand strength, and your
+            results are your ranking (the share of players you outlast), both written from 0 to 1.
+            An average player is about 0.5 on both. The app takes your results and subtracts your
+            cards. If your results are at least 0.10 higher than your cards, you play above your
+            cards: you do better than the hands you get. If they're at least 0.10 lower, your results
+            are below your cards: you've had good hands but haven't turned them into wins. Anything
+            in between means you play to your cards. Only matches where your cards were recorded
+            count, so both numbers cover the same games, and it appears after 5 of those matches,
+            because a single game says very little.</p>
+        </section>
       </div>
 
       <div id="tab-store" class="hidden">
@@ -146,7 +173,10 @@
         <thead><tr><th>Game</th><th>Played</th><th>Won</th><th>Lost</th></tr></thead>
         <tbody id="acct-history-body"></tbody>
       </table>
-      <p id="acct-bluff-luck" class="card-summary hidden"></p>
+
+      <!-- Lifetime Bluff stats (server/bluffStats.js), built by account-page.js renderBluffStats. -->
+      <h2 id="acct-bluff-heading" class="scoreboard-heading hidden">Bluff</h2>
+      <ul id="acct-bluff-stats" class="bluff-stats hidden"></ul>
 
       <h2 id="acct-badges-heading" class="scoreboard-heading hidden">Badges</h2>
       <div id="acct-badges" class="card-badges"></div>

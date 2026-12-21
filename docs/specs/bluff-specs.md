@@ -260,8 +260,24 @@ Tracks who gets dealt the best cards, across every match a player has played.
   `bestHand` (e.g. `"A A A A K (5 cards)"`), saved to the match's `details`. Hand luck never
   changes ratings, points or the scoreboard.
 - **Shown:** the game-over panel names this match's best average ("🍀 Best cards this
-  match"); the account page shows the lifetime average (sum of scores / sum of hands) and best
-  hand ever; the admin Games tab has a leaderboard of every player with 20+ scored hands.
+  match"); the account page's Bluff section shows the lifetime average (sum of scores / sum of
+  hands) and best hand ever; the admin Games tab has a leaderboard of every player with 20+
+  scored hands.
+
+## Lifetime ranking and luck vs skill
+
+Both live in `server/bluffStats.js` (pure, unit-tested), are read for the account page by
+`server/accounts.js`'s `bluffStatsFor` and for the admin leaderboard by `/api/admin/bluff-luck`,
+and are explained to players in the account page's "How it works" tab.
+
+- **Ranking:** opponents outlasted ÷ opponents faced, summed over every Bluff match (not averaged
+  per match), so a big table weighs more: 2nd of 8 (6 of 7) plus 3rd of 3 (0 of 2) is 6 / 9 =
+  67%. Place comes from `details.place`, else from points (`fieldSize - points + 1`); table size
+  is the match's participant count.
+- **Luck vs skill:** results (the ranking) minus cards (average hand strength), over only the
+  matches that have hand scores, so both cover the same games. Both average about 0.5. +0.10 or
+  more = "plays above their cards", −0.10 or less = "results below their cards", else "plays to
+  their cards". Shown after 5 such matches.
 
 ## Reset Game
 

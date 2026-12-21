@@ -15,6 +15,7 @@ const db = require('./db');
 const stats = require('./stats');
 const { logActivity, recentActivity } = require('./activity');
 const accounts = require('./accounts');
+const { summarizeBluffStats } = require('./bluffStats');
 const spankConsent = require('./spankConsent');
 const {
   connectedNames,
@@ -405,32 +406,49 @@ function registerAdminRoutes(app, { ctx }) {
     res.json({ ok: true, games: rows });
   }));
 
-  // Bluff hand luck leaderboard: average 0..1 score of every hand each player was dealt
-  // (server/games/bluffHandScore.js), one row per account, or per device for guests.
-  // Players with fewer than BLUFF_LUCK_MIN_HANDS hands are left out so one lucky match can't top it.
+  // Bluff leaderboard, one row per account (or per device for guests): hand strength, share of
+  // opponents outlasted and luck vs skill, all from server/bluffStats.js so the numbers match the
+  // player's own card. Players with fewer than BLUFF_LUCK_MIN_HANDS scored hands are left out so
+  // one lucky match can't top it. Sorted by hand strength.
   app.get('/api/admin/bluff-luck', requireAdmin, requireDb, route(async (req, res) => {
     const { rows } = await db.query(
-      `SELECT (array_agg(gp.name_used ORDER BY g.ended_at DESC))[1]          AS name,
-              bool_or(p.user_id IS NOT NULL)                                 AS signed_in,
-              sum((gp.details->>'handsDealt')::int)::int                     AS hands,
-              sum((gp.details->>'handScoreSum')::float8) / sum((gp.details->>'handsDealt')::int) AS avg,
-              count(*)::int                                                  AS matches,
-              (array_agg(gp.details->>'bestHand' ORDER BY (gp.details->>'bestHandScore')::float8 DESC NULLS LAST))[1] AS best_hand
+      `SELECT coalesce('u' || p.user_id::text, 'c' || p.client_id) AS key,
+              p.user_id IS NOT NULL                                 AS signed_in,
+              gp.name_used,
+              gp.details,
+              gp.points,
+              (SELECT count(*) FROM game_participants t WHERE t.game_id = g.id)::int AS field
          FROM game_participants gp
          JOIN players p ON p.id = gp.player_id
          JOIN games g   ON g.id = gp.game_id
-        WHERE g.game_type = 'bluff' AND (gp.details->>'handsDealt')::int > 0
-        GROUP BY coalesce('u' || p.user_id::text, 'c' || p.client_id)
-       HAVING sum((gp.details->>'handsDealt')::int) >= $1
-        ORDER BY avg DESC
-        LIMIT 50`,
-      [BLUFF_LUCK_MIN_HANDS]
+        WHERE g.game_type = 'bluff'
+        ORDER BY g.ended_at DESC`
     );
-    res.json({
-      ok: true,
-      minHands: BLUFF_LUCK_MIN_HANDS,
-      players: rows.map((r) => ({ ...r, avg: Math.round(Number(r.avg) * 1000) / 1000 })),
-    });
+    const byPlayer = new Map();
+    for (const r of rows) {
+      // Newest first, so the first name seen is the one they use now.
+      if (!byPlayer.has(r.key)) byPlayer.set(r.key, { name: r.name_used, signed_in: false, rows: [] });
+      const entry = byPlayer.get(r.key);
+      entry.signed_in = entry.signed_in || r.signed_in;
+      entry.rows.push({ details: r.details || {}, points: r.points, field: r.field });
+    }
+    const players = [];
+    for (const { name, signed_in, rows: matches } of byPlayer.values()) {
+      const stats = summarizeBluffStats(matches);
+      if (!stats || !stats.luck || stats.luck.hands < BLUFF_LUCK_MIN_HANDS) continue;
+      const lvs = stats.luckVsSkill && stats.luckVsSkill.label ? stats.luckVsSkill : null;
+      players.push({
+        name,
+        signed_in,
+        hands: stats.luck.hands,
+        avg: stats.luck.avg,
+        best_hand: stats.luck.bestHand,
+        outlasted: stats.ranking ? stats.ranking.share : null,
+        luck_vs_skill: lvs ? lvs.diff : null,
+      });
+    }
+    players.sort((a, b) => b.avg - a.avg);
+    res.json({ ok: true, minHands: BLUFF_LUCK_MIN_HANDS, players: players.slice(0, 50) });
   }));
 
   // Suggestion box messages (server/suggestions.js), newest first.
