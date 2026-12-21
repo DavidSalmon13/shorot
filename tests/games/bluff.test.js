@@ -570,3 +570,30 @@ test('a correct bluff call records correctCalls for the caller and caughtBluffin
   assert.equal(room.state.bluff.ratingEvents.Bob.caughtBluffing, 1);
   assert.equal(room.state.bluff.ratingEvents.Dee.wrongCalls, 0);
 });
+
+test('hand luck: every dealt hand is scored, saved to the match details and shown at game over', async () => {
+  const { ctx, io, recordedResults } = createTestCtx();
+  const room = createRoom(ctx, 'AAAA', ['Ann', 'Bob'], { game: 'bluff', phase: 'seating' });
+  const host = registerGame(bluff, ctx, makeHandlerSocket('AAAA', room.hostName));
+  await call(host, 'bfSetStartingCount', { count: 1 });
+  await call(host, 'startBluffMatch');
+
+  for (const name of ['Ann', 'Bob']) {
+    const ev = room.state.bluff.ratingEvents[name];
+    assert.equal(ev.handsDealt, 1);
+    assert.ok(ev.handScoreSum >= 0 && ev.handScoreSum <= 1);
+    assert.match(ev.bestHand, /\(1 card\)$/);
+  }
+
+  await call(host, 'bfSelectLoser', { name: 'Bob' });
+  await flush();
+  const rec = recordedResults.find((r) => r.gameType === 'bluff');
+  for (const p of rec.participants) {
+    assert.equal(p.details.handsDealt, 1);
+    assert.equal(p.details.handScoreSum, room.state.bluff.ratingEvents[p.name].handScoreSum);
+    assert.equal(typeof p.details.bestHand, 'string');
+  }
+  const over = emissionsFor(io, room, 'Ann').filter((e) => e.event === 'bluffState').at(-1).payload;
+  assert.equal(over.handLuck.length, 2);
+  assert.ok(over.handLuck[0].avg >= over.handLuck[1].avg, 'best average first');
+});

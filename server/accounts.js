@@ -511,6 +511,37 @@ async function ratingInputRows(scope) {
   return rows;
 }
 
+/**
+ * Lifetime Bluff "hand luck" for one identity: every dealt hand is scored 0..1 against random
+ * hands of the same size (server/games/bluffHandScore.js); a match stores the sum and count
+ * (details.handScoreSum / handsDealt), so this is the average over every hand ever dealt.
+ * Returns { hands, avg, bestHand, bestHandScore } or null when no scored hand exists yet.
+ */
+async function bluffHandLuck(scope) {
+  const { where, param } = scope;
+  const { rows } = await db.query(
+    `SELECT sum((gp.details->>'handsDealt')::int)::int           AS hands,
+            sum((gp.details->>'handScoreSum')::float8)            AS score_sum,
+            (array_agg(gp.details->>'bestHand' ORDER BY (gp.details->>'bestHandScore')::float8 DESC NULLS LAST))[1]
+                                                                  AS best_hand,
+            max((gp.details->>'bestHandScore')::float8)           AS best_score
+       FROM game_participants gp
+       JOIN players p ON p.id = gp.player_id
+       JOIN games g   ON g.id = gp.game_id
+      WHERE ${where} AND g.game_type = 'bluff'
+        AND (gp.details->>'handsDealt')::int > 0`,
+    [param]
+  );
+  const r = rows[0];
+  if (!r || !r.hands) return null;
+  return {
+    hands: r.hands,
+    avg: Math.round((r.score_sum / r.hands) * 1000) / 1000,
+    bestHand: r.best_hand || null,
+    bestHandScore: r.best_score == null ? null : Number(r.best_score),
+  };
+}
+
 async function playerCard({ userId, clientId }) {
   const scope = scopeFor({ userId, clientId });
   if (!scope) return null;
@@ -557,6 +588,7 @@ async function playerCard({ userId, clientId }) {
     lockedStickers,
     rivals: await rivalries(scope),
     ratings,
+    bluffLuck: await bluffHandLuck(scope),
   };
 }
 

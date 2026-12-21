@@ -27,6 +27,7 @@ const {
 
 const MAX_ANNOUNCEMENT = 200;
 const MAX_TOKEN_ADJUST = 1000000;
+const BLUFF_LUCK_MIN_HANDS = 20;
 const STARTED_AT = Date.now();
 
 function adminEmails() {
@@ -402,6 +403,34 @@ function registerAdminRoutes(app, { ctx }) {
       [type]
     );
     res.json({ ok: true, games: rows });
+  }));
+
+  // Bluff hand luck leaderboard: average 0..1 score of every hand each player was dealt
+  // (server/games/bluffHandScore.js), one row per account, or per device for guests.
+  // Players with fewer than BLUFF_LUCK_MIN_HANDS hands are left out so one lucky match can't top it.
+  app.get('/api/admin/bluff-luck', requireAdmin, requireDb, route(async (req, res) => {
+    const { rows } = await db.query(
+      `SELECT (array_agg(gp.name_used ORDER BY g.ended_at DESC))[1]          AS name,
+              bool_or(p.user_id IS NOT NULL)                                 AS signed_in,
+              sum((gp.details->>'handsDealt')::int)::int                     AS hands,
+              sum((gp.details->>'handScoreSum')::float8) / sum((gp.details->>'handsDealt')::int) AS avg,
+              count(*)::int                                                  AS matches,
+              (array_agg(gp.details->>'bestHand' ORDER BY (gp.details->>'bestHandScore')::float8 DESC NULLS LAST))[1] AS best_hand
+         FROM game_participants gp
+         JOIN players p ON p.id = gp.player_id
+         JOIN games g   ON g.id = gp.game_id
+        WHERE g.game_type = 'bluff' AND (gp.details->>'handsDealt')::int > 0
+        GROUP BY coalesce('u' || p.user_id::text, 'c' || p.client_id)
+       HAVING sum((gp.details->>'handsDealt')::int) >= $1
+        ORDER BY avg DESC
+        LIMIT 50`,
+      [BLUFF_LUCK_MIN_HANDS]
+    );
+    res.json({
+      ok: true,
+      minHands: BLUFF_LUCK_MIN_HANDS,
+      players: rows.map((r) => ({ ...r, avg: Math.round(Number(r.avg) * 1000) / 1000 })),
+    });
   }));
 
   // Suggestion box messages (server/suggestions.js), newest first.

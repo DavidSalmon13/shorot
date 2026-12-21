@@ -227,6 +227,14 @@
             </div>
           </div>
           <div class="card table-wrap">
+            <h3 style="margin-top:0">🍀 Bluff hand luck</h3>
+            <p class="muted" id="bluff-luck-note">Average score of every hand dealt: 0 = the worst possible hand, 1 = A A A A K. Each hand is compared with random hands of the same size.</p>
+            <table>
+              <thead><tr><th>#</th><th>Player</th><th>Avg</th><th>Hands</th><th>Best hand</th></tr></thead>
+              <tbody id="bluff-luck-table"></tbody>
+            </table>
+          </div>
+          <div class="card table-wrap">
             <table>
               <thead><tr><th>When</th><th>Game</th><th>Players</th></tr></thead>
               <tbody id="games-table"></tbody>
@@ -703,6 +711,21 @@
             <td><div class="chips">${g.participants.map((p) => `<span class="chip ${p.won ? 'won' : ''}" title="${esc([p.role, p.team].filter(Boolean).join(' · '))}">${p.won ? '🏆 ' : ''}${esc(p.name)} · ${p.points}</span>`).join('')}</div></td>
           </tr>`).join('')
         : '<tr><td colspan="3" class="empty">No games recorded yet.</td></tr>';
+      refreshBluffLuck();
+    }
+
+    async function refreshBluffLuck() {
+      const res = await api('GET', '/api/admin/bluff-luck');
+      if (!res.ok) return;
+      $('bluff-luck-table').innerHTML = res.players.length
+        ? res.players.map((p, i) => `<tr>
+            <td>${i + 1}</td>
+            <td>${esc(p.name)}${p.signed_in ? '' : ' <span class="muted">(guest)</span>'}</td>
+            <td>${p.avg.toFixed(2)}</td>
+            <td>${p.hands}</td>
+            <td>${esc(p.best_hand || '')}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="5" class="empty">Nobody has ${res.minHands}+ scored hands yet.</td></tr>`;
     }
 
     // ---- messages (suggestion box) ----

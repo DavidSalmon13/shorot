@@ -2451,6 +2451,13 @@ button.secondary:active:not(:disabled) {
   font-weight: 700;
 }
 
+/* Bluff game over: who was dealt the best cards this match. */
+.bf-hand-luck {
+  text-align: center;
+  margin: 0 0 1.25rem;
+  opacity: 0.85;
+}
+
 .player-list li.ts-disconnected {
   opacity: 0.55;
   font-style: italic;

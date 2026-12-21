@@ -36,6 +36,7 @@ const spankToggleEl = document.getElementById('acct-spank-toggle');
 const spankNoteEl = document.getElementById('acct-spank-note');
 const spankErrorEl = document.getElementById('acct-spank-error');
 const historyBodyEl = document.getElementById('acct-history-body');
+const bluffLuckEl = document.getElementById('acct-bluff-luck');
 const badgesHeadingEl = document.getElementById('acct-badges-heading');
 const badgesGridEl = document.getElementById('acct-badges');
 const badgeDetailEl = document.getElementById('acct-badge-detail');
@@ -506,6 +507,15 @@ function renderHistoryTable(byGame) {
   }
 }
 
+// Bluff hand luck: average 0..1 score of every hand dealt (see server/games/bluffHandScore.js).
+function renderBluffLuck(luck) {
+  bluffLuckEl.classList.toggle('hidden', !luck);
+  if (!luck) return;
+  const hands = luck.hands === 1 ? '1 hand' : `${luck.hands} hands`;
+  const best = luck.bestHand ? ` · best: ${luck.bestHand}` : '';
+  bluffLuckEl.textContent = `🍀 Bluff hand luck: ${luck.avg.toFixed(2)} over ${hands}${best}`;
+}
+
 function render(user, card, balance) {
   guestEl.classList.toggle('hidden', !!user || !signInEnabled);
   nameEl.classList.toggle('hidden', !user);
@@ -537,6 +547,7 @@ function render(user, card, balance) {
   }
 
   renderHistoryTable((card && card.byGame) || {});
+  renderBluffLuck(card && card.bluffLuck);
   renderBadges(badgesGridEl, badgesHeadingEl, badgeDetailEl, (card && card.badges) || []);
   renderRivals(rivalsListEl, rivalsHeadingEl, (card && card.rivals) || []);
 

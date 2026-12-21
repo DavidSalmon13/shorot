@@ -44,6 +44,7 @@ const bfTableError = document.getElementById('bf-table-error');
 const bfHandHeading = document.getElementById('bf-hand-heading');
 const bfSpectatorHands = document.getElementById('bf-spectator-hands');
 const bfGameoverPanel = document.getElementById('bf-gameover-panel');
+const bfHandLuck = document.getElementById('bf-hand-luck');
 const bfChampion = document.getElementById('bf-champion');
 let bfShowdownEl = document.getElementById('bf-showdown');
 let bfLastShowdown = null;
@@ -1377,6 +1378,13 @@ function applyGameover(data) {
     if (i === 0) li.classList.add('ts-champion-row');
     bfStandings.appendChild(li);
   });
+
+  // Hand luck: who was dealt the best cards this match (avg 0..1, server/games/bluffHandScore.js).
+  const luckiest = (data.handLuck || [])[0];
+  bfHandLuck.classList.toggle('hidden', !luckiest);
+  if (luckiest) {
+    bfHandLuck.textContent = `🍀 Best cards this match: ${luckiest.name} (${luckiest.avg.toFixed(2)} avg)`;
+  }
 
   renderScoreboard(bfScoreboard, data.scoreboard || []);
   maybePlayShowdown();

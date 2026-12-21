@@ -243,6 +243,26 @@ hand, a card dropped on the floor, etc.) - not a gameplay mechanic.
 - The game-over screen shows the full ranking (name, points) plus the usual scoreboard
   totals.
 
+## Hand luck
+
+Tracks who gets dealt the best cards, across every match a player has played.
+
+- **Score per hand (0..1):** every hand dealt (round 1, every later round, and the re-deals
+  after an edit or a restart) gets a score: the share of random hands **of the same size**
+  that it beats, with ties counting half. Hands are ranked like a 5-card poker hand built from
+  ranks only (no straights, no flushes): four of a kind > full house > three of a kind > two
+  pair > pair > high card, then the ranks inside the hand, then kickers. A A A A K is 1 at any
+  size, the weakest possible hand is 0. Comparing to same-sized hands keeps it fair: a pair of
+  aces is 0.92 out of 5 cards but 0.03 out of 12, since almost every 12-card hand holds two pair.
+  `server/games/bluffHandScore.js` samples the distribution for each size once (seeded, 40,000
+  hands) and caches it.
+- **Per match:** `ratingEvents[name]` adds `handsDealt`, `handScoreSum`, `bestHandScore`,
+  `bestHand` (e.g. `"A A A A K (5 cards)"`), saved to the match's `details`. Hand luck never
+  changes ratings, points or the scoreboard.
+- **Shown:** the game-over panel names this match's best average ("🍀 Best cards this
+  match"); the account page shows the lifetime average (sum of scores / sum of hands) and best
+  hand ever; the admin Games tab has a leaderboard of every player with 20+ scored hands.
+
 ## Reset Game
 
 - Host-only button, available at any point during `'playing'` or `'gameover'`.

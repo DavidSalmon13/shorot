@@ -9,6 +9,7 @@ const {
   calledRanksPresence,
   strongestHand,
 } = require('./bluffHands');
+const { handScore, handLabel } = require('./bluffHandScore');
 const betting = require('../betting');
 
 const BF_MIN_PLAYERS = 2;
@@ -35,7 +36,9 @@ function createState() {
     check: null, // { id, ranks, label, revealAt, present } for the host's hand-check (NOT persisted)
     editing: false, // host is adjusting card counts via Edit Game (NOT persisted)
     editCounts: {}, // name -> draft count while editing (NOT persisted)
-    ratingEvents: {}, // name -> { rounds, correctCalls, wrongCalls, caughtBluffing } (NOT dealt per round)
+    // name -> { rounds, correctCalls, wrongCalls, caughtBluffing, handsDealt, handScoreSum,
+    // bestHandScore, bestHand } (NOT dealt per round; the hand fields are "hand luck", see recordHandLuck)
+    ratingEvents: {},
   };
 }
 
@@ -88,11 +91,52 @@ function activeBluffPlayers(room) {
   return room.state.bluff.players.filter((n) => (room.state.bluff.counts[n] || 0) > 0);
 }
 
-/** Accrue a per-match rating event for `name` (see finishBluffMatch / server/gameRatings.js). */
-function bumpEvent(room, name, field, n = 1) {
+function eventsFor(room, name) {
   const ev = room.state.bluff.ratingEvents || (room.state.bluff.ratingEvents = {});
   if (!ev[name]) ev[name] = { rounds: 0, correctCalls: 0, wrongCalls: 0, caughtBluffing: 0 };
-  ev[name][field] += n;
+  return ev[name];
+}
+
+/** Accrue a per-match rating event for `name` (see finishBluffMatch / server/gameRatings.js). */
+function bumpEvent(room, name, field, n = 1) {
+  const ev = eventsFor(room, name);
+  ev[field] = (ev[field] || 0) + n;
+}
+
+/**
+ * Hand luck: scores the hand `name` was just dealt (0..1, the share of same-sized random
+ * hands it beats - server/games/bluffHandScore.js) and adds it to their match totals. Kept
+ * as a sum + count so lifetime averages weight every hand equally across matches.
+ */
+function recordHandLuck(room, name, cards) {
+  const score = handScore(cards);
+  if (score == null) return;
+  const ev = eventsFor(room, name);
+  ev.handsDealt = (ev.handsDealt || 0) + 1;
+  ev.handScoreSum = (ev.handScoreSum || 0) + score;
+  if (ev.bestHandScore == null || score > ev.bestHandScore) {
+    ev.bestHandScore = score;
+    ev.bestHand = `${handLabel(cards)} (${cards.length} card${cards.length === 1 ? '' : 's'})`;
+  }
+}
+
+/** Match hand-luck line per player, best average first: [{ name, avg, hands, bestHand, bestHandScore }]. */
+function bluffHandLuck(room) {
+  const ev = room.state.bluff.ratingEvents || {};
+  return room.state.bluff.players
+    .map((name) => {
+      const e = ev[name] || {};
+      const hands = e.handsDealt || 0;
+      return {
+        name,
+        hands,
+        avg: hands ? Math.round((e.handScoreSum / hands) * 1000) / 1000 : null,
+        bestHand: e.bestHand || null,
+        bestHandScore: e.bestHandScore == null ? null : e.bestHandScore,
+      };
+    })
+    .filter((row) => row.hands > 0)
+    .sort((a, b) => b.avg - a.avg);
 }
 
 /**
@@ -203,6 +247,11 @@ function finishBluffMatch(ctx, roomCode, room) {
         correctCalls: ev.correctCalls || 0,
         wrongCalls: ev.wrongCalls || 0,
         caughtBluffing: ev.caughtBluffing || 0,
+        // Hand luck (recordHandLuck): lifetime average = sum of handScoreSum / sum of handsDealt.
+        handsDealt: ev.handsDealt || 0,
+        handScoreSum: Math.round((ev.handScoreSum || 0) * 1000) / 1000,
+        bestHandScore: ev.bestHandScore == null ? null : ev.bestHandScore,
+        bestHand: ev.bestHand || null,
         won: index === 0,
       },
     };
@@ -368,6 +417,7 @@ function bluffStatePayload(ctx, room, viewerName, bettingView) {
     editing: room.state.bluff.editing,
     editCounts: room.state.bluff.editing ? { ...room.state.bluff.editCounts } : null,
     ranking: room.phase === 'gameover' ? computeBluffRanking(room) : undefined,
+    handLuck: room.phase === 'gameover' ? bluffHandLuck(room) : undefined,
     scoreboard: room.phase === 'gameover' ? ctx.scoreboardEntries(room) : undefined,
   };
   // Only carry a `betting` key when a view was actually computed (the pushBettingViews
@@ -391,6 +441,7 @@ function dealBluffRound(ctx, roomCode, room) {
     if ((room.state.bluff.counts[name] || 0) <= 0) continue;
     hands[name] = deck.slice(idx, idx + room.state.bluff.counts[name]);
     idx += room.state.bluff.counts[name];
+    recordHandLuck(room, name, hands[name]);
   }
   room.state.bluff.hands = hands;
   room.state.bluff.lastResult = null;
