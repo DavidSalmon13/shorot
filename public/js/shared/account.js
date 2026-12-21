@@ -12,6 +12,7 @@
 import { badgeArt, buildRatingCard } from './cardRender.js';
 import { sfx, haptics } from '../fx.js';
 import { setTokenBalance } from './tokens.js';
+import { renderBluffTileStats } from './bluffTileStats.js';
 
 const cardBtn = document.getElementById('card-btn');
 const storeBtn = document.getElementById('store-btn');
@@ -161,6 +162,7 @@ export async function refreshCard() {
     if (data.ok === false) return;
     signedIn = !!data.user;
     setTokenBalance(data.balance);
+    renderBluffTileStats(data.card && data.card.bluffStats);
     if (lockListener) {
       const locked = new Map();
       const card = data.card;

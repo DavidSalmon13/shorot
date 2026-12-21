@@ -8478,3 +8478,13 @@ body.store-picking [data-player] {
 .bluff-stats-sub {
   font-size: 0.85rem;
 }
+
+/* Lobby: the player's own Bluff stats on the Bluff tile (js/shared/bluffTileStats.js). Afterglow
+   shows them as a line under the player count; theme-arcade.css pins them to the row's right. */
+.game-tile-stats {
+  display: flex;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.85;
+}

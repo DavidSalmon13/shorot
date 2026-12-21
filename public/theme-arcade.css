@@ -566,6 +566,39 @@
   opacity: 0.45;
 }
 
+:where(:root[data-skin="arcade"]) .game-tile-stats {
+  /* Positioned, not gridded, like the "?" and the chevron: the tile must stay two columns. */
+  position: absolute;
+  top: 50%;
+  right: 3.9rem;
+  transform: translateY(-50%);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  opacity: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Room for the stats so a long name or player count never runs under them. */
+:where(:root[data-skin="arcade"]) .game-tile.has-tile-stats {
+  padding-right: 9.5rem;
+}
+
+/* Narrow phones: just "🍀 0.42" / "🏅 70%" (the tile's tooltip still spells them out). */
+@media (max-width: 374px) {
+  :where(:root[data-skin="arcade"]) .game-tile-stats-label {
+    display: none;
+  }
+
+  :where(:root[data-skin="arcade"]) .game-tile.has-tile-stats {
+    padding-right: 7.25rem;
+  }
+}
+
 /* One icon colour per game. */
 :where(:root[data-skin="arcade"]) #choose-imposter-btn { --tile-c: #ff8a3d; }
 :where(:root[data-skin="arcade"]) #choose-codenames-btn { --tile-c: #5b8cff; }
