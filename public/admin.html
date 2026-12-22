@@ -228,9 +228,9 @@
           </div>
           <div class="card table-wrap">
             <h3 style="margin-top:0">🍀 Bluff leaderboard</h3>
-            <p class="muted" id="bluff-luck-note">Cards: average hand strength (0 = worst possible hand, 1 = A A A A K, each hand compared with random hands of the same size). Outlasts: share of all opponents they finished ahead of. Luck vs skill: results minus cards over the same matches (+ = plays above their cards; shown after 5 matches).</p>
+            <p class="muted" id="bluff-luck-note">Cards: average hand strength (0 = worst possible hand, 1 = A A A A K, each hand compared with random hands of the same size). Outlasts: share of all opponents they finished ahead of. Luck vs skill: results minus cards over the same matches (+ = plays above their cards; shown after 5 matches). Calls right: how many of their bluff calls were correct. Caught: how many times they were bluffing when someone called bluff on them.</p>
             <table>
-              <thead><tr><th>#</th><th>Player</th><th>Cards</th><th>Outlasts</th><th>Luck vs skill</th><th>Hands</th><th>Best hand</th></tr></thead>
+              <thead><tr><th>#</th><th>Player</th><th>Cards</th><th>Outlasts</th><th>Luck vs skill</th><th>Calls right</th><th>Caught</th><th>Hands</th><th>Best hand</th></tr></thead>
               <tbody id="bluff-luck-table"></tbody>
             </table>
           </div>
@@ -724,10 +724,12 @@
             <td>${p.avg.toFixed(2)}</td>
             <td>${p.outlasted == null ? '' : `${Math.round(p.outlasted * 100)}%`}</td>
             <td>${p.luck_vs_skill == null ? '' : `${p.luck_vs_skill > 0 ? '+' : ''}${p.luck_vs_skill.toFixed(2)}`}</td>
+            <td>${p.calls && p.calls.made ? `${p.calls.correct}/${p.calls.made} (${Math.round(p.calls.accuracy * 100)}%)` : ''}</td>
+            <td>${p.calls && p.calls.called ? `${p.calls.caught}/${p.calls.called} (${Math.round(p.calls.caughtShare * 100)}%)` : ''}</td>
             <td>${p.hands}</td>
             <td>${esc(p.best_hand || '')}</td>
           </tr>`).join('')
-        : `<tr><td colspan="7" class="empty">Nobody has ${res.minHands}+ scored hands yet.</td></tr>`;
+        : `<tr><td colspan="9" class="empty">Nobody has ${res.minHands}+ scored hands yet.</td></tr>`;
     }
 
     // ---- messages (suggestion box) ----

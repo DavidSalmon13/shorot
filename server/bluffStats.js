@@ -8,6 +8,9 @@
  *   matches rather than averaged per match, so 2nd of 8 (beat 6 of 7) weighs more than 3rd of 3
  *   (beat 0 of 2): together 6 / 9 = 0.67.
  * - luck: average hand strength (server/games/bluffHandScore.js), every hand weighted equally.
+ * - calls: bluff calls made and how many were right; how often others called bluff on them and how
+ *   often that caught them. `called` only covers matches that saved calledButTrue: older ones only
+ *   stored the times they were caught, which would make everyone look like they always bluff.
  * - luckVsSkill: results (ranking) minus cards (luck), over only the matches that have both, so
  *   the two numbers cover the same games. Both average about 0.5, so the difference shows whether
  *   a player finishes better or worse than their cards. Needs LUCK_VS_SKILL_MIN_MATCHES matches.
@@ -38,11 +41,12 @@ function luckVsSkillLabel(diff) {
 /**
  * rows: one per Bluff match the player was in: { details, points, field } where field is how
  * many players were at the table. Returns null when there's nothing to show, else
- * { ranking, luck, luckVsSkill }, each null until it has data:
+ * { ranking, luck, luckVsSkill, calls }, each null until it has data:
  *   ranking:     { matches, beaten, faced, share }
  *   luck:        { hands, avg, bestHand, bestHandScore }
  *   luckVsSkill: { matches, cards, results, diff, label: 'above' | 'even' | 'below' }
- *                (matches < LUCK_VS_SKILL_MIN_MATCHES -> { matches, needed } only)
+ *   calls:       { made, correct, accuracy, called, caught, caughtShare } (the shares are null at 0)
+ *                (luckVsSkill with matches < LUCK_VS_SKILL_MIN_MATCHES -> { matches, needed } only)
  */
 function summarizeBluffStats(rows) {
   let matches = 0;
@@ -51,6 +55,10 @@ function summarizeBluffStats(rows) {
   let hands = 0;
   let scoreSum = 0;
   let best = null;
+  let correct = 0;
+  let wrong = 0;
+  let caught = 0;
+  let calledButTrue = 0;
   // The same two sums, but only over matches that also have hand scores.
   let pairedMatches = 0;
   let pairedBeaten = 0;
@@ -71,6 +79,12 @@ function summarizeBluffStats(rows) {
     }
 
     const d = row.details || {};
+    correct += Number(d.correctCalls) || 0;
+    wrong += Number(d.wrongCalls) || 0;
+    if (d.calledButTrue != null) {
+      caught += Number(d.caughtBluffing) || 0;
+      calledButTrue += Number(d.calledButTrue) || 0;
+    }
     const dealt = Number(d.handsDealt) || 0;
     const sum = Number(d.handScoreSum) || 0;
     if (dealt > 0) {
@@ -105,8 +119,22 @@ function summarizeBluffStats(rows) {
     luckVsSkill = { matches: pairedMatches, needed: LUCK_VS_SKILL_MIN_MATCHES };
   }
 
-  if (!ranking && !luck) return null;
-  return { ranking, luck, luckVsSkill };
+  const made = correct + wrong;
+  const called = caught + calledButTrue;
+  const calls =
+    made || called
+      ? {
+          made,
+          correct,
+          accuracy: made ? round3(correct / made) : null,
+          called,
+          caught,
+          caughtShare: called ? round3(caught / called) : null,
+        }
+      : null;
+
+  if (!ranking && !luck && !calls) return null;
+  return { ranking, luck, luckVsSkill, calls };
 }
 
 module.exports = { summarizeBluffStats, LUCK_VS_SKILL_MIN_MATCHES, LUCK_VS_SKILL_MARGIN };

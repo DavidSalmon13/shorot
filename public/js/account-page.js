@@ -543,6 +543,19 @@ function renderBluffStats(stats) {
       sub: `${l.hands === 1 ? '1 hand' : `${l.hands} hands`}${l.bestHand ? ` · best: ${l.bestHand}` : ''}`,
     });
   }
+  const calls = stats && stats.calls;
+  if (calls && calls.made) {
+    lines.push({
+      main: `🎯 Your bluff calls are right ${Math.round(calls.accuracy * 100)}% of the time`,
+      sub: `${calls.correct} right of ${calls.made} called`,
+    });
+  }
+  if (calls && calls.called) {
+    lines.push({
+      main: `🎭 Caught bluffing ${Math.round(calls.caughtShare * 100)}% of the times you were called`,
+      sub: `${calls.caught} caught of ${calls.called} times called`,
+    });
+  }
   const lvs = stats && stats.luckVsSkill;
   if (lvs && lvs.label) {
     const sign = lvs.diff > 0 ? '+' : '';

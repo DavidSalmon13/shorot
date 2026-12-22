@@ -35,8 +35,8 @@ Bluff baseline **5.0**, range **1–10**. Per match (`server/games/bluff.js` tra
 | Event | Points | When |
 |---|---|---|
 | Survived a round | **+0.1** each | dealt a hand that round and not picked as its loser |
-| Called a bluff right | **+0.6** each | a *player's* bluff call where the cards were absent at reveal |
-| Wrong bluff call | **−0.4** each | a player's bluff call where the cards were present |
+| Called a bluff right | **+0.6** each | a bluff call that was right, as settled when the host ends the round (`bluff-specs.md` "Bluff call stats") |
+| Wrong bluff call | **−0.4** each | a bluff call that was wrong, settled the same way |
 | Caught bluffing | **−0.6** each | you were the target of a correct bluff call |
 | Won the match | **+0.4** | the lone player left with cards |
 

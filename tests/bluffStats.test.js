@@ -61,3 +61,13 @@ test('nothing to show for no matches', () => {
   assert.equal(summarizeBluffStats([]), null);
   assert.equal(summarizeBluffStats(null), null);
 });
+
+test('calls: accuracy over every match, caught share only over matches that saved both sides', () => {
+  const row = (details) => ({ field: 3, points: 3, details: { place: 1, ...details } });
+  const s = summarizeBluffStats([
+    row({ correctCalls: 2, wrongCalls: 1, caughtBluffing: 4 }), // older match: no calledButTrue
+    row({ correctCalls: 1, wrongCalls: 0, caughtBluffing: 1, calledButTrue: 3 }),
+  ]);
+  assert.deepEqual(s.calls, { made: 4, correct: 3, accuracy: 0.75, called: 4, caught: 1, caughtShare: 0.25 });
+  assert.equal(summarizeBluffStats([row({ correctCalls: 0, wrongCalls: 0 })]).calls, null);
+});

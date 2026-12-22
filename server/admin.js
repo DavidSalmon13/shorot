@@ -444,6 +444,7 @@ function registerAdminRoutes(app, { ctx }) {
         avg: stats.luck.avg,
         best_hand: stats.luck.bestHand,
         outlasted: stats.ranking ? stats.ranking.share : null,
+        calls: stats.calls,
         luck_vs_skill: lvs ? lvs.diff : null,
       });
     }
