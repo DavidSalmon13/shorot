@@ -2458,6 +2458,52 @@ button.secondary:active:not(:disabled) {
   opacity: 0.85;
 }
 
+/* Bluff game over: each player's bluff calls this match. */
+.bf-call-stats {
+  margin: 0 0 1.25rem;
+}
+
+.bf-call-stats table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-call-stats th,
+.bf-call-stats td {
+  padding: 0.45rem 0.4rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bf-call-stats th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.bf-call-stats th:first-child,
+.bf-call-stats td:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Bluff host: the two answers in the "won the round" sheet (js/games/bluffRoundResult.js). */
+.bf-result-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.bf-result-sub {
+  font-size: 0.85rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
 .player-list li.ts-disconnected {
   opacity: 0.55;
   font-style: italic;

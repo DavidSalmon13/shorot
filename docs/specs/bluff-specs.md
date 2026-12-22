@@ -102,14 +102,23 @@ Dealt whenever a match starts (round 1) and automatically again after every lose
   private hand**, face-up, as a simple row of cards. This is read-only display; there is no
   drag/drop, no allocation, nothing to interact with on a hand.
 - The **host's screen additionally overlays the control panel**: tapping any active (non-
-  eliminated) player's icon — signed in or not — opens a brief confirm ("Mark `<name>` as this round's loser?") before
-  committing — guards against mis-taps, since this is the single most consequential action in
-  the game.
+  eliminated) player's icon — signed in or not — picks them as the round's **winner** and opens
+  the "how did they win?" sheet (see "Round progression"). Nothing happens until an answer is
+  tapped, which guards against mis-taps.
 
 ## Round progression (host-controlled)
 
-1. While a round's hands are dealt and no result is pending, the host may tap any **active**
-   seat and confirm to mark that player as this round's loser. This is the only player-facing
+1. While a round's hands are dealt and no result is pending, the host taps the **active** seat
+   that won the round and says how (`public/js/games/bluffRoundResult.js`). Both answers name the
+   neighbour involved, from the seat order (eliminated seats skipped), and that player loses a card:
+   - **"`W` called bluff on `<player before W>`"** — the call was right (`bfSelectWinner`,
+     `how: 'called'`).
+   - **"`<player after W>` called bluff on `W`"** — the call was wrong (`how: 'wasCalled'`).
+   - A smaller **"`W` lost instead"** (`bfSelectLoser`) takes a card from the tapped player without
+     guessing at a call, for rounds that ended some other way.
+
+   The seats on screen must therefore match how people really sit (drag to swap). The client sends
+   the loser it showed; if the seats changed since, the server rejects it. This is the main
    decision point in the entire game — there is no call/fold/bluff mechanic simulated here,
    per the original ask; the real bluffing happens verbally among the players and the host is
    simply recording its real-world outcome.
@@ -123,7 +132,7 @@ Dealt whenever a match starts (round 1) and automatically again after every lose
    "Ending the match" below. No further dealing happens.
 4. Otherwise, after the highlight the next round deals **automatically** — no host click
    needed — following a `BF_DEAL_ANIMATION_MS` shuffle/deal animation. The host's only two
-   actions in the entire match are **Start Match** (once) and **tap-a-seat-to-pick-the-loser**
+   actions in the entire match are **Start Match** (once) and **tap-a-seat-to-pick-the-winner**
    (every round); there is no separate "Start New Round" button after round 1, since picking a
    loser always auto-advances into the next round (or into game-over) on its own.
 5. While the highlight/animation window is running, seat-tapping is disabled (there's no
@@ -263,6 +272,22 @@ Tracks who gets dealt the best cards, across every match a player has played.
   match"); the account page's Bluff section shows the lifetime average (sum of scores / sum of
   hands) and best hand ever; the admin Games tab has a leaderboard of every player with 20+
   scored hands.
+
+## Bluff call stats
+
+Who calls bluff, how often they're right, and how often they're caught.
+
+- **Counted when the host ends the round**, at most one call per round. The host's answer decides:
+  target lost → caller `correctCalls`, target `caughtBluffing`; caller lost → caller `wrongCalls`,
+  target `calledButTrue`.
+- If the host only names a loser (the "lost instead" button, or "Mark `<name>` as loser" after a
+  phone's bluff call), the call made from a phone that round counts, provided the loser was its
+  caller or target; otherwise nothing is counted. An edit or restart mid-round drops the call.
+- Saved per player in the match's `details`. These also feed the Bluff match rating
+  (`game-ratings-specs.md`); `calledButTrue` doesn't change it.
+- **Shown:** a per-player table at game over; on the account page, call accuracy and the share of
+  times they were caught when called; the same two in the admin leaderboard. `bluffStats.js`'s caught
+  share skips matches from before `calledButTrue` was saved, which only knew the caught side.
 
 ## Lifetime ranking and luck vs skill
 

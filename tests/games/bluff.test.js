@@ -553,7 +553,7 @@ test('finishing a match folds each player\'s tracked rating events into the reco
   assert.equal(typeof champ.details.caughtBluffing, 'number');
 });
 
-test('a correct bluff call records correctCalls for the caller and caughtBluffing for the target', async (t) => {
+test('a bluff call from a phone counts once the host ends the round, not at the reveal', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { ctx } = createTestCtx();
   const room = callBluffRoom(ctx);
@@ -566,9 +566,105 @@ test('a correct bluff call records correctCalls for the caller and caughtBluffin
 
   t.mock.timers.tick(3000);
   assert.equal(room.state.bluff.check.present, false);
+  assert.deepEqual(room.state.bluff.ratingEvents, {}, 'nothing counted yet');
+
+  const host = registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Ann'));
+  await call(host, 'bfSelectLoser', { name: 'Bob' });
   assert.equal(room.state.bluff.ratingEvents.Dee.correctCalls, 1);
   assert.equal(room.state.bluff.ratingEvents.Bob.caughtBluffing, 1);
   assert.equal(room.state.bluff.ratingEvents.Dee.wrongCalls, 0);
+  t.mock.timers.tick(5000); // let the next deal land, so no timer leaks into the next test
+});
+
+test('bfSelectWinner after a phone call counts that round only once', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctx } = createTestCtx();
+  const room = callBluffRoom(ctx);
+  await call(registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Dee')), 'bfCallBluff', { ranks: ['A', 'A'] });
+  t.mock.timers.tick(3000);
+  const host = registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Ann'));
+  await call(host, 'bfSelectWinner', { name: 'Dee', how: 'called', loser: 'Bob' });
+  assert.equal(room.state.bluff.ratingEvents.Dee.correctCalls, 1);
+  assert.equal(room.state.bluff.ratingEvents.Bob.caughtBluffing, 1);
+  t.mock.timers.tick(5000);
+  assert.equal(room.state.bluff.phoneCall, null, 'the next round starts clean');
+});
+
+test('a loser who was not part of the phone call means the call is not counted', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctx } = createTestCtx();
+  const room = callBluffRoom(ctx);
+  await call(registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Dee')), 'bfCallBluff', { ranks: ['A', 'A'] });
+  t.mock.timers.tick(3000);
+  const host = registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Ann'));
+  await call(host, 'bfSelectLoser', { name: 'Ann' });
+  assert.equal(room.state.bluff.ratingEvents.Dee.correctCalls, 0);
+  t.mock.timers.tick(5000); // let the next deal land, so no timer leaks into the next test
+});
+
+test('bfSelectWinner "called": the winner called the player before them, who loses a card', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctx } = createTestCtx();
+  const room = callBluffRoom(ctx); // Ann, Bob, Cid (out), Dee
+  const host = registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Ann'));
+  const res = await call(host, 'bfSelectWinner', { name: 'Dee', how: 'called', loser: 'Bob' });
+  assert.equal(res.ok, true);
+  assert.equal(room.state.bluff.lastResult.loserName, 'Bob');
+  assert.deepEqual(room.state.bluff.counts, { Ann: 2, Bob: 1, Cid: 0, Dee: 2 });
+  assert.equal(room.state.bluff.ratingEvents.Dee.correctCalls, 1);
+  assert.equal(room.state.bluff.ratingEvents.Bob.caughtBluffing, 1);
+  t.mock.timers.tick(5000); // let the next deal land, so no timer leaks into the next test
+});
+
+test('bfSelectWinner "wasCalled": the player after the winner called wrongly and loses a card', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctx } = createTestCtx();
+  const room = callBluffRoom(ctx);
+  const host = registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Ann'));
+  const res = await call(host, 'bfSelectWinner', { name: 'Bob', how: 'wasCalled', loser: 'Dee' });
+  assert.equal(res.ok, true);
+  assert.equal(room.state.bluff.lastResult.loserName, 'Dee');
+  assert.equal(room.state.bluff.ratingEvents.Dee.wrongCalls, 1);
+  assert.equal(room.state.bluff.ratingEvents.Bob.calledButTrue, 1);
+  assert.equal(room.state.bluff.ratingEvents.Bob.caughtBluffing, 0);
+  t.mock.timers.tick(5000); // let the next deal land, so no timer leaks into the next test
+});
+
+test('bfSelectWinner guards: host only, active player, known answer, unchanged seats', async () => {
+  const { ctx } = createTestCtx();
+  const room = callBluffRoom(ctx);
+  const host = registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Ann'));
+  const bob = registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Bob'));
+  const good = { name: 'Dee', how: 'called', loser: 'Bob' };
+  assert.equal((await call(bob, 'bfSelectWinner', good)).ok, false);
+  assert.equal((await call(host, 'bfSelectWinner', { ...good, name: 'Cid' })).ok, false);
+  assert.equal((await call(host, 'bfSelectWinner', { ...good, how: 'magic' })).ok, false);
+  assert.equal((await call(host, 'bfSelectWinner', { ...good, loser: 'Ann' })).ok, false);
+  assert.deepEqual(room.state.bluff.counts, { Ann: 2, Bob: 2, Cid: 0, Dee: 2 }, 'nobody lost a card');
+});
+
+test('matchups follow the seats and go to the host only; call stats show at game over', async () => {
+  const { ctx, io, recordedResults } = createTestCtx();
+  const room = callBluffRoom(ctx);
+  room.state.bluff.counts = { Ann: 1, Bob: 0, Cid: 0, Dee: 1 };
+  room.state.bluff.eliminationOrder = ['Bob', 'Cid'];
+  const last = (name) => emissionsFor(io, room, name).filter((e) => e.event === 'bluffState').at(-1).payload;
+  bluff.onReconnectBroadcast(ctx, 'AAAA', room);
+  assert.deepEqual(last('Ann').matchups, {
+    Ann: { calledOn: 'Dee', calledBy: 'Dee' },
+    Dee: { calledOn: 'Ann', calledBy: 'Ann' },
+  });
+  assert.equal(last('Dee').matchups, null);
+
+  const host = registerGame(bluff, ctx, makeHandlerSocket('AAAA', 'Ann'));
+  await call(host, 'bfSelectWinner', { name: 'Ann', how: 'wasCalled', loser: 'Dee' });
+  await flush();
+  assert.equal(room.phase, 'gameover');
+  const stats = last('Dee').callStats;
+  assert.deepEqual(stats.find((r) => r.name === 'Dee'), { name: 'Dee', calls: 1, correct: 0, timesCalled: 0, caught: 0 });
+  assert.deepEqual(stats.find((r) => r.name === 'Ann'), { name: 'Ann', calls: 0, correct: 0, timesCalled: 1, caught: 0 });
+  const ann = recordedResults[0].participants.find((p) => p.name === 'Ann');
+  assert.equal(ann.details.calledButTrue, 1);
 });
 
 test('hand luck: every dealt hand is scored, saved to the match details and shown at game over', async () => {

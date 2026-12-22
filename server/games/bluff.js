@@ -34,6 +34,9 @@ function createState() {
     hands: {}, // name -> this round's dealt cards (NOT persisted)
     lastResult: null, // { loserName, newCount, eliminated } during the highlight/deal pause (NOT persisted)
     check: null, // { id, ranks, label, revealAt, present } for the host's hand-check (NOT persisted)
+    // { caller, target } of this round's bluff call made from a phone, once revealed. Only counted
+    // in the stats when the host ends the round (roundCallFor) (NOT persisted)
+    phoneCall: null,
     editing: false, // host is adjusting card counts via Edit Game (NOT persisted)
     editCounts: {}, // name -> draft count while editing (NOT persisted)
     // name -> { rounds, correctCalls, wrongCalls, caughtBluffing, handsDealt, handScoreSum,
@@ -93,7 +96,7 @@ function activeBluffPlayers(room) {
 
 function eventsFor(room, name) {
   const ev = room.state.bluff.ratingEvents || (room.state.bluff.ratingEvents = {});
-  if (!ev[name]) ev[name] = { rounds: 0, correctCalls: 0, wrongCalls: 0, caughtBluffing: 0 };
+  if (!ev[name]) ev[name] = { rounds: 0, correctCalls: 0, wrongCalls: 0, caughtBluffing: 0, calledButTrue: 0 };
   return ev[name];
 }
 
@@ -155,6 +158,65 @@ function bluffTargetOf(room, name) {
   return null;
 }
 
+/** Who can call bluff on `name`: the nearest player still holding cards in the seats after theirs. */
+function bluffCallerOf(room, name) {
+  return activeBluffPlayers(room).find((n) => n !== name && bluffTargetOf(room, n) === name) || null;
+}
+
+/**
+ * For the host's "who won the round?" sheet: name -> { calledOn, calledBy }, the neighbour each
+ * active player calls bluff on and the one who calls bluff on them. Follows the seat order.
+ */
+function bluffMatchups(room) {
+  const matchups = {};
+  for (const name of activeBluffPlayers(room)) {
+    matchups[name] = { calledOn: bluffTargetOf(room, name), calledBy: bluffCallerOf(room, name) };
+  }
+  return matchups;
+}
+
+/**
+ * The bluff call to count when the host only names a loser: the one made from a phone this
+ * round, if the loser was part of it. Null = nothing to count (no call, or the host overruled it).
+ */
+function roundCallFor(room, loserName) {
+  const c = room.state.bluff.phoneCall;
+  return c && (loserName === c.caller || loserName === c.target) ? c : null;
+}
+
+/**
+ * Adds a finished round's bluff call to the match stats. Whoever lost the round was wrong:
+ * the target lost = a correct call that caught them bluffing; the caller lost = a wrong call
+ * on a claim that was true.
+ */
+function recordBluffCall(room, call, loserName) {
+  if (loserName === call.target) {
+    bumpEvent(room, call.caller, 'correctCalls');
+    bumpEvent(room, call.target, 'caughtBluffing');
+  } else {
+    bumpEvent(room, call.caller, 'wrongCalls');
+    bumpEvent(room, call.target, 'calledButTrue');
+  }
+}
+
+/** This match's bluff calls per player, in seat order, for the game-over table ([] = none recorded). */
+function bluffCallStats(room) {
+  const ev = room.state.bluff.ratingEvents || {};
+  const rows = room.state.bluff.players.map((name) => {
+    const e = ev[name] || {};
+    const correct = e.correctCalls || 0;
+    const caught = e.caughtBluffing || 0;
+    return {
+      name,
+      calls: correct + (e.wrongCalls || 0),
+      correct,
+      timesCalled: caught + (e.calledButTrue || 0),
+      caught,
+    };
+  });
+  return rows.some((r) => r.calls) ? rows : [];
+}
+
 /** Why a check can't start right now (null = it can). Shared by bfCheckHand/bfCallBluff. */
 function checkBlockedReason(room) {
   if (!hasActiveRound(room)) return 'No active round to check';
@@ -195,16 +257,8 @@ function startCheck(ctx, roomCode, room, ranks, call) {
       check.perCard = calledRanksPresence(ranks, pooled);
       check.strongest = strongestHand(pooled);
       if (check.caller) check.suggestedLoser = check.present ? check.caller : check.target;
-      // Rating: a player's call (not the host's own check) is judged on the cards at reveal,
-      // independent of which loser the host later picks.
-      if (check.caller) {
-        if (check.present === false) {
-          bumpEvent(room, check.caller, 'correctCalls');
-          if (check.target) bumpEvent(room, check.target, 'caughtBluffing');
-        } else {
-          bumpEvent(room, check.caller, 'wrongCalls');
-        }
-      }
+      // A player's call (not the host's own check) counts in the stats once the host ends the round.
+      if (check.caller) room.state.bluff.phoneCall = { caller: check.caller, target: check.target };
       broadcastBluff(ctx, roomCode, room);
     }, BF_CHECK_COUNTDOWN_MS)
   );
@@ -247,6 +301,7 @@ function finishBluffMatch(ctx, roomCode, room) {
         correctCalls: ev.correctCalls || 0,
         wrongCalls: ev.wrongCalls || 0,
         caughtBluffing: ev.caughtBluffing || 0,
+        calledButTrue: ev.calledButTrue || 0,
         // Hand luck (recordHandLuck): lifetime average = sum of handScoreSum / sum of handsDealt.
         handsDealt: ev.handsDealt || 0,
         handScoreSum: Math.round((ev.handScoreSum || 0) * 1000) / 1000,
@@ -402,6 +457,8 @@ function bluffStatePayload(ctx, room, viewerName, bettingView) {
     pendingStartCount: room.state.bluff.pendingStartCount,
     // Who this viewer can call bluff on right now (null = no "Call bluff" button).
     bluffTarget: canStartCheck(room) ? bluffTargetOf(room, viewerName) : null,
+    // Host only: who each player would have called / been called by, for picking the round's winner.
+    matchups: viewerName === room.hostName && canStartCheck(room) ? bluffMatchups(room) : null,
     canStart:
       room.phase === 'seating' &&
       connectedCount >= BF_MIN_PLAYERS &&
@@ -417,6 +474,7 @@ function bluffStatePayload(ctx, room, viewerName, bettingView) {
     editing: room.state.bluff.editing,
     editCounts: room.state.bluff.editing ? { ...room.state.bluff.editCounts } : null,
     ranking: room.phase === 'gameover' ? computeBluffRanking(room) : undefined,
+    callStats: room.phase === 'gameover' ? bluffCallStats(room) : undefined,
     handLuck: room.phase === 'gameover' ? bluffHandLuck(room) : undefined,
     scoreboard: room.phase === 'gameover' ? ctx.scoreboardEntries(room) : undefined,
   };
@@ -447,6 +505,7 @@ function dealBluffRound(ctx, roomCode, room) {
   room.state.bluff.lastResult = null;
   if (roomCode) clearCheckTimer(roomCode);
   room.state.bluff.check = null;
+  room.state.bluff.phoneCall = null;
   room.state.bluff.roundNumber += 1;
   broadcastBluff(ctx, roomCode, room);
 }
@@ -455,8 +514,10 @@ function dealBluffRound(ctx, roomCode, room) {
  * Records `name` as this round's loser, broadcasts the highlight immediately, then either
  * ends the match outright (if only one player has cards left - no further dealing, no
  * highlight pause) or schedules the next deal after the highlight + deal-animation pause.
+ * `call` = { caller, target } is the bluff call that decided the round, null if unknown.
  */
-function applyBluffLoss(ctx, roomCode, room, name) {
+function applyBluffLoss(ctx, roomCode, room, name, call) {
+  if (call) recordBluffCall(room, call, name);
   // Rating: everyone dealt a hand this round except the loser survived it.
   for (const n of Object.keys(room.state.bluff.hands)) {
     if (n !== name) bumpEvent(room, n, 'rounds');
@@ -705,34 +766,54 @@ function registerHandlers(ctx, io, socket) {
     if (result.ok) broadcastBluff(ctx, roomCode, room);
   });
 
+  /** Why the host can't end the round right now (null = they can). */
+  function endRoundBlockedReason(room) {
+    if (!room) return 'Not in a room';
+    if (room.game !== 'bluff' || room.phase !== 'playing') return 'Not playing right now';
+    if (socket.data.name !== room.hostName) return 'Only the host can end the round';
+    if (!hasActiveRound(room)) return 'No active round to act on';
+    if (checkPending(room)) return 'Wait for the hand check to finish';
+    if (room.state.bluff.editing) return 'Finish editing card counts first';
+    return null;
+  }
+
+  // Host names only the round's loser. Counts a bluff call made from a phone this round, if any.
   socket.on('bfSelectLoser', (data, callback) => {
     callback = callback || (() => {});
-    const roomCode = socket.data.roomCode;
     const room = ctx.getRoom(socket);
-    if (!room) return callback({ ok: false, error: 'Not in a room' });
-    if (room.game !== 'bluff' || room.phase !== 'playing') {
-      return callback({ ok: false, error: 'Not playing right now' });
-    }
-    if (socket.data.name !== room.hostName) {
-      return callback({ ok: false, error: 'Only the host can pick a loser' });
-    }
-    if (Object.keys(room.state.bluff.hands).length === 0 || room.state.bluff.lastResult != null) {
-      return callback({ ok: false, error: 'No active round to act on' });
-    }
-    if (checkPending(room)) {
-      return callback({ ok: false, error: 'Wait for the hand check to finish' });
-    }
-    if (room.state.bluff.editing) {
-      return callback({ ok: false, error: 'Finish editing card counts first' });
-    }
+    const blocked = endRoundBlockedReason(room);
+    if (blocked) return callback({ ok: false, error: blocked });
 
     const name = data && data.name;
-    if (!room.state.bluff.players.includes(name) || (room.state.bluff.counts[name] || 0) <= 0) {
-      return callback({ ok: false, error: 'Invalid player' });
-    }
+    if (!activeBluffPlayers(room).includes(name)) return callback({ ok: false, error: 'Invalid player' });
 
     callback({ ok: true });
-    applyBluffLoss(ctx, roomCode, room, name);
+    applyBluffLoss(ctx, socket.data.roomCode, room, name, roundCallFor(room, name));
+  });
+
+  // Host picks the round's winner and how they won: 'called' = they called bluff on the player
+  // before them and were right, 'wasCalled' = the player after them called bluff and was wrong.
+  // The other player in that pair loses the round. `loser` is who the host's screen named - a
+  // mismatch means the seats changed underneath it, so nobody loses a card by surprise.
+  socket.on('bfSelectWinner', (data, callback) => {
+    callback = callback || (() => {});
+    const room = ctx.getRoom(socket);
+    const blocked = endRoundBlockedReason(room);
+    if (blocked) return callback({ ok: false, error: blocked });
+
+    const { name, how, loser } = data || {};
+    if (!activeBluffPlayers(room).includes(name)) return callback({ ok: false, error: 'Invalid player' });
+    if (how !== 'called' && how !== 'wasCalled') return callback({ ok: false, error: 'Pick how they won' });
+
+    const actualLoser = how === 'called' ? bluffTargetOf(room, name) : bluffCallerOf(room, name);
+    if (!actualLoser || actualLoser !== loser) {
+      return callback({ ok: false, error: 'The table changed - pick the winner again' });
+    }
+    const bluffCall =
+      how === 'called' ? { caller: name, target: actualLoser } : { caller: actualLoser, target: name };
+
+    callback({ ok: true });
+    applyBluffLoss(ctx, socket.data.roomCode, room, actualLoser, bluffCall);
   });
 
   // Host drags one seat onto another to match how people are really sitting. Seat order

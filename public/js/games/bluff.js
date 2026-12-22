@@ -4,6 +4,7 @@
 
 import { renderScoreboard } from '../shared/scoreboard.js';
 import { playRatingShowdown } from '../shared/ratingShowdown.js';
+import { roundResultSheet, closeRoundResultSheet } from './bluffRoundResult.js';
 import { confirmDialog } from '../shared/confirmDialog.js';
 import { emojiForName } from '../shared/playerEmoji.js';
 import { setTokenBalance } from '../shared/tokens.js';
@@ -45,6 +46,8 @@ const bfHandHeading = document.getElementById('bf-hand-heading');
 const bfSpectatorHands = document.getElementById('bf-spectator-hands');
 const bfGameoverPanel = document.getElementById('bf-gameover-panel');
 const bfHandLuck = document.getElementById('bf-hand-luck');
+const bfCallStats = document.getElementById('bf-call-stats');
+const bfCallStatsBody = document.getElementById('bf-call-stats-body');
 const bfChampion = document.getElementById('bf-champion');
 let bfShowdownEl = document.getElementById('bf-showdown');
 let bfLastShowdown = null;
@@ -303,11 +306,25 @@ async function trySelectLoser(name) {
   });
 }
 
+/** Host tapped a seat: that player won the round - ask how, which also settles who lost. */
+async function tryEndRound(name) {
+  const matchup = bfLastTableData && bfLastTableData.matchups && bfLastTableData.matchups[name];
+  if (!matchup) return;
+  const pick = await roundResultSheet(name, matchup);
+  if (!pick) return;
+  bfTableError.textContent = '';
+  const onAck = (res) => {
+    if (res && !res.ok) bfTableError.textContent = res.error;
+  };
+  if (pick.how === 'lost') ctx.socket.emit('bfSelectLoser', { name }, onAck);
+  else ctx.socket.emit('bfSelectWinner', { name, how: pick.how, loser: pick.loser }, onAck);
+}
+
 /** Places each seat on an oval around the stadium table, seat 0 at the bottom, clockwise -
  * seatCount is fixed for the whole match (bfPlayers never reflows), so this is safe to
  * recompute every render. Each seat shows the player's lobby icon (sticker, or their
  * name-hashed emoji), with the lobby's gold ring when signed in. For the host, tapping
- * any active player's icon marks them as the round's loser - signed in or not, it never
+ * any active player's icon picks them as the round's winner - signed in or not, it never
  * opens their player card here. The host can also drag any seat onto another to swap
  * them (bluffSeatDrag.js); a render that lands mid-drag waits until the drag ends. */
 function renderBfSeats(seats, opts = {}) {
@@ -346,8 +363,8 @@ function renderBfSeats(seats, opts = {}) {
     if (canTap) {
       avatar.type = 'button';
       avatar.classList.add('bf-seat-tappable');
-      avatar.setAttribute('aria-label', `Mark ${seat.name} as this round's loser`);
-      avatar.addEventListener('click', () => trySelectLoser(seat.name));
+      avatar.setAttribute('aria-label', `${seat.name} won this round`);
+      avatar.addEventListener('click', () => tryEndRound(seat.name));
     }
     if (seat.sticker) {
       const img = document.createElement('img');
@@ -412,8 +429,8 @@ function renderTableHint(isHost, lastResult) {
       : 'Waiting for the next round…';
   } else {
     bfTableHint.textContent = isHost
-      ? 'Tap a player who lost this round. Drag a seat onto another to swap them.'
-      : "Waiting for the host to mark this round's loser…";
+      ? 'Tap the player who won this round. Drag a seat onto another to match how you sit.'
+      : "Waiting for the host to mark this round's winner…";
   }
 }
 
@@ -1386,6 +1403,24 @@ function applyGameover(data) {
     bfHandLuck.textContent = `🍀 Best cards this match: ${luckiest.name} (${luckiest.avg.toFixed(2)} avg)`;
   }
 
+  // This match's bluff calls, in seat order. Hidden when none were recorded.
+  const callStats = data.callStats || [];
+  bfCallStats.classList.toggle('hidden', !callStats.length);
+  bfCallStatsBody.innerHTML = '';
+  callStats.forEach((row) => {
+    const tr = document.createElement('tr');
+    [
+      row.name,
+      row.calls ? `${row.correct} of ${row.calls}` : '–',
+      row.timesCalled ? `${row.caught} of ${row.timesCalled}` : '–',
+    ].forEach((text) => {
+      const td = document.createElement('td');
+      td.textContent = text;
+      tr.appendChild(td);
+    });
+    bfCallStatsBody.appendChild(tr);
+  });
+
   renderScoreboard(bfScoreboard, data.scoreboard || []);
   maybePlayShowdown();
 }
@@ -1401,6 +1436,8 @@ function maybePlayShowdown() {
 
 function applyState(data) {
   backPhase = data.phase;
+  // No matchups = the round can't be ended right now (over, being checked or edited).
+  if (!data.matchups) closeRoundResultSheet();
   ctx.setHost(data.host);
   bfSeatingError.textContent = '';
   bfResetBtn.classList.toggle('hidden', !data.canResetGame);
@@ -1588,6 +1625,7 @@ export const Bluff = {
 
   stop() {
     setInGameShop(false);
+    closeRoundResultSheet();
     applyCheck(null);
     resetBuilder();
     if (bfCheckBuilder) bfCheckBuilder.classList.add('hidden');
