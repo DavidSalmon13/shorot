@@ -1,14 +1,14 @@
 /**
- * Bluff: the host's "how did they win the round?" sheet. Each answer names the other player in
- * the call (the neighbour by seat order, from the server's `matchups`), so one tap settles who
- * lost a card and records the bluff call for the stats.
+ * Bluff: the host's "how did they lose the round?" sheet, for the player whose seat was tapped. Each
+ * answer names the other player in the call (the neighbour by seat order, from the server's
+ * `matchups`), so one tap takes the card and records the bluff call for the stats.
  */
 
 let closeOpenSheet = null;
 
 /**
- * matchup = { calledOn, calledBy }. Resolves { how: 'called' | 'wasCalled', loser },
- * { how: 'lost' } (the tapped player lost instead), or null when dismissed.
+ * matchup = { calledOn, calledBy }. Resolves { how: 'called' | 'wasCalled', opponent },
+ * {} (lost some other way), or null when dismissed.
  */
 export function roundResultSheet(name, { calledOn, calledBy }) {
   if (closeOpenSheet) closeOpenSheet(null);
@@ -20,7 +20,7 @@ export function roundResultSheet(name, { calledOn, calledBy }) {
     panel.className = 'confirm-panel';
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
-    panel.setAttribute('aria-label', `How did ${name} win the round?`);
+    panel.setAttribute('aria-label', `How did ${name} lose the round?`);
 
     function onKey(e) {
       if (e.key === 'Escape') close(null);
@@ -35,10 +35,10 @@ export function roundResultSheet(name, { calledOn, calledBy }) {
 
     const title = document.createElement('h2');
     title.className = 'confirm-title';
-    title.textContent = `${name} won the round`;
+    title.textContent = `${name} lost the round`;
     panel.appendChild(title);
 
-    const option = (main, loser, result) => {
+    const option = (main, detail, result) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'bf-result-option';
@@ -47,14 +47,17 @@ export function roundResultSheet(name, { calledOn, calledBy }) {
       mainEl.textContent = main;
       const sub = document.createElement('span');
       sub.className = 'bf-result-sub';
-      sub.textContent = `${loser} loses a card`;
+      sub.textContent = detail;
       btn.append(mainEl, sub);
       btn.addEventListener('click', () => close(result));
       panel.appendChild(btn);
       return btn;
     };
-    const first = option(`${name} called bluff on ${calledOn}`, calledOn, { how: 'called', loser: calledOn });
-    option(`${calledBy} called bluff on ${name}`, calledBy, { how: 'wasCalled', loser: calledBy });
+    const first = option(`${name} called bluff on ${calledOn}`, 'The cards were there', {
+      how: 'called',
+      opponent: calledOn,
+    });
+    option(`${name} got called by ${calledBy}`, `${name} was bluffing`, { how: 'wasCalled', opponent: calledBy });
 
     const row = document.createElement('div');
     row.className = 'btn-row';
@@ -68,7 +71,7 @@ export function roundResultSheet(name, { calledOn, calledBy }) {
     };
     secondary('Cancel', null);
     // For rounds that ended some other way: takes a card without guessing at a bluff call.
-    secondary(`${name} lost instead`, { how: 'lost' });
+    secondary('Lost another way', {});
     panel.appendChild(row);
 
     overlay.appendChild(panel);

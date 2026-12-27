@@ -2488,7 +2488,7 @@ button.secondary:active:not(:disabled) {
   overflow-wrap: anywhere;
 }
 
-/* Bluff host: the two answers in the "won the round" sheet (js/games/bluffRoundResult.js). */
+/* Bluff host: the two answers in the "lost the round" sheet (js/games/bluffRoundResult.js). */
 .bf-result-option {
   display: flex;
   flex-direction: column;

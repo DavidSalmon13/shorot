@@ -102,23 +102,22 @@ Dealt whenever a match starts (round 1) and automatically again after every lose
   private hand**, face-up, as a simple row of cards. This is read-only display; there is no
   drag/drop, no allocation, nothing to interact with on a hand.
 - The **host's screen additionally overlays the control panel**: tapping any active (non-
-  eliminated) player's icon — signed in or not — picks them as the round's **winner** and opens
-  the "how did they win?" sheet (see "Round progression"). Nothing happens until an answer is
+  eliminated) player's icon — signed in or not — picks them as the round's **loser** and opens
+  the "how did they lose?" sheet (see "Round progression"). Nothing happens until an answer is
   tapped, which guards against mis-taps.
 
 ## Round progression (host-controlled)
 
 1. While a round's hands are dealt and no result is pending, the host taps the **active** seat
-   that won the round and says how (`public/js/games/bluffRoundResult.js`). Both answers name the
-   neighbour involved, from the seat order (eliminated seats skipped), and that player loses a card:
-   - **"`W` called bluff on `<player before W>`"** — the call was right (`bfSelectWinner`,
-     `how: 'called'`).
-   - **"`<player after W>` called bluff on `W`"** — the call was wrong (`how: 'wasCalled'`).
-   - A smaller **"`W` lost instead"** (`bfSelectLoser`) takes a card from the tapped player without
-     guessing at a call, for rounds that ended some other way.
+   that lost the round and says how (`public/js/games/bluffRoundResult.js`). Both answers name the
+   neighbour involved, from the seat order (eliminated seats skipped), and send `bfSelectLoser`
+   `{ name, how, opponent }`; the tapped player `L` loses a card:
+   - **"`L` called bluff on `<player before L>`"** — the call was wrong (`how: 'called'`).
+   - **"`L` got called by `<player after L>`"** — the call was right (`how: 'wasCalled'`).
+   - A smaller **"Lost another way"** (no `how`) takes the card without guessing at a call.
 
    The seats on screen must therefore match how people really sit (drag to swap). The client sends
-   the loser it showed; if the seats changed since, the server rejects it. This is the main
+   the opponent it showed; if the seats changed since, the server rejects it. This is the main
    decision point in the entire game — there is no call/fold/bluff mechanic simulated here,
    per the original ask; the real bluffing happens verbally among the players and the host is
    simply recording its real-world outcome.
@@ -132,7 +131,7 @@ Dealt whenever a match starts (round 1) and automatically again after every lose
    "Ending the match" below. No further dealing happens.
 4. Otherwise, after the highlight the next round deals **automatically** — no host click
    needed — following a `BF_DEAL_ANIMATION_MS` shuffle/deal animation. The host's only two
-   actions in the entire match are **Start Match** (once) and **tap-a-seat-to-pick-the-winner**
+   actions in the entire match are **Start Match** (once) and **tap-a-seat-to-pick-the-loser**
    (every round); there is no separate "Start New Round" button after round 1, since picking a
    loser always auto-advances into the next round (or into game-over) on its own.
 5. While the highlight/animation window is running, seat-tapping is disabled (there's no
@@ -206,7 +205,7 @@ called are actually there among **every active player's cards pooled together**.
 - **The app never ends the round itself.** A mis-entered call costs nobody a card: the
   verdict only *names* who should lose. The host still ends every round — either by tapping a
   seat as before, or with the one-tap **"Mark `<name>` as loser"** button that appears on the
-  host's check panel after a bluff call's reveal (same confirm dialog). The host can also ignore
+  host's check panel after a bluff call's reveal (a simple confirm dialog). The host can also ignore
   it, or run their own check.
 - Only one check (host's or a player's) at a time, sharing every guard of the host's check.
 
@@ -280,7 +279,7 @@ Who calls bluff, how often they're right, and how often they're caught.
 - **Counted when the host ends the round**, at most one call per round. The host's answer decides:
   target lost → caller `correctCalls`, target `caughtBluffing`; caller lost → caller `wrongCalls`,
   target `calledButTrue`.
-- If the host only names a loser (the "lost instead" button, or "Mark `<name>` as loser" after a
+- If the host only names a loser ("Lost another way", or "Mark `<name>` as loser" after a
   phone's bluff call), the call made from a phone that round counts, provided the loser was its
   caller or target; otherwise nothing is counted. An edit or restart mid-round drops the call.
 - Saved per player in the match's `details`. These also feed the Bluff match rating

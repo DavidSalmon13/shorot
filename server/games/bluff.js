@@ -164,7 +164,7 @@ function bluffCallerOf(room, name) {
 }
 
 /**
- * For the host's "who won the round?" sheet: name -> { calledOn, calledBy }, the neighbour each
+ * For the host's "how did they lose?" sheet: name -> { calledOn, calledBy }, the neighbour each
  * active player calls bluff on and the one who calls bluff on them. Follows the seat order.
  */
 function bluffMatchups(room) {
@@ -457,7 +457,7 @@ function bluffStatePayload(ctx, room, viewerName, bettingView) {
     pendingStartCount: room.state.bluff.pendingStartCount,
     // Who this viewer can call bluff on right now (null = no "Call bluff" button).
     bluffTarget: canStartCheck(room) ? bluffTargetOf(room, viewerName) : null,
-    // Host only: who each player would have called / been called by, for picking the round's winner.
+    // Host only: who each player would have called / been called by, for picking the round's loser.
     matchups: viewerName === room.hostName && canStartCheck(room) ? bluffMatchups(room) : null,
     canStart:
       room.phase === 'seating' &&
@@ -777,43 +777,34 @@ function registerHandlers(ctx, io, socket) {
     return null;
   }
 
-  // Host names only the round's loser. Counts a bluff call made from a phone this round, if any.
+  // Host picks the round's loser and, optionally, how they lost: 'called' = they called bluff on
+  // the player before them and were wrong, 'wasCalled' = the player after them called bluff and was
+  // right. `opponent` is who the host's screen named as the other player - a mismatch means the
+  // seats changed underneath it. Without `how`, a bluff call made from a phone this round counts.
   socket.on('bfSelectLoser', (data, callback) => {
     callback = callback || (() => {});
     const room = ctx.getRoom(socket);
     const blocked = endRoundBlockedReason(room);
     if (blocked) return callback({ ok: false, error: blocked });
 
-    const name = data && data.name;
+    const { name, how, opponent } = data || {};
     if (!activeBluffPlayers(room).includes(name)) return callback({ ok: false, error: 'Invalid player' });
 
-    callback({ ok: true });
-    applyBluffLoss(ctx, socket.data.roomCode, room, name, roundCallFor(room, name));
-  });
-
-  // Host picks the round's winner and how they won: 'called' = they called bluff on the player
-  // before them and were right, 'wasCalled' = the player after them called bluff and was wrong.
-  // The other player in that pair loses the round. `loser` is who the host's screen named - a
-  // mismatch means the seats changed underneath it, so nobody loses a card by surprise.
-  socket.on('bfSelectWinner', (data, callback) => {
-    callback = callback || (() => {});
-    const room = ctx.getRoom(socket);
-    const blocked = endRoundBlockedReason(room);
-    if (blocked) return callback({ ok: false, error: blocked });
-
-    const { name, how, loser } = data || {};
-    if (!activeBluffPlayers(room).includes(name)) return callback({ ok: false, error: 'Invalid player' });
-    if (how !== 'called' && how !== 'wasCalled') return callback({ ok: false, error: 'Pick how they won' });
-
-    const actualLoser = how === 'called' ? bluffTargetOf(room, name) : bluffCallerOf(room, name);
-    if (!actualLoser || actualLoser !== loser) {
-      return callback({ ok: false, error: 'The table changed - pick the winner again' });
+    let bluffCall;
+    if (how == null) {
+      bluffCall = roundCallFor(room, name);
+    } else if (how === 'called' || how === 'wasCalled') {
+      const actual = how === 'called' ? bluffTargetOf(room, name) : bluffCallerOf(room, name);
+      if (!actual || actual !== opponent) {
+        return callback({ ok: false, error: 'The table changed - pick the loser again' });
+      }
+      bluffCall = how === 'called' ? { caller: name, target: actual } : { caller: actual, target: name };
+    } else {
+      return callback({ ok: false, error: 'Pick how they lost' });
     }
-    const bluffCall =
-      how === 'called' ? { caller: name, target: actualLoser } : { caller: actualLoser, target: name };
 
     callback({ ok: true });
-    applyBluffLoss(ctx, socket.data.roomCode, room, actualLoser, bluffCall);
+    applyBluffLoss(ctx, socket.data.roomCode, room, name, bluffCall);
   });
 
   // Host drags one seat onto another to match how people are really sitting. Seat order
