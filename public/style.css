@@ -5737,6 +5737,12 @@ button.confirm-danger {
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
+/* Three digits and up: smaller, so the number stays clear of the photo. */
+.rating-ovr-long {
+  top: 0;
+  font-size: 1.5rem;
+}
+
 .rating-photo {
   width: 92px;
   height: 92px;

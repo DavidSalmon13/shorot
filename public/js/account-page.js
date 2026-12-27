@@ -150,6 +150,7 @@ function renderRatingCard(user, card) {
   const strongGold = ratings.tier === 'gold' && ratings.ovr >= 85;
   ratingCardEl.className = `rating-card rating-card-${ratings.tier}${strongGold ? ' rating-card-gold-strong' : ''}`;
   ovrEl.textContent = ratings.ovr;
+  ovrEl.classList.toggle('rating-ovr-long', ratings.ovr >= 100);
   cardNameEl.textContent = user.name;
   myAccountSticker = user.sticker || null;
   cardStickerEl.src = myAccountSticker ? `images/stickers/${myAccountSticker}` : '';

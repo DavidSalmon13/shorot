@@ -35,8 +35,7 @@ const GAME_STAT_WEIGHTS = {
 
 // Where every card (overall and each stat) starts.
 const BASELINE = 60;
-const MIN_RATING = 1;
-const MAX_RATING = 99;
+const MIN_RATING = 1; // no maximum: a card can climb past 99
 
 // Change for one game, by placement (share of opponents beaten, 0..1): a win gains
 // WIN_GAIN, finishing last costs LOSS_COST, anything between is a straight line.
@@ -50,7 +49,7 @@ const PER_OPPONENT = new Set(['bluff']);
 const GAIN_PER_OPPONENT = WIN_GAIN / 2;
 const COST_PER_OPPONENT = LOSS_COST / 2;
 
-const clamp = (x) => Math.min(MAX_RATING, Math.max(MIN_RATING, x));
+const floor = (x) => Math.max(MIN_RATING, x);
 
 /** Rating change for one game: { gameType, placement (0..1), opponents }. */
 function gameDelta({ gameType, placement, opponents }) {
@@ -92,9 +91,8 @@ function startingCard(history) {
  * history: the player's games, OLDEST FIRST, each { gameType, placement, opponents,
  * won, endedAt }. Games ended before PROGRESSION_SINCE set the starting card; the rest
  * (and any without endedAt) apply fixed steps. Types not in GAME_STAT_WEIGHTS are
- * ignored. Every value is clamped to [1, 99] after each game, so a card at 99 drops
- * straight away on a loss.
- * Returns { ovr, tier, stats: { SPD, COM, STR, TAC, NRV, DEC } }, integers in [1, 99].
+ * ignored. No value drops below 1; there is no upper limit.
+ * Returns { ovr, tier, stats: { SPD, COM, STR, TAC, NRV, DEC } }, integers >= 1.
  */
 function computeRatings(history = []) {
   const start = startingCard(history.filter(isLegacy));
@@ -105,8 +103,8 @@ function computeRatings(history = []) {
     const weights = GAME_STAT_WEIGHTS[game.gameType];
     if (!weights) continue;
     const delta = gameDelta(game);
-    ovr = clamp(ovr + delta);
-    for (const [stat, w] of Object.entries(weights)) stats[stat] = clamp(stats[stat] + delta * w);
+    ovr = floor(ovr + delta);
+    for (const [stat, w] of Object.entries(weights)) stats[stat] = floor(stats[stat] + delta * w);
   }
   for (const s of STATS) stats[s] = Math.round(stats[s]);
   const rounded = Math.round(ovr);

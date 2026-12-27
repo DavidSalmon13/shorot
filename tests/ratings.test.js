@@ -27,9 +27,9 @@ test('a win gains the same whatever the current overall', () => {
     const history = play(start, 'imposter', 1);
     const before = computeRatings(history);
     const after = computeRatings([...history, ...play(2, 'imposter', 1)]);
-    // 10 wins from the baseline is the same +10 at every level (until 99).
-    assert.equal(ovrOf([...history, ...play(10, 'imposter', 1)]) - before.ovr, Math.min(10, 99 - before.ovr));
-    assert.equal(after.ovr - before.ovr, Math.min(2, 99 - before.ovr));
+    // 10 wins from the baseline is the same +10 at every level, past 99 too.
+    assert.equal(ovrOf([...history, ...play(10, 'imposter', 1)]) - before.ovr, 10);
+    assert.equal(after.ovr - before.ovr, 2);
   }
 });
 
@@ -54,11 +54,12 @@ test('table size only matters for bluff', () => {
   assert.equal(gameDelta({ gameType: 'imposter', placement: 1, opponents: 7 }), 1);
 });
 
-test('capped at 99 and 1, and a loss at 99 drops straight away', () => {
-  const maxed = play(100, 'menifot', 1);
-  assert.equal(ovrOf(maxed), 99);
-  assert.equal(computeRatings(maxed).tier, 'gold');
-  assert.equal(ovrOf([...maxed, ...play(2, 'menifot', 0)]), 98);
+test('no upper limit, never below 1', () => {
+  const high = play(100, 'menifot', 1);
+  assert.equal(ovrOf(high), 160);
+  assert.equal(computeRatings(high).stats.TAC, 160);
+  assert.equal(computeRatings(high).tier, 'gold');
+  assert.equal(ovrOf([...high, ...play(2, 'menifot', 0)]), 159);
   assert.equal(ovrOf(play(200, 'menifot', 0)), 1);
 });
 

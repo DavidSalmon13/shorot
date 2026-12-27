@@ -120,9 +120,8 @@ average of placements, frozen in `server/ratingsLegacy.js`) put it using only th
 that ended before the switch (`PROGRESSION_SINCE` in `server/ratings.js`,
 2026-11-26 00:00 UTC), so nobody's number jumped when the formula changed; a player with
 no games before then starts at **60**. From there, OVR moves by the change and each stat
-moves by the change × that game's weight in the matrix above. Every value is clamped to
-[1, 99] after each game, so a card at 99 drops at once on a loss. Final values are
-rounded. Music Timeline and Mind Meld count for nothing.
+moves by the change × that game's weight in the matrix above. No value drops
+below 1, and there is no upper limit, so cards can pass 99. Final values are rounded. Music Timeline and Mind Meld count for nothing.
 
 Rough feel: 10 wins = +10; alternating win/loss still climbs +0.25 a game; an
 average player rises slowly the more they play.

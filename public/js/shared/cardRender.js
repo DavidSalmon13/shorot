@@ -29,6 +29,7 @@ export function buildRatingCard(user, card) {
   }
   const ovr = document.createElement('span');
   ovr.className = 'rating-ovr';
+  ovr.classList.toggle('rating-ovr-long', ratings.ovr >= 100);
   ovr.textContent = ratings.ovr;
   top.appendChild(ovr);
   el.appendChild(top);
