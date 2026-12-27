@@ -64,7 +64,7 @@ always a reason to earn more tokens. Running out just means buying more; there's
 
 ## The catalog
 
-18 items (13 in v1, plus the Water Balloon, Pie, Lightning, Do the Dishes and Spanking gags). Ids are stable and namespaced; prices are in tokens.
+23 items: 7 cosmetics and 16 consumable gags. Ids are stable and namespaced; prices are in tokens.
 
 ### Permanent cosmetics (7)
 
@@ -85,7 +85,7 @@ recordGameResult, `server/lobby.js` announceEntrance) and `public/js/shared/cosm
 plays on every phone; frames, name colors and titles are animated. Table Skin stays personal. The Premium Sticker Pack plugs into the existing
 sticker-unlock system rather than adding a parallel one.
 
-### Consumable actions (13)
+### Consumable actions (16)
 
 | Item | Price / charge | Target | Show (self-resets) |
 |---|---|---|---|
@@ -99,6 +99,8 @@ sticker-unlock system rather than adding a parallel one.
 | 🥧 **Pie in the Face** | 90 | another player | ~5s: a pie flies in and smacks flat; a blob of cream with a cherry slowly slides down their icon and drips off |
 | ⚡ **Lightning Strike** | 150 | another player | ~4.5s: a storm cloud, the whole screen flashes, a bolt strikes with "ZAP!" and sparks; their icon is left charred and smoking, with thunder |
 | 🐟 **Salmon Slap** | 180 | another player | ~5s: a big salmon spins in on an arc and lands with a wet "SLAP!", a flash and a water spray; the fish flops about on their icon with stink lines rising; their icon goes dizzy |
+| 🌵 **Cactus Seat** | 170 | another player | ~5s: a cactus pops up, the target's own photo hops onto it, freezes, then shoots into the air ("OUCH!", spines flying) and hops about with spines stuck in it |
+| 🐔 **Chicken Chase** | 160 | another player | ~6s: a chicken bolts off the side of the screen with the target's own photo waddling after it, back across the other way and in again; they stop, worn out, and the chicken hops onto their head ("BAWK!") |
 | 😎 **I Am Him** | 250 | yourself | ~6.6s: the lights go down on everyone else (every other icon greys out and shrinks), a stage spotlight clanks on over you, a purple-and-gold aura spins up with rising embers, shades drop onto your face with a glint, then "I" ... "AM" ... "HIM." slam onto the screen one word at a time with bass hits and a screen shake; on "HIM." a gold flash, shockwaves, sparks, air horns, and 🐐 💯 🔥 👑 floating up. Your icon swells and glows |
 | 🌌 **Aura Farming** | 350 | yourself | ~8s "aura edit" set to an original drift-phonk beat synthesized live (140 BPM: cowbell lead, distorted 808, clap, hat rolls, an "AU-RA" vocal chop), with haptics on every kick. Build-up (1.6s): the screen goes black-and-white behind cinema bars, a heartbeat and riser, "aura check..." whispered while your icon slowly zooms. The drop: a white flash, shockwaves and a screen shake; purple flames roar up around your icon, light rays spin, sparks rise, lightning cracks out on every kick, a glitching red/cyan "AURA" slams in and pulses on the beat, and a "+AURA" counter races up. The final hit (~6.7s): a purple flash, "+∞ AURA", and 🗿 ⚡ 🔥 floating up |
 | 🧽 **Go Do the Dishes!** | 200 | another player | ~8.4s, the longest gag, in two acts with the **players' own photos**: the sender's photo pops out of their icon (or walks in from the edge if they're not on screen) and stomps over to the target, red-faced with a pulsing 💢 and steam, points 👉 and yells "GO DO THE DISHES!!!", then storms off. Then, under a dim spotlight, the target's photo pops up behind a sink, grows stick arms and scrubs a grimy plate with a sponge while bubbles rise; one plate a second goes from the dirty stack to the clean one with a ✨ and a clink |
@@ -132,6 +134,17 @@ not the face, because fal's content check refused the Tomato's face-hit version.
 sticker, in the background, the first time that player is hit. Once it's ready, the drawn salmon
 still lands and flops on their icon, then at 1.5s the screen dims and the clip plays in the 4:5 card
 (~7s in all). Without a ready clip (or one that doesn't load within 2.5s) the drawn slap plays alone.
+
+**Realistic AI videos for the 🌵 Cactus Seat and 🐔 Chicken Chase** (`server/cactusVideos.js`,
+`server/chickenVideos.js`; cached in `DATA_DIR/cactusvideos/` and `DATA_DIR/chickenvideos/`, served at
+`/cactusvideos/` and `/chickenvideos/`). Both show the player's whole body, so they're made in two
+steps like I Am Him: an image-edit model (`FAL_FRAME_MODEL`) builds the opening frame from the
+sticker, keeping the face, then the video model animates it (~5s, with sound). Cactus: in a sunny
+desert garden they sit on a small cactus without noticing, yelp, spring up, hop about and laugh.
+Chicken: they chase a chicken around a farmyard, lunge, miss, and it gets away. Made once per sticker,
+in the background, the first time that player is hit. Once ready, the drawn gag plays its opening
+(until they shoot up at 2.0s / run off at 1.7s), then the screen dims and the clip plays in the 4:5
+card. Without a ready clip (or one that doesn't load within 2.5s) the whole drawn gag plays.
 
 **Realistic AI video for the 🍑 Spanking - opt-in only** (`server/spankVideos.js`,
 `server/spankConsent.js`, same machinery as the Dishes clip via `server/gagVideos.js`). A player

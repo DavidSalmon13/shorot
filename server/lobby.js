@@ -18,6 +18,17 @@ const tomatoVideos = require('./tomatoVideos');
 const salmonVideos = require('./salmonVideos');
 const spankVideos = require('./spankVideos');
 const himVideos = require('./himVideos');
+const cactusVideos = require('./cactusVideos');
+const chickenVideos = require('./chickenVideos');
+
+// Gags that play an AI clip of their target: item id -> that gag's video cache.
+const TARGET_VIDEOS = {
+  dishes: dishVideos,
+  tomato: tomatoVideos,
+  salmon: salmonVideos,
+  cactus: cactusVideos,
+  chicken: chickenVideos,
+};
 const spankConsent = require('./spankConsent');
 const { getItem: getStoreItem } = require('./store/catalog');
 const {
@@ -794,22 +805,12 @@ function registerLobbyHandlers(socket) {
         payload.video = spankVideos.videoFor(targetSticker);
         spankVideos.ensureVideo(targetSticker);
       }
-    } else if (itemId === 'dishes') {
-      // The target's realistic AI dishes video, if their sticker has one cached (else the
-      // clients play the stick-arms version); a missing one starts generating for next time.
+    } else if (Object.hasOwn(TARGET_VIDEOS, itemId)) {
+      // The target's realistic AI clip, if their sticker has one cached (else the clients play
+      // the drawn version alone); a missing one starts generating for next time.
       const targetSticker = (room.players.get(target) || {}).sticker || null;
-      payload.video = dishVideos.videoFor(targetSticker);
-      dishVideos.ensureVideo(targetSticker);
-    } else if (itemId === 'tomato') {
-      // Same for the tomato: the target's AI splat clip plays after the drawn splat, if ready.
-      const targetSticker = (room.players.get(target) || {}).sticker || null;
-      payload.video = tomatoVideos.videoFor(targetSticker);
-      tomatoVideos.ensureVideo(targetSticker);
-    } else if (itemId === 'salmon') {
-      // Same for the salmon: the target's AI fish-catch clip plays after the drawn slap, if ready.
-      const targetSticker = (room.players.get(target) || {}).sticker || null;
-      payload.video = salmonVideos.videoFor(targetSticker);
-      salmonVideos.ensureVideo(targetSticker);
+      payload.video = TARGET_VIDEOS[itemId].videoFor(targetSticker);
+      TARGET_VIDEOS[itemId].ensureVideo(targetSticker);
     } else if (itemId === 'him') {
       // The actor's own AI clip (self-targeted), which replaces the drawn "I AM HIM." animation if
       // their sticker has one cached; a missing one starts generating for next time.
