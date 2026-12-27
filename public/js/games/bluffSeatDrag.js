@@ -10,16 +10,16 @@
 
 const DRAG_THRESHOLD_PX = 8;
 
-let drag = null; // { seatEl, name, pointerId, startX, startY, moved, target }
+let drag = null; // { seatEl, name, container, swap, pointerId, startX, startY, moved, target }
 let swallowClickUntil = 0;
 let onDragEnd = null;
 
-/** A drag is in progress - re-rendering the seats now would yank the seat from under it. */
+/** A seat is pressed or being dragged - re-rendering now would yank it from under the finger. */
 export function isSeatDragActive() {
-  return !!(drag && drag.moved);
+  return !!drag;
 }
 
-/** Called once after every drag ends (or is cancelled), e.g. to flush a deferred render. */
+/** Called after every press or drag ends (or is cancelled), e.g. to flush a deferred render. */
 export function setSeatDragEndHandler(fn) {
   onDragEnd = fn;
 }
@@ -40,16 +40,45 @@ function setTarget(seat) {
   if (seat) seat.classList.add('bf-seat-drop-target');
 }
 
-function finish(swap) {
+// Moves and releases are followed on the window, so a drag always ends even if its seat is
+// removed from the page or the pointer outruns it.
+function onMove(e) {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  const dx = e.clientX - drag.startX;
+  const dy = e.clientY - drag.startY;
+  if (!drag.moved) {
+    if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+    drag.moved = true;
+    drag.seatEl.classList.add('bf-seat-dragging');
+  }
+  e.preventDefault();
+  drag.seatEl.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  setTarget(seatUnder(e.clientX, e.clientY, drag.container));
+}
+
+function onUp(e) {
+  if (drag && e.pointerId === drag.pointerId) finish(true);
+}
+
+function onCancel(e) {
+  if (drag && e.pointerId === drag.pointerId) finish(false);
+}
+
+function finish(dropped) {
   const d = drag;
   drag = null;
-  if (!d) return;
+  window.removeEventListener('pointermove', onMove);
+  window.removeEventListener('pointerup', onUp);
+  window.removeEventListener('pointercancel', onCancel);
   if (d.target) d.target.classList.remove('bf-seat-drop-target');
   d.seatEl.classList.remove('bf-seat-dragging');
   d.seatEl.style.transform = '';
   if (d.moved) swallowClickUntil = Date.now() + 400;
-  if (d.moved && swap && d.target) swap(d.name, d.target.dataset.seatName);
-  if (d.moved && onDragEnd) onDragEnd();
+  if (d.moved && dropped && d.target) d.swap(d.name, d.target.dataset.seatName);
+  // A tap's click comes right after the release: let it reach the seat before any re-render.
+  setTimeout(() => {
+    if (!drag && onDragEnd) onDragEnd();
+  }, d.moved ? 0 : 60);
 }
 
 /**
@@ -62,34 +91,15 @@ export function makeSeatDraggable(seatEl, name, container, swap) {
 
   seatEl.addEventListener('pointerdown', (e) => {
     if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    drag = { seatEl, name, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, target: null };
+    drag = { seatEl, name, container, swap, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, target: null };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
   });
 
-  seatEl.addEventListener('pointermove', (e) => {
-    if (!drag || drag.seatEl !== seatEl || e.pointerId !== drag.pointerId) return;
-    const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
-    if (!drag.moved) {
-      if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
-      drag.moved = true;
-      seatEl.classList.add('bf-seat-dragging');
-      try {
-        seatEl.setPointerCapture(e.pointerId);
-      } catch {
-        // Capture is a nicety (keeps moves coming if the finger outruns the seat).
-      }
-    }
-    e.preventDefault();
-    seatEl.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-    setTarget(seatUnder(e.clientX, e.clientY, container));
-  });
-
-  seatEl.addEventListener('pointerup', (e) => {
-    if (drag && drag.seatEl === seatEl && e.pointerId === drag.pointerId) finish(swap);
-  });
-  seatEl.addEventListener('pointercancel', () => {
-    if (drag && drag.seatEl === seatEl) finish(null);
-  });
+  // With a mouse, the browser would otherwise start its own drag of the seat's photo and
+  // cancel ours.
+  seatEl.addEventListener('dragstart', (e) => e.preventDefault());
 
   // Capture phase, so the avatar button's "mark loser" never sees a drag's click.
   seatEl.addEventListener(

@@ -361,7 +361,7 @@ function renderBfSeats(seats, opts = {}) {
     if (canTap) {
       avatar.type = 'button';
       avatar.classList.add('bf-seat-tappable');
-      avatar.setAttribute('aria-label', `${seat.name} won this round`);
+      avatar.setAttribute('aria-label', `${seat.name} lost this round`);
       avatar.addEventListener('click', () => tryEndRound(seat.name));
     }
     if (seat.sticker) {
