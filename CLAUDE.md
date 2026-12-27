@@ -52,6 +52,9 @@ Requires Node 22 (`engines` in package.json, `.nvmrc`; `sharp` needs >=18.17). E
   rivals, black shades drop onto their face, cocky smirk — it **replaces** the drawn "I AM HIM."
   animation when ready (the drawn one plays until then, or with no clip). The five rivals are generic,
   not the real room (the clip is cached once per sticker).
+  The 🌵 Cactus Seat (`server/cactusVideos.js`, `DATA_DIR/cactusvideos`) and 🐔 Chicken Chase
+  (`server/chickenVideos.js`, `DATA_DIR/chickenvideos`) gags have the same two-step clips, played after
+  the drawn gag's opening.
   All share `server/gagVideos.js`. Stickers are at most 256px, so before sending one to fal it is
   upscaled (shorter side to 720px, `server/videoInput.js`, uses `sharp`); fal rejects tiny images.
   Don't reword prompts to get past fal's content check.

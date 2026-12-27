@@ -62,6 +62,24 @@ const GAGS = {
     haptic: [0, 520, 160, 120, 60, 120, 60],
     build: buildSalmon,
   },
+  cactus: {
+    // With the target's AI video (server/cactusVideos.js) the clip pops up once they've jumped.
+    ms: (a) => (a.video ? CACTUS_T0 + 5600 : 4900),
+    avatarClass: null,
+    caption: (from, to) => `🌵 ${from} sat ${to} on a cactus!`,
+    sound: (a) => sfx.cactus({ video: !!a.video }),
+    haptic: [0, 1000, 60, 30, 60, 30, 250],
+    build: buildCactus,
+  },
+  chicken: {
+    // With the target's AI video (server/chickenVideos.js) the clip pops up once they've run off.
+    ms: (a) => (a.video ? CHICKEN_T0 + 5600 : 5900),
+    avatarClass: null,
+    caption: (from, to) => `🐔 ${from} sent ${to} chasing a chicken!`,
+    sound: (a) => sfx.chicken({ video: !!a.video }),
+    haptic: (a) => (a.video ? [0, 300, 30, 120, 30, 120, 30, 120, 30] : [0, 300, 30, 120, 30, 120, 30, 120, 30, 3300, 200]),
+    build: buildChicken,
+  },
   glove: {
     ms: 4500,
     avatarClass: 'store-av-dizzy',
@@ -763,6 +781,144 @@ function buildSpank(stage, { fromName, targetName, bodies, video }) {
 }
 
 /**
+ * Where a one-player scene goes: their feet a little below their icon, kept `half` px clear of
+ * the side edges and `head` px clear of the top, relative to the stage (which sits on the icon).
+ */
+function sceneAt(targetName, half, head) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const target = centerOf(targetName) || { x: vw / 2, y: vh * 0.45 };
+  return {
+    target,
+    x: Math.max(half, Math.min(vw - half, target.x)) - target.x,
+    y: Math.max(PUPPET_H + head, Math.min(vh - 20, target.y + 50)) - target.y,
+  };
+}
+
+/** Moves a scene element through timed stops: [ms, x, y, easing-to-the-next-stop?], from t = 0. */
+function moveThrough(el, stops) {
+  const total = stops[stops.length - 1][0];
+  const at = ([, x, y]) => `translate(${x}px, ${y}px)`;
+  if (!el.animate) {
+    el.style.transform = at(stops[stops.length - 1]);
+    return;
+  }
+  el.animate(
+    stops.map((s) => ({ offset: s[0] / total, transform: at(s), easing: s[3] || 'linear' })),
+    { duration: total, fill: 'both' },
+  );
+}
+
+/**
+ * 🌵 Cactus Seat with the target's own photo: a cactus pops up, they hop onto it, freeze, then
+ * shoot into the air (OUCH!) and hop about with spines stuck in them.
+ */
+const CACTUS_T0 = 2000; // with an AI video, when the clip pops up, in ms (after they shoot up)
+const CACTUS_SIT = 1000; // when they land on it, in ms
+
+function buildCactus(stage, { targetName, video }) {
+  const { target, x, y } = sceneAt(targetName, 125, 110);
+  const later = (ms, fn) => setTimeout(() => stage.isConnected && fn(), ms);
+  const side = target.x + x > window.innerWidth / 2 ? -1 : 1; // they start and land on the roomier side
+  const seat = y - 62;
+
+  part(stage, 'sfx-cactus', '🌵', { left: `${x}px`, top: `${y}px` });
+  const sitter = puppet(stage, 'pp-sitter', targetName, null, false);
+  moveThrough(sitter, [
+    [0, x + side * 78, y],
+    [600, x + side * 78, y, 'ease-out'],
+    [800, x + side * 36, seat - 45, 'ease-in'],
+    [CACTUS_SIT, x, seat],
+    [CACTUS_SIT + 160, x, seat, 'cubic-bezier(0.1, 0.8, 0.3, 1)'],
+    [CACTUS_SIT + 560, x + side * 30, seat - 130, 'ease-in'],
+    [CACTUS_SIT + 980, x + side * 78, y],
+  ]);
+  const spines = document.createElement('span');
+  spines.className = 'sfx-cactus-spines';
+  spines.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
+  sitter.querySelector('.pp-body').appendChild(spines);
+
+  part(stage, 'sfx-ouch', 'OUCH!', { left: `${x - side * 40}px`, top: `${seat - PUPPET_H - 20}px`, animationDelay: `${CACTUS_SIT + 150}ms` });
+  const pop = part(stage, 'sfx-scene-origin', '', { left: `${x}px`, top: `${seat}px` });
+  burst(pop, { count: 14, colors: ['#5fae4b', '#3d7d33', '#d9f2b4'], spread: 100, className: 'sfx-spine', delay: CACTUS_SIT + 60 });
+  later(CACTUS_SIT + 980, () => sitter.classList.add('pp-ow'));
+
+  if (video) {
+    later(CACTUS_T0 - 200, () => sitter.classList.add('pp-out'));
+    stage.style.setProperty('--t0', `${CACTUS_T0}ms`);
+    playGagVideo(stage, target, video, later, CACTUS_T0);
+    return;
+  }
+  later(4350, () => sitter.classList.add('pp-out'));
+}
+
+/**
+ * 🐔 Chicken Chase with the target's own photo: a chicken bolts off one side of the screen with
+ * them waddling after it, back across the other way, and in again - until they stop, worn out,
+ * and the chicken hops up onto their head (BAWK!).
+ */
+const CHICKEN_T0 = 1700; // with an AI video, when the clip pops up, in ms (once they've run off)
+const CHICKEN_LEAD = 105; // how far ahead the chicken stays, in px
+
+function buildChicken(stage, { targetName, video }) {
+  const { target, x, y } = sceneAt(targetName, 125, 90);
+  const later = (ms, fn) => setTimeout(() => stage.isConnected && fn(), ms);
+  const L = -target.x - 90; // just off the left edge, for the runner
+  const R = window.innerWidth - target.x + 90;
+  const lead = CHICKEN_LEAD;
+
+  const runner = puppet(stage, 'pp-runner', targetName, null, false);
+  const bird = part(stage, 'sfx-chicken');
+  bird.innerHTML = '<span class="ck-body">🐓</span>';
+  // The emoji faces left; mirrored while it runs right.
+  const face = (dir) => bird.style.setProperty('--fx', dir === 'right' ? -1 : 1);
+  const feathers = (ms, fx) => {
+    const puff = part(stage, 'sfx-scene-origin', '', { left: `${fx}px`, top: `${y - 30}px` });
+    burst(puff, { count: 5, glyphs: ['🪶'], spread: 60, delay: ms });
+  };
+  face('right');
+  runner.classList.add('pp-walk');
+  feathers(250, x + 60);
+
+  const runnerStops = [[0, x - 40, y], [400, x - 40, y, 'ease-in'], [1500, R, y]];
+  const birdStops = [[0, x + 45, y], [250, x + 45, y, 'ease-in'], [1350, R + lead, y]];
+  if (video) {
+    moveThrough(runner, runnerStops);
+    moveThrough(bird, birdStops);
+    stage.style.setProperty('--t0', `${CHICKEN_T0}ms`);
+    playGagVideo(stage, target, video, later, CHICKEN_T0);
+    return;
+  }
+  // Back across to the left, then in from the left to the middle, and up onto their head.
+  const head = y - PUPPET_H + 14;
+  moveThrough(runner, [...runnerStops, [1700, R + lead, y], [2950, L, y], [3100, L, y, 'ease-out'], [4100, x, y]]);
+  moveThrough(bird, [
+    ...birdStops,
+    [1700, R, y],
+    [2950, L - lead, y],
+    [2951, L + lead, y],
+    [3100, L + lead, y, 'ease-out'],
+    [4100, x + 80, y, 'ease-out'],
+    [4320, x + 45, head - 60, 'ease-in'],
+    [4500, x, head],
+  ]);
+  later(1600, () => face('left'));
+  later(3000, () => face('right'));
+  later(4100, () => {
+    runner.classList.remove('pp-walk');
+    runner.classList.add('pp-tired');
+    face('left');
+  });
+  feathers(4450, x);
+  later(4500, () => bird.classList.add('ck-proud'));
+  part(stage, 'sfx-bawk', 'BAWK!', { left: `${x + 62}px`, top: `${head - 62}px`, animationDelay: '4500ms' });
+  later(5450, () => {
+    runner.classList.add('pp-out');
+    bird.classList.add('ck-out');
+  });
+}
+
+/**
  * 🧽 Go do the dishes, in two acts. First the sender's photo pops out of their icon (or walks
  * in from the edge) and stomps over to the target, red in the face with a 💢, stands beside
  * them, points and yells "GO DO THE DISHES!!!", then storms off. Then the target's photo pops
@@ -1076,7 +1232,7 @@ function loadImage(src) {
   });
 }
 
-// The Dishes, Spanking, Tomato, Salmon and Him AI videos: URLs that are ready to start, and ones that failed to load
+// The gags' AI videos: URLs that are ready to start, and ones that failed to load
 // (those play the drawn version). One that's merely slow is still used - the clip isn't due
 // until a few seconds into the gag (after the walk-up), and starts as soon as it can.
 const loadedVideos = new Set();
@@ -1119,7 +1275,7 @@ function loadVideo(src) {
 }
 
 function prepare(action) {
-  if (action.itemId === 'tomato' || action.itemId === 'salmon' || action.itemId === 'him') {
+  if (['tomato', 'salmon', 'him', 'cactus', 'chicken'].includes(action.itemId)) {
     if (!action.video) return Promise.resolve();
     return Promise.race([loadVideo(action.video), new Promise((resolve) => setTimeout(resolve, 2500))]);
   }

@@ -89,6 +89,8 @@ require('./server/spankVideos').registerRoutes(app, express);
 require('./server/tomatoVideos').registerRoutes(app, express);
 require('./server/salmonVideos').registerRoutes(app, express);
 require('./server/himVideos').registerRoutes(app, express);
+require('./server/cactusVideos').registerRoutes(app, express);
+require('./server/chickenVideos').registerRoutes(app, express);
 stats.registerStatsRoutes(app);
 accounts.registerAccountRoutes(app);
 spankConsent.registerRoutes(app, express);

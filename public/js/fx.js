@@ -586,6 +586,27 @@ export const sfx = {
     slide(220, 60, 0.25, { type: 'sine', gain: 0.3, delay: 0.5 });
     [0, 1, 2, 3].forEach((i) => noise(0.06, { gain: 0.18, delay: 1.1 + i * 0.32, freq: 1400 }));
   },
+  // A hop, a prickly crunch, a rising yelp, then little "ow" hops (clip only: just the first part).
+  cactus({ video = false } = {}) {
+    slide(300, 620, 0.25, { type: 'sine', gain: 0.07, delay: 0.55 });
+    [0, 1, 2].forEach((i) => noise(0.05, { gain: 0.3, delay: 1.0 + i * 0.04, freq: 3500, type: 'highpass' }));
+    slide(420, 1500, 0.5, { type: 'triangle', gain: 0.16, delay: 1.1 });
+    if (video) return;
+    slide(1400, 300, 0.45, { type: 'sine', gain: 0.06, delay: 1.6 });
+    [0, 1, 2, 3, 4].forEach((i) => slide(700, 520, 0.12, { type: 'triangle', gain: 0.08, delay: 2.2 + i * 0.4 }));
+  },
+  // "Bok-bok-bok" with pattering feet, then one big "ba-GAWK!" as it lands on their head.
+  chicken({ video = false } = {}) {
+    const end = video ? 1.6 : 4.0;
+    for (let t = 0.3, i = 0; t < end; t += 0.15, i++) {
+      noise(0.03, { gain: 0.09, delay: t, freq: 900 });
+      if (i % 3 !== 2) slide(620, 430, 0.07, { type: 'square', gain: 0.05, delay: t });
+    }
+    if (video) return;
+    slide(520, 460, 0.12, { type: 'sawtooth', gain: 0.08, delay: 4.35 });
+    slide(700, 1250, 0.14, { type: 'sawtooth', gain: 0.1, delay: 4.5 });
+    slide(1250, 640, 0.35, { type: 'sawtooth', gain: 0.1, delay: 4.64 });
+  },
   // Whoosh, a rubbery pop, a big splash, then drips.
   waterBalloon() {
     noise(0.45, { gain: 0.06, freq: 2000, type: 'bandpass' });

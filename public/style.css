@@ -6598,6 +6598,112 @@ body.store-picking [data-player] {
   100% { opacity: 0; transform: translate(-50%, calc(var(--size) * -0.6)) rotate(90deg) scale(1.1); }
 }
 
+/* 🌵 Cactus Seat and 🐔 Chicken Chase (storeFx.js buildCactus / buildChicken): the target's photo
+   is a .sfx-puppet moved by a Web Animation; these are the props around it. */
+.sfx-scene-origin { width: 0; height: 0; }
+
+.sfx-cactus {
+  font-size: 92px;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: sfx-cactus 4.8s ease forwards;
+}
+
+@keyframes sfx-cactus {
+  0%, 2% { opacity: 0; transform: translate(-50%, -92%) scale(0.2); }
+  7% { opacity: 1; transform: translate(-50%, -92%) scale(1.1); }
+  10%, 20% { opacity: 1; transform: translate(-50%, -92%) scale(1); }
+  22% { transform: translate(-50%, -92%) scale(1.2, 0.75); }
+  26% { transform: translate(-50%, -92%) scale(0.92, 1.12); }
+  30%, 92% { opacity: 1; transform: translate(-50%, -92%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -92%) scale(0.9); }
+}
+
+.sfx-ouch,
+.sfx-bawk {
+  padding: 0.35em 0.6em;
+  font-size: 1.8rem;
+  font-weight: 900;
+  font-style: italic;
+  color: #fff;
+  background: #3d9140;
+  border: 3px solid #1a1a1a;
+  border-radius: 14px;
+  -webkit-text-stroke: 1px #1a1a1a;
+  opacity: 0;
+  animation: sfx-pow 1.6s ease forwards;
+}
+
+.sfx-bawk {
+  font-size: 1.4rem;
+  background: #e0502e;
+  animation-duration: 1.3s;
+}
+
+.sfx-spine {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  filter: none;
+  opacity: 0;
+  animation: sfx-fling 0.9s ease-out forwards;
+}
+
+/* Spines left stuck in the player's photo after the jump. */
+.sfx-cactus-spines i {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: 3px;
+  height: 17px;
+  border-radius: 2px;
+  background: #8fd46f;
+  box-shadow: 0 0 0 1px #24511f;
+  opacity: 0;
+  animation: sfx-stuck 0.1s linear 1.15s forwards;
+}
+.sfx-cactus-spines i:nth-child(1) { margin-left: -38px; transform: rotate(48deg); }
+.sfx-cactus-spines i:nth-child(2) { margin-left: -20px; bottom: 0; transform: rotate(20deg); }
+.sfx-cactus-spines i:nth-child(3) { margin-left: 0; bottom: -4px; transform: rotate(-4deg); }
+.sfx-cactus-spines i:nth-child(4) { margin-left: 20px; bottom: 0; transform: rotate(-24deg); }
+.sfx-cactus-spines i:nth-child(5) { margin-left: 36px; transform: rotate(-50deg); }
+
+@keyframes sfx-stuck { to { opacity: 1; } }
+
+/* The chicken: placed by its feet, mirrored with --fx (1 = facing left, as the emoji is drawn). */
+.sfx-chicken {
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transition: opacity 0.4s;
+}
+.sfx-chicken.ck-out { opacity: 0; }
+
+.sfx-chicken .ck-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 62px;
+  line-height: 1;
+  transform-origin: 50% 100%;
+  animation: ck-run 0.22s ease-in-out infinite;
+}
+.sfx-chicken.ck-proud .ck-body { animation-duration: 0.5s; }
+
+@keyframes ck-run {
+  0%, 100% { transform: translate(-50%, -96%) scaleX(var(--fx, 1)) rotate(-7deg); }
+  50% { transform: translate(-50%, -108%) scaleX(var(--fx, 1)) rotate(7deg); }
+}
+
+.pp-runner.pp-walk .pp-body { animation: pp-waddle 0.3s ease-in-out infinite; }
+.pp-tired .pp-body { animation: pp-tired 0.45s ease-in-out infinite alternate; }
+
+@keyframes pp-tired {
+  from { transform: scale(1); }
+  to { transform: scale(1.04, 0.94); }
+}
+
 /* 🥊 Glove: winds up, smashes in with a flash and a comic POW!, then dizzy stars + a bandage. */
 .sfx-glove {
   font-size: calc(var(--size) * 1.2);

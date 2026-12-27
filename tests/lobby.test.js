@@ -117,3 +117,36 @@ test('sweepStalePlayers: a game everyone left 10+ minutes ago goes back to the l
   assert.equal(room.players.size, 0);
   assert.deepEqual(room.scoreboard, {});
 });
+
+test('storeAction: gags with an AI clip of their target look it up by the target\'s sticker', async () => {
+  const sticker = '7818f961-efbf-41e6-94ee-99d8934cf823.webp';
+  const clips = { dishes: 'dish', tomato: 'tomato', salmon: 'salmon', cactus: 'cactus', chicken: 'chicken' };
+  for (const [itemId, file] of Object.entries(clips)) {
+    const videos = require(`../server/${file}Videos`);
+    const { videoFor, ensureVideo } = videos;
+    const asked = [];
+    videos.videoFor = (s) => `/clip/${itemId}/${s}`;
+    videos.ensureVideo = (s) => asked.push(s);
+    try {
+      const { ctx, io } = createTestCtx();
+      ctx.store = {
+        isEnabled: () => true,
+        canAct: () => ({ ok: true }),
+        consume: async () => ({ ok: true }),
+        recordAction: () => {},
+      };
+      const room = createRoom(ctx, 'AAAA', ['Ann', 'Bob']);
+      room.players.get('Ann').userId = '1';
+      room.players.get('Bob').sticker = sticker;
+      const socket = registerLobby(ctx, makeHandlerSocket('AAAA', 'Ann'));
+      const res = await call(socket, 'storeAction', { itemId, targetName: 'Bob' });
+      assert.equal(res.ok, true, itemId);
+      const sent = emissionsForRoom(io, 'AAAA').filter((e) => e.event === 'storeAction');
+      assert.equal(sent.length, 1);
+      assert.equal(sent[0].payload.video, `/clip/${itemId}/${sticker}`);
+      assert.deepEqual(asked, [sticker], `${itemId} starts a missing clip`);
+    } finally {
+      Object.assign(videos, { videoFor, ensureVideo });
+    }
+  }
+});
