@@ -306,25 +306,23 @@ async function trySelectLoser(name) {
   });
 }
 
-/** Host tapped a seat: that player won the round - ask how, which also settles who lost. */
+/** Host tapped a seat: that player lost the round - ask how, then take their card. */
 async function tryEndRound(name) {
   const matchup = bfLastTableData && bfLastTableData.matchups && bfLastTableData.matchups[name];
   if (!matchup) return;
   const pick = await roundResultSheet(name, matchup);
   if (!pick) return;
   bfTableError.textContent = '';
-  const onAck = (res) => {
+  ctx.socket.emit('bfSelectLoser', { name, ...pick }, (res) => {
     if (res && !res.ok) bfTableError.textContent = res.error;
-  };
-  if (pick.how === 'lost') ctx.socket.emit('bfSelectLoser', { name }, onAck);
-  else ctx.socket.emit('bfSelectWinner', { name, how: pick.how, loser: pick.loser }, onAck);
+  });
 }
 
 /** Places each seat on an oval around the stadium table, seat 0 at the bottom, clockwise -
  * seatCount is fixed for the whole match (bfPlayers never reflows), so this is safe to
  * recompute every render. Each seat shows the player's lobby icon (sticker, or their
  * name-hashed emoji), with the lobby's gold ring when signed in. For the host, tapping
- * any active player's icon picks them as the round's winner - signed in or not, it never
+ * any active player's icon picks them as the round's loser - signed in or not, it never
  * opens their player card here. The host can also drag any seat onto another to swap
  * them (bluffSeatDrag.js); a render that lands mid-drag waits until the drag ends. */
 function renderBfSeats(seats, opts = {}) {
@@ -429,8 +427,8 @@ function renderTableHint(isHost, lastResult) {
       : 'Waiting for the next round…';
   } else {
     bfTableHint.textContent = isHost
-      ? 'Tap the player who won this round. Drag a seat onto another to match how you sit.'
-      : "Waiting for the host to mark this round's winner…";
+      ? 'Tap the player who lost this round. Drag a seat onto another to match how you sit.'
+      : "Waiting for the host to mark this round's loser…";
   }
 }
 
