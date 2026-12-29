@@ -86,8 +86,9 @@ Requires Node 22 (`engines` in package.json, `.nvmrc`; `sharp` needs >=18.17). E
   `/api/player-of-week`, `public/js/shared/playerOfWeek.js`), worked out from recorded games on request;
   last week's best player with at least 3 games gets a `diamond` card tier (set in `accounts.js` `playerCard`).
 - `SUGGESTION_REVIEW_URL`, `SUGGESTION_REVIEW_TOKEN` — send each suggestion-box message to the owner's
-  Claude scheduled task, which pushes a summary and recommendation to their phone
-  (`server/suggestionReview.js`; at most 10 an hour, text only). Unset = messages only go to `/admin`.
+  Claude scheduled task, which pushes a summary, a recommendation and how often the idea was asked for before to their phone
+  (`server/suggestionReview.js`; at most 10 an hour, texts only, with the latest 100 earlier messages).
+  Unset = messages only go to `/admin`.
 - `ADMIN_EMAILS` — comma-separated Google account emails allowed into the admin
   page at `/admin` (`server/admin.js`, `public/admin.html`); unset = no admin.
   Needs `DATABASE_URL` + `GOOGLE_CLIENT_ID` (the admin signs in like any player).
