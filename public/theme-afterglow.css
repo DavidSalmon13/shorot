@@ -885,7 +885,7 @@
   font-size: 1.1rem;
 }
 
-/* Room to scroll the last row of cards clear of the fixed reaction row. */
+/* Room to scroll the last row of cards clear of the floating gag tray. */
 :where(:root[data-theme="afterglow"]) #bf-table-panel {
   padding-bottom: 4.5rem;
 }

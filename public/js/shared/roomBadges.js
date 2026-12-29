@@ -19,7 +19,7 @@ const LABELS = {
   crown: 'Highest level in the room',
   tembel: 'כובע טמבל - lowest level in the room',
 };
-const SKIP_SELECTOR = '#wf-screen, #potw, #store-fx-layer, #reaction-float-layer, input, textarea, select, option, script, style';
+const SKIP_SELECTOR = '#wf-screen, #potw, #store-fx-layer, input, textarea, select, option, script, style';
 
 let badges = {};
 let scheduled = false;
@@ -109,7 +109,7 @@ function onMutations(records) {
   // drawn a player somewhere new.
   for (const r of records) {
     const node = r.target.nodeType === 1 ? r.target : r.target.parentElement;
-    if (!node || node.closest('#wf-screen, #store-fx-layer, #reaction-float-layer')) continue;
+    if (!node || node.closest('#wf-screen, #store-fx-layer')) continue;
     if (r.type === 'attributes' && !node.classList.contains('screen')) continue;
     if (r.type === 'childList' && node.classList.contains('room-badge-wrap')) continue;
     schedule();

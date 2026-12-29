@@ -17,7 +17,6 @@ import { initHistory, setLobbyHistory } from './shared/history.js';
 import { confirmDialog } from './shared/confirmDialog.js';
 import { emojiForName } from './shared/playerEmoji.js';
 import { initAccount, refreshCard, onLockedStickers, openPlayerCard } from './shared/account.js';
-import { initReactions } from './shared/reactions.js';
 import { initStore, refreshStore } from './shared/storeActions.js';
 import { initCosmeticEffects } from './shared/cosmeticEffects.js';
 import { initInstallButtons } from './shared/installApp.js';
@@ -810,7 +809,6 @@ stickerBtn.addEventListener('click', () => {
 });
 
 initAccount(getClientId, socket);
-initReactions(socket);
 initStore(socket, { getMyName });
 initCosmeticEffects(socket);
 initSuggestionBox();

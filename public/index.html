@@ -63,10 +63,6 @@
   </header>
   <p id="bg-error" class="error bg-error hidden"></p>
 
-  <!-- Shared reaction row: visible on every screen once joined (toggled by showScreen in
-       shared/dom.js), independent of whichever game is active. Floating reactions render
-       into reaction-float-layer, a full-viewport overlay so they aren't clipped by the row. -->
-  <div id="reaction-row" class="reaction-row hidden"></div>
   <!-- Store consumable tray: a signed-in player's owned gags (🥊 etc). Empty rows collapse
        via CSS (:empty), so guests / players with no charges see nothing. See
        js/shared/storeActions.js and docs/specs/store-specs.md. -->
@@ -100,7 +96,6 @@
     </div>
     <div id="bf-reveal-confetti" class="bf-reveal-confetti" aria-hidden="true"></div>
   </div>
-  <div id="reaction-float-layer" class="reaction-float-layer" aria-hidden="true"></div>
   <!-- Store action gags (🥊/🍅/🎺...) render over the target avatar here (see storeActions.js). -->
   <div id="store-fx-layer" class="store-fx-layer" aria-hidden="true"></div>
 

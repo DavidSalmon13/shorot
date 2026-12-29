@@ -263,7 +263,7 @@ body::before {
   position: absolute;
   top: calc(100% + 0.4rem);
   right: 1rem;
-  /* Above the floating reaction/gag trays (90) and their effect layers, so nothing covers
+  /* Above the floating gag tray (90) and its effect layer, so nothing covers
      the text box while typing. */
   z-index: 220;
   width: min(320px, calc(100vw - 2rem));
@@ -388,7 +388,7 @@ body::before {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  /* Bottom room for the fixed sticker reaction bar (.reaction-row), so it never sits on
+  /* Bottom room for the floating gag tray (.store-action-row), so it never sits on
      top of a screen's last button or line of text. */
   padding: 1rem 1rem calc(5rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
 }
@@ -1017,8 +1017,7 @@ button.secondary:active:not(:disabled) {
   margin-top: 0.5rem;
 }
 
-/* The lobby's row is pinned to the bottom of the screen (index.html #lobby-bar), with the
-   reaction bar floating right above it. */
+/* The lobby's row is pinned to the bottom of the screen (index.html #lobby-bar). */
 .icon-row#lobby-bar {
   position: fixed;
   left: 50%;
@@ -1037,6 +1036,11 @@ button.secondary:active:not(:disabled) {
 
 body:has(#lobby-bar:not(.hidden)) {
   --lobby-bar-space: 4.6rem;
+}
+
+/* The gag tray doesn't float in the lobby, so only the bar needs room. */
+body:has(#lobby-bar:not(.hidden)) .app-main {
+  padding-bottom: calc(1.5rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
 }
 
 .icon-btn {
@@ -3185,7 +3189,7 @@ body:has(#lobby-bar:not(.hidden)) {
   margin: 0;
   border: none;
   border-radius: 0;
-  /* Bottom room for the fixed sticker reaction bar (.reaction-row). */
+  /* Bottom room for the floating gag tray (.store-action-row). */
   padding: 0.5rem 0.75rem calc(4.6rem + env(safe-area-inset-bottom));
   gap: 0.3rem;
   overflow-y: auto;
@@ -6008,112 +6012,16 @@ button.confirm-danger {
   background: rgba(255, 255, 255, 0.03);
 }
 
-/* ---------- Shared reaction row (public/js/shared/reactions.js) ---------- */
-
-.reaction-row {
-  position: fixed;
-  left: 0.8rem;
-  bottom: calc(0.8rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
-  z-index: 90;
-  display: flex;
-  gap: 0.4rem;
-  padding: 0.35rem;
-  background: var(--glass-bg-strong);
-  border: 2px solid var(--glass-border);
-  border-radius: 20px;
-  box-shadow: var(--shadow-soft);
-}
-
 /* While a bottom sheet / overlay is up (All-In or Fold's buy-in, rebuy, game-over panels),
-   the floating sticker + store bars step aside so they don't cover its buttons and text. */
-body:has(.aiof-sheet:not(.hidden)) .reaction-row,
+   the floating store bar steps aside so it doesn't cover its buttons and text. */
 body:has(.aiof-sheet:not(.hidden)) .store-action-row,
-body:has(.aiof-overlay:not(.hidden)) .reaction-row,
 body:has(.aiof-overlay:not(.hidden)) .store-action-row {
   display: none;
 }
 
-.reaction-btn {
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--wood-mid);
-  transition: transform 0.12s var(--ease);
-}
-
-.reaction-btn:active {
-  transform: scale(0.88);
-}
-
-.reaction-btn:disabled {
-  opacity: 0.5;
-}
-
-.reaction-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.reaction-float-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.reaction-float {
-  position: absolute;
-  bottom: calc(4.5rem + var(--lobby-bar-space));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-  animation: reaction-float-up 2.2s ease-out forwards;
-}
-
-.reaction-float img {
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 2px solid var(--glass-border);
-  box-shadow: var(--shadow-soft);
-}
-
-.reaction-float span {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--text);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
-
-@keyframes reaction-float-up {
-  0% {
-    transform: translateY(0) scale(0.6);
-    opacity: 0;
-  }
-  15% {
-    transform: translateY(-20px) scale(1);
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-220px) scale(0.9);
-    opacity: 0;
-  }
-}
-
 /* ---------- Store consumable actions (public/js/shared/storeActions.js) ---------- */
 
-/* Owned-consumables tray, mirroring the reaction row but on the opposite corner so the two
-   don't collide. Collapses to nothing for guests / players with no charges via :empty. */
+/* Owned-consumables tray, floating in the bottom-right corner. Collapses to nothing for guests / players with no charges via :empty. */
 .store-action-row {
   position: fixed;
   right: 0.8rem;
