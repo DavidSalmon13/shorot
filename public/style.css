@@ -8671,30 +8671,35 @@ body.store-picking [data-player] {
   opacity: 0.85;
 }
 
-/* Weekly top three (js/shared/playerOfWeek.js): last week and this week side by side. */
+/* Weekly top three (js/shared/playerOfWeek.js): two small tables side by side. */
 .potw {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
+  gap: 0.5rem;
+  /* Pull up over the closed history panel's empty gap. */
+  margin-top: -0.75rem;
 }
 
 .potw-week {
-  padding: 0.7rem 0.75rem;
-  border-radius: 18px;
+  padding: 0.4rem 0.6rem;
+  border-radius: 12px;
   background: var(--glass-bg-strong);
   border: 1px solid var(--glass-border);
   color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.35;
 }
 
 .potw-title {
-  margin: 0 0 0.35rem;
-  font-size: 0.85rem;
-  font-weight: 700;
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
 }
 
 .potw-empty {
   margin: 0;
-  font-size: 0.8rem;
   color: var(--muted);
 }
 
@@ -8702,15 +8707,14 @@ body.store-picking [data-player] {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 0.85rem;
 }
 
 .potw-table td {
-  padding: 0.2rem 0;
+  padding: 0;
 }
 
 .potw-rank {
-  width: 1.5rem;
+  width: 1.3rem;
 }
 
 .potw-name {
@@ -8721,8 +8725,35 @@ body.store-picking [data-player] {
 }
 
 .potw-score {
-  width: 2.9rem;
+  width: 2.2rem;
   text-align: right;
   font-weight: 700;
-  color: var(--accent);
+}
+
+/* Diamond card: the player of the week's, in place of their bronze/silver/gold one. Facets are
+   hard-edged light bands over an icy gradient. */
+.mini-card.mini-card-diamond,
+.rating-card-diamond {
+  border-color: #e9fbff;
+  background:
+    linear-gradient(115deg, transparent 0 18%, rgba(255, 255, 255, 0.75) 18% 27%, transparent 27% 52%, rgba(255, 255, 255, 0.4) 52% 58%, transparent 58%),
+    linear-gradient(60deg, transparent 0 62%, rgba(255, 255, 255, 0.35) 62% 74%, transparent 74%),
+    linear-gradient(160deg, #f2fdff 0%, #9be8ff 38%, #4fb8f0 68%, #8f9bff 100%);
+}
+
+.mini-card.mini-card-diamond,
+.mini-card-diamond:hover:not(:disabled) {
+  box-shadow: 0 0 0 1px #7fe0ff, 0 0 14px rgba(110, 215, 255, 0.85);
+}
+
+.rating-card-diamond {
+  box-shadow: var(--shadow-lift), 0 0 28px rgba(110, 215, 255, 0.7);
+}
+
+.rating-card-diamond::after {
+  content: '💎 Player of the week';
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0b2a4a;
 }

@@ -575,6 +575,9 @@ async function playerCard({ userId, clientId }) {
     won: r.won,
     endedAt: r.ended_at,
   })));
+  // Last week's top player wears a diamond card, whatever their rating (lazy require:
+  // playerOfWeek.js requires this module).
+  if (await require('./playerOfWeek').isPlayerOfWeek(userId)) ratings.tier = 'diamond';
   return {
     gamesPlayed,
     wins,

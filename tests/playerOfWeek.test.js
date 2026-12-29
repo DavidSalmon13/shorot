@@ -39,3 +39,19 @@ test('shows the name played under most recently', () => {
   const ranked = rankWeek([...games(2, 'u1', { name: 'Old' }), ...games(1, 'u1', { name: 'New' })]);
   assert.equal(ranked[0].name, 'New');
 });
+
+test('only last week\'s first place is the player of the week', async (t) => {
+  const db = require('../server/db');
+  const { isPlayerOfWeek } = require('../server/playerOfWeek');
+  const row = (player, won, thisWeek) => ({
+    player, name_used: player, game_type: 'imposter', won, placement: won ? 1 : 0.6, opponents: 3, this_week: thisWeek,
+  });
+  t.mock.method(db, 'isEnabled', () => true);
+  t.mock.method(db, 'query', async () => ({
+    rows: [1, 2, 3].flatMap(() => [row('u1', true, false), row('u2', false, false), row('u2', true, true)]),
+  }));
+  assert.equal(await isPlayerOfWeek(1), true);
+  assert.equal(await isPlayerOfWeek('1'), true);
+  assert.equal(await isPlayerOfWeek(2), false);
+  assert.equal(await isPlayerOfWeek(null), false);
+});

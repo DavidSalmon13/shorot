@@ -133,6 +133,7 @@ average player rises slowly the more they play.
 | < 65 | Bronze | bronze/copper gradient border + background |
 | 65–74 | Silver | gray/silver gradient |
 | 75–84 | Gold | gold/yellow gradient |
+| any, player of the week | Diamond | icy blue; last week's top player (`server/playerOfWeek.js`), replaces the OVR tier for the week |
 | 85+ | Gold (bright) | same gold family, more saturated/metallic — not a separately-named tier |
 
 Tier changes the card's background/border styling only; nothing else about the card
@@ -163,7 +164,7 @@ Signed-in players have **one sticker everywhere**, not a per-device choice.
 
 - `GET /api/me` — `card` gains a `ratings` field: `{ ovr, tier, stats: { SPD, COM,
   STR, TAC, NRV, DEC } }`, computed server-side from the same `byGame` data already
-  in the response. `tier` is one of `'bronze' | 'silver' | 'gold'`. Always present
+  in the response. `tier` is one of `'bronze' | 'silver' | 'gold' | 'diamond'`. Always present
   (guests get it too; the frontend decides whether to render the card based on
   sign-in state, not on whether `ratings` exists).
 - `publicUser()` gains `sticker` (the account's `users.sticker`, or `null`).

@@ -83,7 +83,8 @@ Requires Node 22 (`engines` in package.json, `.nvmrc`; `sharp` needs >=18.17). E
 - `GOOGLE_CLIENT_ID` — enables Google sign-in and the lobby's 👤 Player Card.
   Design and setup: `docs/plans/accounts-plan.md`.
   With a database the lobby also shows the top three of last week and this week (`server/playerOfWeek.js`,
-  `/api/player-of-week`, `public/js/shared/playerOfWeek.js`), worked out from recorded games on request.
+  `/api/player-of-week`, `public/js/shared/playerOfWeek.js`), worked out from recorded games on request;
+  last week's first place gets a `diamond` card tier (set in `accounts.js` `playerCard`).
 - `ADMIN_EMAILS` — comma-separated Google account emails allowed into the admin
   page at `/admin` (`server/admin.js`, `public/admin.html`); unset = no admin.
   Needs `DATABASE_URL` + `GOOGLE_CLIENT_ID` (the admin signs in like any player).

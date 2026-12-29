@@ -25,8 +25,8 @@ function weekTable(title, players, emptyText) {
   players.forEach((p, i) => {
     const row = el('tr');
     const wins = p.wins === 1 ? '1 win' : `${p.wins} wins`;
-    row.title = `${p.name}: +${p.score} points, ${wins} in ${p.games} games`;
-    row.append(el('td', 'potw-rank', MEDALS[i]), el('td', 'potw-name', p.name), el('td', 'potw-score', `+${p.score}`));
+    row.title = `${p.name}: ${p.score} points, ${wins} in ${p.games} games`;
+    row.append(el('td', 'potw-rank', MEDALS[i]), el('td', 'potw-name', p.name), el('td', 'potw-score', p.score));
     body.append(row);
   });
   table.append(body);
