@@ -1,12 +1,10 @@
 /**
- * The lobby's "Player of the week" card (#potw): last week's winner and this week's front-runners,
- * from GET /api/player-of-week (server/playerOfWeek.js). Stays hidden while nobody has qualified,
- * or when the server has no database. The avatar carries no data-player on purpose: that marks
- * where Store gags land, and the winner may not even be in the room.
+ * The lobby's weekly top three (#potw): one table for last week and one for this week, from
+ * GET /api/player-of-week (server/playerOfWeek.js). Stays hidden while nobody has qualified in
+ * either week, or when the server has no database.
  */
-import { emojiForName } from './playerEmoji.js';
-
 const box = document.getElementById('potw');
+const MEDALS = ['🥇', '🥈', '🥉'];
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -15,41 +13,33 @@ function el(tag, className, text) {
   return node;
 }
 
-function winnerRow(p) {
-  const row = el('div', 'potw-winner');
-  let avatar;
-  if (p.sticker) {
-    avatar = el('img', 'potw-avatar');
-    avatar.src = `images/stickers/${p.sticker}`;
-    avatar.alt = '';
-  } else {
-    avatar = el('span', 'potw-avatar', emojiForName(p.name));
+function weekTable(title, players, emptyText) {
+  const card = el('div', 'potw-week');
+  card.append(el('h2', 'potw-title', title));
+  if (!players.length) {
+    card.append(el('p', 'potw-empty', emptyText));
+    return card;
   }
-  const info = el('div', 'potw-info');
-  const wins = p.wins === 1 ? '1 win' : `${p.wins} wins`;
-  info.append(
-    el('span', 'potw-heading', '⭐ Player of the week'),
-    el('span', 'potw-name', p.name),
-    el('span', 'potw-detail', `+${p.score} points · ${wins} in ${p.games} games`)
-  );
-  row.append(avatar, info);
-  return row;
+  const table = el('table', 'potw-table');
+  const body = el('tbody');
+  players.forEach((p, i) => {
+    const row = el('tr');
+    const wins = p.wins === 1 ? '1 win' : `${p.wins} wins`;
+    row.title = `${p.name}: +${p.score} points, ${wins} in ${p.games} games`;
+    row.append(el('td', 'potw-rank', MEDALS[i]), el('td', 'potw-name', p.name), el('td', 'potw-score', `+${p.score}`));
+    body.append(row);
+  });
+  table.append(body);
+  card.append(table);
+  return card;
 }
 
-function render({ winner, leaders }) {
-  box.replaceChildren();
-  if (winner) box.append(winnerRow(winner));
-  if (leaders.length) {
-    box.append(el('p', 'potw-race-title', winner ? 'This week so far' : '⭐ Player of the week: the race so far'));
-    const list = el('ol', 'potw-race');
-    leaders.forEach((p, i) => {
-      const li = el('li');
-      li.append(el('span', '', `${i + 1}. ${p.name}`), el('span', '', `+${p.score}`));
-      list.append(li);
-    });
-    box.append(list);
-  }
-  box.classList.toggle('hidden', !winner && !leaders.length);
+function render({ lastWeek = [], thisWeek = [] }) {
+  box.replaceChildren(
+    weekTable('Last week', lastWeek, 'No games to rank'),
+    weekTable('This week', thisWeek, 'Play 3 games to get in')
+  );
+  box.classList.toggle('hidden', !lastWeek.length && !thisWeek.length);
 }
 
 /** Re-reads the standings; called at startup and whenever the lobby comes back. */

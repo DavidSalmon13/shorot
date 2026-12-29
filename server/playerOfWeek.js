@@ -1,7 +1,7 @@
 /**
  * Player of the week: whoever gained the most rating over a Sunday-Saturday week (Israel time).
- * Last week's winner holds the title for the whole following week; this week's front-runners are
- * shown next to it. Points per game are the Player Card's own steps (ratings.gameDelta), so the
+ * The lobby shows the top three of last week and of this week; last week's first place is the
+ * player of the week for the whole following week. Points per game are the Player Card's own steps (ratings.gameDelta), so the
  * same game types count, and grinding doesn't pay for a player who mostly loses.
  *
  * Nothing is stored: both weeks are worked out from the recorded games when asked for, so there
@@ -13,7 +13,7 @@ const { gameDelta, GAME_STAT_WEIGHTS } = require('./ratings');
 
 const WEEK_TZ = 'Asia/Jerusalem';
 const MIN_GAMES = 3;
-const LEADERS = 3;
+const TOP = 3;
 const CACHE_MS = 30 * 1000;
 
 /**
@@ -39,7 +39,7 @@ function rankWeek(rows) {
     .sort((a, b) => b.score - a.score || b.wins - a.wins || a.games - b.games);
 }
 
-/** { winner: last week's best or null, leaders: this week's top few }. */
+/** { lastWeek, thisWeek }: the top three of each; lastWeek[0] is the player of the week. */
 async function playerOfWeek() {
   // The week arithmetic happens on local wall-clock time, so daylight saving can't shift it.
   // date_trunc('week') starts on Monday; the day added and taken away makes it Sunday.
@@ -74,8 +74,8 @@ ${PLACEMENT_JOIN}
     thisWeek: r.this_week,
   }));
   return {
-    winner: rankWeek(games.filter((g) => !g.thisWeek))[0] || null,
-    leaders: rankWeek(games.filter((g) => g.thisWeek)).slice(0, LEADERS),
+    lastWeek: rankWeek(games.filter((g) => !g.thisWeek)).slice(0, TOP),
+    thisWeek: rankWeek(games.filter((g) => g.thisWeek)).slice(0, TOP),
   };
 }
 
@@ -83,7 +83,7 @@ let cached = null; // { at, result: Promise } - a whole room asks at once after 
 
 function registerPlayerOfWeekRoutes(app) {
   app.get('/api/player-of-week', async (req, res) => {
-    if (!db.isEnabled()) return res.json({ winner: null, leaders: [] });
+    if (!db.isEnabled()) return res.json({ lastWeek: [], thisWeek: [] });
     if (!cached || Date.now() - cached.at > CACHE_MS) cached = { at: Date.now(), result: playerOfWeek() };
     try {
       res.json(await cached.result);

@@ -8671,101 +8671,58 @@ body.store-picking [data-player] {
   opacity: 0.85;
 }
 
-/* Player of the week (js/shared/playerOfWeek.js): last week's winner in the lobby, with this
-   week's front-runners underneath. */
+/* Weekly top three (js/shared/playerOfWeek.js): last week and this week side by side. */
 .potw {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem;
-  padding: 0.8rem 0.9rem;
-  border-radius: 22px;
+}
+
+.potw-week {
+  padding: 0.7rem 0.75rem;
+  border-radius: 18px;
   background: var(--glass-bg-strong);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--glass-border);
   color: var(--text);
 }
 
-.potw-winner {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.potw-avatar {
-  flex: none;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 50%;
-  border: 2px solid var(--accent);
-  object-fit: cover;
-  display: grid;
-  place-items: center;
-  font-size: 1.7rem;
-}
-
-.potw-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.potw-heading {
-  font-size: 0.78rem;
+.potw-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  color: var(--accent);
 }
 
-.potw-name {
-  font-size: 1.15rem;
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.potw-detail {
+.potw-empty {
+  margin: 0;
   font-size: 0.8rem;
   color: var(--muted);
 }
 
-.potw-race {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+.potw-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
   font-size: 0.85rem;
 }
 
-.potw-winner + .potw-race-title {
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--glass-border);
+.potw-table td {
+  padding: 0.2rem 0;
 }
 
-.potw-race-title {
-  margin: 0;
-  font-size: 0.78rem;
+.potw-rank {
+  width: 1.5rem;
+}
+
+.potw-name {
   font-weight: 600;
-  color: var(--muted);
-}
-
-.potw-race li {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.potw-race li span:first-child {
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.potw-race li span:last-child {
-  flex: none;
+.potw-score {
+  width: 2.9rem;
+  text-align: right;
   font-weight: 700;
+  color: var(--accent);
 }
