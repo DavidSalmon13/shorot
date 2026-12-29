@@ -25,7 +25,7 @@ function weekTable(title, players, emptyText) {
   players.forEach((p, i) => {
     const row = el('tr');
     const wins = p.wins === 1 ? '1 win' : `${p.wins} wins`;
-    row.title = `${p.name}: ${p.score} points, ${wins} in ${p.games} games`;
+    row.title = `${p.name}: ${p.score} points, ${wins} in ${p.games === 1 ? '1 game' : `${p.games} games`}`;
     row.append(el('td', 'potw-rank', MEDALS[i]), el('td', 'potw-name', p.name), el('td', 'potw-score', p.score));
     body.append(row);
   });
@@ -37,7 +37,7 @@ function weekTable(title, players, emptyText) {
 function render({ lastWeek = [], thisWeek = [] }) {
   box.replaceChildren(
     weekTable('Last week', lastWeek, 'No games to rank'),
-    weekTable('This week', thisWeek, 'Play 3 games to get in')
+    weekTable('This week', thisWeek, 'Win a game to get in')
   );
   box.classList.toggle('hidden', !lastWeek.length && !thisWeek.length);
 }
