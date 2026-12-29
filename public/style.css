@@ -70,6 +70,8 @@ html {
 }
 
 body {
+  /* Height the pinned lobby bar takes at the bottom; the other floating things sit above it. */
+  --lobby-bar-space: 0rem;
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
@@ -388,7 +390,7 @@ body::before {
   justify-content: center;
   /* Bottom room for the fixed sticker reaction bar (.reaction-row), so it never sits on
      top of a screen's last button or line of text. */
-  padding: 1rem 1rem calc(5rem + env(safe-area-inset-bottom));
+  padding: 1rem 1rem calc(5rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
 }
 
 /* Game panels read as a wooden sign: bark outline, warm planks, a faint cream
@@ -1013,6 +1015,28 @@ button.secondary:active:not(:disabled) {
   justify-content: center;
   gap: 0.7rem;
   margin-top: 0.5rem;
+}
+
+/* The lobby's row is pinned to the bottom of the screen (index.html #lobby-bar), with the
+   reaction bar floating right above it. */
+.icon-row#lobby-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 90;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+}
+
+.icon-row#lobby-bar .labeled-btn {
+  min-width: 0;
+  width: 64px;
+}
+
+body:has(#lobby-bar:not(.hidden)) {
+  --lobby-bar-space: 4.6rem;
 }
 
 .icon-btn {
@@ -5586,7 +5610,7 @@ button.confirm-danger {
 .badge-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(1rem + var(--lobby-bar-space) + env(safe-area-inset-bottom, 0px));
   z-index: 150;
   width: min(calc(100% - 2rem), 22rem);
   transform: translateX(-50%);
@@ -5863,7 +5887,7 @@ button.confirm-danger {
 .reaction-row {
   position: fixed;
   left: 0.8rem;
-  bottom: calc(0.8rem + env(safe-area-inset-bottom));
+  bottom: calc(0.8rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
   z-index: 90;
   display: flex;
   gap: 0.4rem;
@@ -5918,7 +5942,7 @@ body:has(.aiof-overlay:not(.hidden)) .store-action-row {
 
 .reaction-float {
   position: absolute;
-  bottom: 4.5rem;
+  bottom: calc(4.5rem + var(--lobby-bar-space));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8380,7 +8404,7 @@ body.store-picking [data-player] {
 .store-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(5rem + env(safe-area-inset-bottom));
+  bottom: calc(5rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
   transform: translateX(-50%) translateY(10px);
   z-index: 96;
   width: max-content;
@@ -8426,7 +8450,7 @@ body.store-picking [data-player] {
 .recap-chip {
   position: fixed;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--lobby-bar-space) + 96px);
   transform: translateX(-50%);
   z-index: 170;
   display: flex;
@@ -8645,4 +8669,103 @@ body.store-picking [data-player] {
   font-size: 0.75rem;
   font-weight: 600;
   opacity: 0.85;
+}
+
+/* Player of the week (js/shared/playerOfWeek.js): last week's winner in the lobby, with this
+   week's front-runners underneath. */
+.potw {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 22px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--accent);
+  color: var(--text);
+}
+
+.potw-winner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.potw-avatar {
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+}
+
+.potw-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.potw-heading {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.potw-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.potw-detail {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.potw-race {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.potw-winner + .potw-race-title {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--glass-border);
+}
+
+.potw-race-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.potw-race li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.potw-race li span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.potw-race li span:last-child {
+  flex: none;
+  font-weight: 700;
 }

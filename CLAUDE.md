@@ -74,11 +74,16 @@ Requires Node 22 (`engines` in package.json, `.nvmrc`; `sharp` needs >=18.17). E
 - `STATS_PASSWORD` — enables the owner-only stats page at `/stats` (daily
   visitors/players/games, `server/stats.js`, persisted to `DATA_DIR/stats.json`).
   Also the owner password for `/admin`. Unset = owner login is disabled (no fallback).
+- `BETTING_ENABLED` — `true` turns on coin wallets (signup/daily grants, header pill), which the Store
+  (`STORE_ENABLED`) spends. `BETS_ENABLED` — betting those coins on Bluff; **off for now** by the
+  owner's request (`betsEnabled()` in `server/betting.js`), coins stay. Don't set it back on unasked.
 - `DATABASE_URL` — Postgres for accounts and lifetime game history
   (`server/db.js`, `server/accounts.js`, schema in `migrations/`, applied on boot).
   Optional: unset or unreachable = no accounts, games still run.
 - `GOOGLE_CLIENT_ID` — enables Google sign-in and the lobby's 👤 Player Card.
   Design and setup: `docs/plans/accounts-plan.md`.
+  With a database the lobby also shows the ⭐ player of the week (`server/playerOfWeek.js`,
+  `/api/player-of-week`, `public/js/shared/playerOfWeek.js`), worked out from recorded games on request.
 - `ADMIN_EMAILS` — comma-separated Google account emails allowed into the admin
   page at `/admin` (`server/admin.js`, `public/admin.html`); unset = no admin.
   Needs `DATABASE_URL` + `GOOGLE_CLIENT_ID` (the admin signs in like any player).

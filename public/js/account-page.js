@@ -388,52 +388,57 @@ function previewButton(item) {
   return btn;
 }
 
+function storeCard(item) {
+  const owned = inventoryCount(item.id) > 0;
+  const card = document.createElement('div');
+  card.className = 'store-card' + (owned ? ' store-card-owned' : '');
+
+  const icon = document.createElement('div');
+  icon.className = 'store-card-icon';
+  icon.textContent = item.icon;
+  const name = document.createElement('div');
+  name.className = 'store-card-name';
+  name.textContent = item.name;
+  const desc = document.createElement('div');
+  desc.className = 'store-card-desc';
+  desc.textContent = item.description;
+  card.append(icon, name, desc);
+  if (PREVIEWABLE.has(item.id)) card.append(previewButton(item));
+
+  if (item.type === 'consumable') {
+    const qty = document.createElement('div');
+    qty.className = 'store-card-qty';
+    const n = inventoryCount(item.id);
+    qty.textContent = n ? `You have ${n}` : 'None yet';
+    card.append(qty, buyButton(item, owned ? 'Buy more' : 'Buy'));
+  } else if (!owned) {
+    card.append(buyButton(item));
+  } else {
+    const tag = document.createElement('div');
+    tag.className = 'store-owned-tag';
+    tag.textContent = 'Owned';
+    card.append(tag);
+    if (item.slot) card.append(variantRow(item));
+    if (item.id === 'stickerpack.premium') {
+      const note = document.createElement('div');
+      note.className = 'store-card-qty';
+      note.textContent = 'Premium stickers unlocked';
+      card.append(note);
+    }
+  }
+  return card;
+}
+
 function renderStore() {
   if (!storeData) return;
   storeBalanceEl.textContent = `🪙 ${storeData.balance} token${storeData.balance === 1 ? '' : 's'}`;
   renderStoreTabs();
-  storeGridEl.innerHTML = '';
   const section = STORE_SECTIONS.find((s) => s.id === storeSection) || STORE_SECTIONS[0];
-  for (const item of storeData.items.filter(section.match)) {
-    const owned = inventoryCount(item.id) > 0;
-    const card = document.createElement('div');
-    card.className = 'store-card' + (owned ? ' store-card-owned' : '');
-
-    const icon = document.createElement('div');
-    icon.className = 'store-card-icon';
-    icon.textContent = item.icon;
-    const name = document.createElement('div');
-    name.className = 'store-card-name';
-    name.textContent = item.name;
-    const desc = document.createElement('div');
-    desc.className = 'store-card-desc';
-    desc.textContent = item.description;
-    card.append(icon, name, desc);
-    if (PREVIEWABLE.has(item.id)) card.append(previewButton(item));
-
-    if (item.type === 'consumable') {
-      const qty = document.createElement('div');
-      qty.className = 'store-card-qty';
-      const n = inventoryCount(item.id);
-      qty.textContent = n ? `You have ${n}` : 'None yet';
-      card.append(qty, buyButton(item, owned ? 'Buy more' : 'Buy'));
-    } else if (!owned) {
-      card.append(buyButton(item));
-    } else {
-      const tag = document.createElement('div');
-      tag.className = 'store-owned-tag';
-      tag.textContent = 'Owned';
-      card.append(tag);
-      if (item.slot) card.append(variantRow(item));
-      if (item.id === 'stickerpack.premium') {
-        const note = document.createElement('div');
-        note.className = 'store-card-qty';
-        note.textContent = 'Premium stickers unlocked';
-        card.append(note);
-      }
-    }
-    storeGridEl.appendChild(card);
-  }
+  // Swap the cards in one step and put the page back where it was: emptying the grid first
+  // shortens the page, which can throw a player at the bottom of the list back up.
+  const { scrollX, scrollY } = window;
+  storeGridEl.replaceChildren(...storeData.items.filter(section.match).map(storeCard));
+  window.scrollTo(scrollX, scrollY);
 }
 
 async function buyStoreItem(itemId) {

@@ -463,6 +463,27 @@ async function setAccountSticker(userId, sticker) {
 }
 
 /**
+ * SQL join giving a `game_participants gp` row its `o.placement` (share of opponents beaten, ties
+ * half, teammates left out; null with nobody to compare to) and `o.opponents`. See ratingInputRows.
+ */
+const PLACEMENT_JOIN = `       LEFT JOIN LATERAL (
+         SELECT avg(CASE WHEN c.cmp > 0 THEN 1 WHEN c.cmp = 0 THEN 0.5 ELSE 0 END) AS placement,
+                count(*) AS opponents
+           FROM (
+             SELECT CASE
+                      WHEN gp.details->>'place' IS NOT NULL AND t.details->>'place' IS NOT NULL
+                        THEN sign((t.details->>'place')::numeric - (gp.details->>'place')::numeric)
+                      WHEN (coalesce(gp.won, false), gp.points) > (coalesce(t.won, false), t.points) THEN 1
+                      WHEN (coalesce(gp.won, false), gp.points) < (coalesce(t.won, false), t.points) THEN -1
+                      ELSE 0
+                    END AS cmp
+               FROM game_participants t
+              WHERE t.game_id = gp.game_id AND t.player_id <> gp.player_id
+                AND (gp.team IS NULL OR t.team IS DISTINCT FROM gp.team)
+           ) c
+       ) o ON true`;
+
+/**
  * Lifetime stats for the user (every device they've claimed) or, for a guest, for
  * this one browser. Shape: { gamesPlayed, wins, points, byGame: { [type]: {...} },
  * badges: [{ id, emoji, sticker, name, description, earned }], rivals: [...] }
@@ -489,22 +510,7 @@ async function ratingInputRows(scope) {
        FROM game_participants gp
        JOIN players p ON p.id = gp.player_id
        JOIN games g   ON g.id = gp.game_id
-       LEFT JOIN LATERAL (
-         SELECT avg(CASE WHEN c.cmp > 0 THEN 1 WHEN c.cmp = 0 THEN 0.5 ELSE 0 END) AS placement,
-                count(*) AS opponents
-           FROM (
-             SELECT CASE
-                      WHEN gp.details->>'place' IS NOT NULL AND t.details->>'place' IS NOT NULL
-                        THEN sign((t.details->>'place')::numeric - (gp.details->>'place')::numeric)
-                      WHEN (coalesce(gp.won, false), gp.points) > (coalesce(t.won, false), t.points) THEN 1
-                      WHEN (coalesce(gp.won, false), gp.points) < (coalesce(t.won, false), t.points) THEN -1
-                      ELSE 0
-                    END AS cmp
-               FROM game_participants t
-              WHERE t.game_id = gp.game_id AND t.player_id <> gp.player_id
-                AND (gp.team IS NULL OR t.team IS DISTINCT FROM gp.team)
-           ) c
-       ) o ON true
+${PLACEMENT_JOIN}
       WHERE ${where}
       ORDER BY g.ended_at DESC, g.id DESC`,
     [param]
@@ -1050,4 +1056,5 @@ module.exports = {
   deleteUser,
   userFromRequest,
   linkDeviceToUser,
+  PLACEMENT_JOIN,
 };

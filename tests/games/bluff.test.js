@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 // Must be set before server/betting.js is first required (by bluff.js below) - it reads
 // this once at module load, same pattern tests/games/betting.test.js uses.
 process.env.BETTING_ENABLED = 'true';
+process.env.BETS_ENABLED = 'true';
 const db = require('../../server/db');
 const betting = require('../../server/betting');
 const bluff = require('../../server/games/bluff');

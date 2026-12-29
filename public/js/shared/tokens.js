@@ -1,9 +1,9 @@
 /**
  * The token balance pill at the header's right edge (#token-pill in index.html), shown on every
- * screen for a signed-in player while betting is on. Fed from two places: /api/me
+ * screen for a signed-in player while wallets are on. Fed from two places: /api/me
  * (shared/account.js's refreshCard - startup, back to lobby, a bet resolving) and the
  * live betting view on Bluff's state broadcasts. `null` = no wallet to show (guest, or
- * betting off) and hides it.
+ * wallets off) and hides it.
  */
 const pill = document.getElementById('token-pill');
 const amountEl = document.getElementById('token-pill-amount');

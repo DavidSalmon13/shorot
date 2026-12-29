@@ -30,10 +30,18 @@ const ODDS_DEFAULT_RATING = require('./ratings').BASELINE; // guests and unrated
 const ODDS_MIN = 1.1; // never offer a "win" that pays back less than the stake
 
 const BETTING_ENABLED = process.env.BETTING_ENABLED === 'true';
+// Placing bets is switched off for now, while wallets (coins, daily grants, the Store) keep
+// working. BETS_ENABLED=true brings the betting back.
+const BETS_ENABLED = process.env.BETS_ENABLED === 'true';
 
-/** Whether betting is live at all: the feature flag, on top of accounts being configured. */
+/** Whether wallets are live at all: the feature flag, on top of accounts being configured. */
 function isEnabled() {
   return BETTING_ENABLED && db.isEnabled();
+}
+
+/** Whether players can bet their coins: its own switch, on top of wallets being live. */
+function betsEnabled() {
+  return BETS_ENABLED && isEnabled();
 }
 
 /**
@@ -119,7 +127,7 @@ function bettingState(room) {
  * No-op when betting is disabled.
  */
 function openGlobalBetWindow(room, roomCode, { trigger, offerTo, eligible }) {
-  if (!isEnabled()) return;
+  if (!betsEnabled()) return;
   const bet = bettingState(room);
   // `responded`: who among offerTo has already placed or dismissed this window - not to
   // be confused with the bets themselves being resolved, which happens at match end.
@@ -183,7 +191,7 @@ function payoutFor(stake, odds) {
  * client should show the player, never a thrown exception.
  */
 async function placeGlobalBet(room, roomCode, { playerName, userId, trigger, pick, stake, oddsInputs, odds: shownOdds }) {
-  if (!isEnabled()) return { ok: false, error: 'Betting is not enabled' };
+  if (!betsEnabled()) return { ok: false, error: 'Betting is not enabled' };
   const window = bettingState(room).globalWindows[trigger];
   if (!window || window.closed) return { ok: false, error: 'That bet window is no longer open' };
   if (!window.offerTo.includes(playerName)) return { ok: false, error: 'That bet was not offered to you' };
@@ -293,7 +301,7 @@ function validStake(stake) {
  * unreachable (not voided, just orphaned) the instant the round changes.
  */
 async function proposeSideBet(room, roomCode, { roundNumber, bettorName, userId, pick, stake, targetName, eligible }) {
-  if (!isEnabled()) return { ok: false, error: 'Betting is not enabled' };
+  if (!betsEnabled()) return { ok: false, error: 'Betting is not enabled' };
   if (!validStake(stake)) return { ok: false, error: `Minimum bet is ${BET_MIN_STAKE} tokens` };
   if (!eligible.includes(pick)) return { ok: false, error: 'That pick is not eligible' };
   const bet = bettingState(room);
@@ -328,7 +336,7 @@ async function proposeSideBet(room, roomCode, { roundNumber, bettorName, userId,
  * accepter distinct so resolution knows who gets paid without a second pick to compare.
  */
 async function acceptSideBet(room, roomCode, { roundNumber, proposalId, accepterName, accepterUserId }) {
-  if (!isEnabled()) return { ok: false, error: 'Betting is not enabled' };
+  if (!betsEnabled()) return { ok: false, error: 'Betting is not enabled' };
   const bet = bettingState(room);
   const list = bet.sideProposals[roundNumber] || [];
   const proposal = list.find((p) => p.id === proposalId);
@@ -537,7 +545,7 @@ function incomingSideOffersFor(room, viewerName) {
  * `oddsInputs` prices the open windows (see computeGlobalOdds).
  */
 async function bettingViewFor(room, roomCode, viewerName, { isSpectator = false, othersToReveal = [], oddsInputs } = {}) {
-  if (!isEnabled()) return null;
+  if (!betsEnabled()) return null;
   const userId = userIdFor(room, viewerName);
   if (!userId) return null;
 
@@ -612,6 +620,7 @@ module.exports = {
   BET_MIN_STAKE,
   BET_HOUSE_EDGE,
   isEnabled,
+  betsEnabled,
   computeGlobalOdds,
   payoutFor,
   createWallet,

@@ -66,10 +66,18 @@ function renderTray() {
   if (!row) return;
   // Cancel any in-flight pick whose item is now gone (e.g. last charge spent).
   if (picking && !charges.has(picking)) stopPicking();
+  // Rebuilding the tray would jump an open shop list (and the owned-gags strip) back to the
+  // start, e.g. on every purchase - so carry both scroll positions over.
+  const shopScroll = row.querySelector('.store-shop-panel')?.scrollTop || 0;
+  const itemsScroll = row.querySelector('.store-action-items')?.scrollLeft || 0;
   row.innerHTML = '';
   if (shopEnabled && signedIn) {
     row.appendChild(shopButton());
-    if (shopOpen) row.appendChild(shopPanel());
+    if (shopOpen) {
+      const panel = shopPanel();
+      row.appendChild(panel);
+      panel.scrollTop = shopScroll;
+    }
   } else {
     shopOpen = false;
   }
@@ -102,6 +110,7 @@ function renderTray() {
     items.appendChild(btn);
   }
   row.appendChild(items);
+  items.scrollLeft = itemsScroll;
 }
 
 function shopButton() {
