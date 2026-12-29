@@ -143,8 +143,7 @@ let nextFakeSocketId = 1;
 function makeHandlerSocket(roomCode, name) {
   const handlers = {};
   return {
-    // Real socket.io sockets have a unique id; some handlers (e.g. lobby.js's sendReaction
-    // rate limit) key per-socket state off it, so each fake socket needs its own too.
+    // Real socket.io sockets have a unique id; handlers may key per-socket state off it, so each fake socket needs its own too.
     id: `fake-socket-${nextFakeSocketId++}`,
     data: { roomCode, name },
     on(event, handler) {

@@ -1,6 +1,6 @@
 /**
  * Store consumable actions (the 🥊 glove and friends): the in-room side of the Store's
- * social gags, shared by every screen like reactions.js. A signed-in player who owns
+ * social gags, shared by every screen. A signed-in player who owns
  * consumables gets a small tray (#store-action-row); tapping an item enters pick-target
  * mode, tapping a player fires it. The server (server/lobby.js `storeAction`) validates,
  * spends a charge, and broadcasts `storeAction` to everyone, who each play the gag over the

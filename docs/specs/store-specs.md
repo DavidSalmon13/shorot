@@ -287,8 +287,8 @@ window, any further action is a normal, charged action again.
   uses); it bumps the moment a purchase debits tokens, and the Player Card refreshes with it.
 - **Triggering an action**: the item's icon enters pick-a-target mode; tapping a player fires it. Works
   in the lobby and in every game, because a player's icon is rendered consistently across screens.
-- **Animations**: reuse the app's existing floating-reaction layer and sound/haptic helpers, so a glove
-  or tomato lands with the same polish as an emoji reaction and never interferes with gameplay chrome.
+- **Animations**: drawn in their own full-screen layer (`#store-fx-layer`) with the app's sound/haptic helpers, so a glove
+  or tomato lands with polish and never interferes with gameplay chrome.
 
 ## Fail-open & enablement
 

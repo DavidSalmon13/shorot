@@ -46,6 +46,12 @@ function allowSend(key, now = Date.now()) {
   return true;
 }
 
+/** The texts of the messages saved before message `id`, newest first (ones deleted in /admin are gone). */
+async function messagesBefore(id, limit) {
+  const { rows } = await db.query('SELECT message FROM suggestions WHERE id < $1 ORDER BY id DESC LIMIT $2', [id, limit]);
+  return rows.map((r) => r.message);
+}
+
 function registerSuggestionRoutes(app) {
   const json = express.json({ limit: '4kb' });
 
@@ -60,13 +66,13 @@ function registerSuggestionRoutes(app) {
       }
       const user = await accounts.userFromRequest(req);
       const { message, name, clientId, room } = cleaned.value;
-      await db.query(
+      const { rows } = await db.query(
         `INSERT INTO suggestions (message, name_used, user_id, client_id, room_code)
-         VALUES ($1, $2, $3, $4, $5)`,
+         VALUES ($1, $2, $3, $4, $5) RETURNING id`,
         [message, name, user ? user.id : null, clientId, room]
       );
       res.json({ ok: true });
-      reviewSuggestion(message); // in the background; never throws
+      reviewSuggestion(message, (limit) => messagesBefore(rows[0].id, limit)); // in the background; never throws
     } catch (err) {
       console.error('Saving a suggestion failed:', err.message);
       res.status(500).json({ ok: false, error: 'Something went wrong' });

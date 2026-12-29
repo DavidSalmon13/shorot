@@ -263,7 +263,7 @@ body::before {
   position: absolute;
   top: calc(100% + 0.4rem);
   right: 1rem;
-  /* Above the floating reaction/gag trays (90) and their effect layers, so nothing covers
+  /* Above the floating gag tray (90) and its effect layer, so nothing covers
      the text box while typing. */
   z-index: 220;
   width: min(320px, calc(100vw - 2rem));
@@ -388,7 +388,7 @@ body::before {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  /* Bottom room for the fixed sticker reaction bar (.reaction-row), so it never sits on
+  /* Bottom room for the floating gag tray (.store-action-row), so it never sits on
      top of a screen's last button or line of text. */
   padding: 1rem 1rem calc(5rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
 }
@@ -1017,8 +1017,7 @@ button.secondary:active:not(:disabled) {
   margin-top: 0.5rem;
 }
 
-/* The lobby's row is pinned to the bottom of the screen (index.html #lobby-bar), with the
-   reaction bar floating right above it. */
+/* The lobby's row is pinned to the bottom of the screen (index.html #lobby-bar). */
 .icon-row#lobby-bar {
   position: fixed;
   left: 50%;
@@ -1037,6 +1036,11 @@ button.secondary:active:not(:disabled) {
 
 body:has(#lobby-bar:not(.hidden)) {
   --lobby-bar-space: 4.6rem;
+}
+
+/* The gag tray doesn't float in the lobby, so only the bar needs room. */
+body:has(#lobby-bar:not(.hidden)) .app-main {
+  padding-bottom: calc(1.5rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
 }
 
 .icon-btn {
@@ -2475,39 +2479,165 @@ body:has(#lobby-bar:not(.hidden)) {
   font-weight: 700;
 }
 
-/* Bluff game over: who was dealt the best cards this match. */
-.bf-hand-luck {
-  text-align: center;
-  margin: 0 0 1.25rem;
-  opacity: 0.85;
+/* Bluff game over: podium, highlights and per-player stats (js/games/bluffResults.js). */
+.bf-podium {
+  --podium-delay: 0ms;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.5rem 0 1.25rem;
 }
 
-/* Bluff game over: each player's bluff calls this match. */
-.bf-call-stats {
-  margin: 0 0 1.25rem;
+.bf-podium-place {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 7.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
 }
 
-.bf-call-stats table {
+.bf-podium-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.8rem;
+  height: 3.8rem;
+  font-size: 2.9rem;
+  line-height: 1;
+  animation: bf-podium-pop 0.45s calc(var(--podium-delay) + var(--at) + 0.35s) cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+
+.bf-podium-face img {
   width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bf-podium-1 .bf-podium-face {
+  width: 5rem;
+  height: 5rem;
+  font-size: 3.8rem;
+}
+
+.bf-podium-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.bf-podium-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding-top: 0.5rem;
+  border-radius: 10px 10px 0 0;
+  color: #1a1408;
+  transform-origin: bottom;
+  animation: bf-podium-rise 0.5s calc(var(--podium-delay) + var(--at)) ease-out both;
+}
+
+.bf-podium-rank {
+  font-family: var(--font-display, var(--font));
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.bf-podium-points {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Third place rises first, the winner last. */
+.bf-podium-1 { --at: 0.9s; }
+.bf-podium-2 { --at: 0.45s; }
+.bf-podium-3 { --at: 0s; }
+.bf-podium-1 .bf-podium-block { height: 7rem; background: linear-gradient(#ffd95a, #d99a1c); }
+.bf-podium-2 .bf-podium-block { height: 5.2rem; background: linear-gradient(#e6eaf0, #9aa4b2); }
+.bf-podium-3 .bf-podium-block { height: 3.9rem; background: linear-gradient(#e8a66b, #a9622c); }
+
+@keyframes bf-podium-rise {
+  from { transform: scaleY(0); }
+}
+
+@keyframes bf-podium-pop {
+  from { opacity: 0; transform: translateY(20px) scale(0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-podium-face,
+  .bf-podium-block {
+    animation: none;
+  }
+}
+
+.bf-highlights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+}
+
+.bf-highlight {
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.bf-highlight:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.bf-highlight-title,
+.bf-highlight-detail {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.bf-highlight-who {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.bf-match-stats {
+  margin: 0 0 1.25rem;
+}
+
+.bf-match-stats table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.9rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-.bf-call-stats th,
-.bf-call-stats td {
-  padding: 0.45rem 0.4rem;
+.bf-match-stats th,
+.bf-match-stats td {
+  padding: 0.45rem 0.25rem;
   text-align: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.bf-call-stats th {
-  font-size: 0.8rem;
+.bf-match-stats th {
+  padding-inline: 0;
+  font-size: 0.7rem;
   font-weight: 600;
   opacity: 0.75;
+  vertical-align: bottom;
 }
 
-.bf-call-stats th:first-child,
-.bf-call-stats td:first-child {
+.bf-match-stats th:first-child,
+.bf-match-stats td:first-child {
+  width: 38%;
+  padding-left: 0.25rem;
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -3059,7 +3189,7 @@ body:has(#lobby-bar:not(.hidden)) {
   margin: 0;
   border: none;
   border-radius: 0;
-  /* Bottom room for the fixed sticker reaction bar (.reaction-row). */
+  /* Bottom room for the floating gag tray (.store-action-row). */
   padding: 0.5rem 0.75rem calc(4.6rem + env(safe-area-inset-bottom));
   gap: 0.3rem;
   overflow-y: auto;
@@ -5882,112 +6012,16 @@ button.confirm-danger {
   background: rgba(255, 255, 255, 0.03);
 }
 
-/* ---------- Shared reaction row (public/js/shared/reactions.js) ---------- */
-
-.reaction-row {
-  position: fixed;
-  left: 0.8rem;
-  bottom: calc(0.8rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
-  z-index: 90;
-  display: flex;
-  gap: 0.4rem;
-  padding: 0.35rem;
-  background: var(--glass-bg-strong);
-  border: 2px solid var(--glass-border);
-  border-radius: 20px;
-  box-shadow: var(--shadow-soft);
-}
-
 /* While a bottom sheet / overlay is up (All-In or Fold's buy-in, rebuy, game-over panels),
-   the floating sticker + store bars step aside so they don't cover its buttons and text. */
-body:has(.aiof-sheet:not(.hidden)) .reaction-row,
+   the floating store bar steps aside so it doesn't cover its buttons and text. */
 body:has(.aiof-sheet:not(.hidden)) .store-action-row,
-body:has(.aiof-overlay:not(.hidden)) .reaction-row,
 body:has(.aiof-overlay:not(.hidden)) .store-action-row {
   display: none;
 }
 
-.reaction-btn {
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--wood-mid);
-  transition: transform 0.12s var(--ease);
-}
-
-.reaction-btn:active {
-  transform: scale(0.88);
-}
-
-.reaction-btn:disabled {
-  opacity: 0.5;
-}
-
-.reaction-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.reaction-float-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.reaction-float {
-  position: absolute;
-  bottom: calc(4.5rem + var(--lobby-bar-space));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-  animation: reaction-float-up 2.2s ease-out forwards;
-}
-
-.reaction-float img {
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 2px solid var(--glass-border);
-  box-shadow: var(--shadow-soft);
-}
-
-.reaction-float span {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--text);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
-
-@keyframes reaction-float-up {
-  0% {
-    transform: translateY(0) scale(0.6);
-    opacity: 0;
-  }
-  15% {
-    transform: translateY(-20px) scale(1);
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-220px) scale(0.9);
-    opacity: 0;
-  }
-}
-
 /* ---------- Store consumable actions (public/js/shared/storeActions.js) ---------- */
 
-/* Owned-consumables tray, mirroring the reaction row but on the opposite corner so the two
-   don't collide. Collapses to nothing for guests / players with no charges via :empty. */
+/* Owned-consumables tray, floating in the bottom-right corner. Collapses to nothing for guests / players with no charges via :empty. */
 .store-action-row {
   position: fixed;
   right: 0.8rem;
