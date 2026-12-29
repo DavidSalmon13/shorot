@@ -84,7 +84,7 @@ Requires Node 22 (`engines` in package.json, `.nvmrc`; `sharp` needs >=18.17). E
   Design and setup: `docs/plans/accounts-plan.md`.
   With a database the lobby also shows the top three of last week and this week (`server/playerOfWeek.js`,
   `/api/player-of-week`, `public/js/shared/playerOfWeek.js`), worked out from recorded games on request;
-  last week's first place gets a `diamond` card tier (set in `accounts.js` `playerCard`).
+  last week's best player with at least 3 games gets a `diamond` card tier (set in `accounts.js` `playerCard`).
 - `SUGGESTION_REVIEW_URL`, `SUGGESTION_REVIEW_TOKEN` — send each suggestion-box message to the owner's
   Claude scheduled task, which pushes a summary and recommendation to their phone
   (`server/suggestionReview.js`; at most 10 an hour, text only). Unset = messages only go to `/admin`.
