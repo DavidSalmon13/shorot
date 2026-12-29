@@ -7,6 +7,7 @@ import { playRatingShowdown } from '../shared/ratingShowdown.js';
 import { roundResultSheet, closeRoundResultSheet } from './bluffRoundResult.js';
 import { confirmDialog } from '../shared/confirmDialog.js';
 import { emojiForName } from '../shared/playerEmoji.js';
+import { cancelSlap, scheduleSlap, slapRemainingMs } from './bluffSlap.js';
 import { setTokenBalance } from '../shared/tokens.js';
 import { setInGameShop } from '../shared/storeActions.js';
 import { applyCosmetics } from '../shared/cosmetics.js';
@@ -25,7 +26,7 @@ const BF_RANK_ORDER = {
 };
 // Mirrors the server's constants (bluff-specs.md) - purely cosmetic timing on this side,
 // the server is what actually decides when the next round lands.
-const BF_LOSER_HIGHLIGHT_MS = 1500;
+const BF_SLAP_DELAY_MS = 1000; // matches server/games/bluff.js
 const BF_DEAL_ANIMATION_MS = 2200;
 
 const bfSeatingPanel = document.getElementById('bf-seating-panel');
@@ -160,6 +161,7 @@ let bfRevealId = null;
 let bfRevealResolved = false;
 let bfRevealBeat = null;
 let bfRevealTimers = [];
+let bfShowdownTimer = null;
 
 
 // Betting UI state, kept across re-renders (e.g. the pushBettingViews follow-up
@@ -461,20 +463,25 @@ function runResultSequence(data) {
     const iLost = data.lastResult.loserName === ctx.getMyName();
     sfx.lose();
     haptic(iLost ? [120, 60, 180] : 60);
+    const seatOf = (name) => (data.seats || []).find((s) => s.name === name);
+    const winner = seatOf(data.lastResult.winnerName);
+    const loser = seatOf(data.lastResult.loserName);
+    if (winner && loser) scheduleSlap({ winner, loser, iLost, delay: BF_SLAP_DELAY_MS });
 
+    const { highlightMs } = data.lastResult;
     bfSequenceTimers.push(
       setTimeout(() => {
         bfHighlightSeatName = null;
         bfDealing = true;
         bfTableFelt.classList.add('bf-dealing');
         renderBfSeats(data.seats || [], { tappable: false, highlightName: null });
-      }, BF_LOSER_HIGHLIGHT_MS)
+      }, highlightMs)
     );
     bfSequenceTimers.push(
       setTimeout(() => {
         bfDealing = false;
         bfTableFelt.classList.remove('bf-dealing');
-      }, BF_LOSER_HIGHLIGHT_MS + BF_DEAL_ANIMATION_MS)
+      }, highlightMs + BF_DEAL_ANIMATION_MS)
     );
   }
 
@@ -1427,6 +1434,13 @@ function applyGameover(data) {
 // guarded so whichever lands last plays the showdown exactly once.
 function maybePlayShowdown() {
   if (backPhase !== 'gameover' || !bfLastShowdown || bfShowdownPlayed) return;
+  // The match's last round ends in a slap too, on top of the game-over screen: let it finish.
+  const wait = slapRemainingMs();
+  if (wait > 0) {
+    clearTimeout(bfShowdownTimer);
+    bfShowdownTimer = setTimeout(maybePlayShowdown, wait);
+    return;
+  }
   if (!bfShowdownEl) bfShowdownEl = document.getElementById('bf-showdown');
   bfShowdownPlayed = true;
   playRatingShowdown(bfShowdownEl, bfLastShowdown);
@@ -1466,6 +1480,7 @@ function applyState(data) {
   }
 
   if (data.phase === 'seating') {
+    cancelSlap();
     applySeating(data);
   } else if (data.phase === 'playing') {
     applyTable(data);
@@ -1623,6 +1638,8 @@ export const Bluff = {
 
   stop() {
     setInGameShop(false);
+    cancelSlap();
+    clearTimeout(bfShowdownTimer);
     closeRoundResultSheet();
     applyCheck(null);
     resetBuilder();
