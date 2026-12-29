@@ -7,6 +7,7 @@ import { playRatingShowdown } from '../shared/ratingShowdown.js';
 import { roundResultSheet, closeRoundResultSheet } from './bluffRoundResult.js';
 import { confirmDialog } from '../shared/confirmDialog.js';
 import { emojiForName } from '../shared/playerEmoji.js';
+import { clearBluffResults, renderBluffResults } from './bluffResults.js';
 import { cancelSlap, scheduleSlap, slapRemainingMs } from './bluffSlap.js';
 import { setTokenBalance } from '../shared/tokens.js';
 import { setInGameShop } from '../shared/storeActions.js';
@@ -46,14 +47,11 @@ const bfTableError = document.getElementById('bf-table-error');
 const bfHandHeading = document.getElementById('bf-hand-heading');
 const bfSpectatorHands = document.getElementById('bf-spectator-hands');
 const bfGameoverPanel = document.getElementById('bf-gameover-panel');
-const bfHandLuck = document.getElementById('bf-hand-luck');
-const bfCallStats = document.getElementById('bf-call-stats');
-const bfCallStatsBody = document.getElementById('bf-call-stats-body');
 const bfChampion = document.getElementById('bf-champion');
 let bfShowdownEl = document.getElementById('bf-showdown');
 let bfLastShowdown = null;
 let bfShowdownPlayed = false;
-const bfStandings = document.getElementById('bf-standings');
+const bfResults = document.getElementById('bf-results');
 const bfScoreboard = document.getElementById('bf-scoreboard');
 const bfResetBtn = document.getElementById('bf-reset-btn');
 const bfResetError = document.getElementById('bf-reset-error');
@@ -1393,38 +1391,8 @@ function applyGameover(data) {
     }
   }
 
-  bfStandings.innerHTML = '';
-  ranking.forEach((row, i) => {
-    const li = document.createElement('li');
-    li.textContent = `#${i + 1} ${row.name} — ${row.points}`;
-    if (i === 0) li.classList.add('ts-champion-row');
-    bfStandings.appendChild(li);
-  });
-
-  // Hand luck: who was dealt the best cards this match (avg 0..1, server/games/bluffHandScore.js).
-  const luckiest = (data.handLuck || [])[0];
-  bfHandLuck.classList.toggle('hidden', !luckiest);
-  if (luckiest) {
-    bfHandLuck.textContent = `🍀 Best cards this match: ${luckiest.name} (${luckiest.avg.toFixed(2)} avg)`;
-  }
-
-  // This match's bluff calls, in seat order. Hidden when none were recorded.
-  const callStats = data.callStats || [];
-  bfCallStats.classList.toggle('hidden', !callStats.length);
-  bfCallStatsBody.innerHTML = '';
-  callStats.forEach((row) => {
-    const tr = document.createElement('tr');
-    [
-      row.name,
-      row.calls ? `${row.correct} of ${row.calls}` : '–',
-      row.timesCalled ? `${row.caught} of ${row.timesCalled}` : '–',
-    ].forEach((text) => {
-      const td = document.createElement('td');
-      td.textContent = text;
-      tr.appendChild(td);
-    });
-    bfCallStatsBody.appendChild(tr);
-  });
+  // The podium rises once the last round's slap is over.
+  renderBluffResults(bfResults, data, slapRemainingMs());
 
   renderScoreboard(bfScoreboard, data.scoreboard || []);
   maybePlayShowdown();
@@ -1461,6 +1429,7 @@ function applyState(data) {
   setInGameShop(data.phase === 'playing');
   if (data.phase !== 'gameover') {
     bfAnnouncedGameover = false;
+    clearBluffResults(bfResults);
     bfShowdownPlayed = false;
     bfLastShowdown = null;
     if (bfShowdownEl) { bfShowdownEl.innerHTML = ''; bfShowdownEl.classList.add('hidden'); }

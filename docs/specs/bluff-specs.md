@@ -253,8 +253,15 @@ hand, a card dropped on the floor, etc.) - not a gameplay mechanic.
 - Standard points: `N` = frozen roster size. Winner gets `N` points, the most-recently
   eliminated player gets `N-1`, and so on down to `1` point for whoever was eliminated first.
   Added to `room.scoreboard[name]` the same way every other game here does.
-- The game-over screen shows the full ranking (name, points) plus the usual scoreboard
-  totals.
+- The game-over screen (`public/js/games/bluffResults.js`) shows, top to bottom:
+  - a **podium** for 1st, 2nd and 3rd (sticker, name, points), rising third place first, once the
+    last round's slap is over;
+  - this match's **highlights**: best average hand, best single hand, who was called on the most,
+    who was caught bluffing the most, and who made the most right calls. A tie names both players
+    (three or more: "3 players tied"); a stat nobody scored in is left out;
+  - a **table** of every player in finishing order: average hand, calls right, times called on,
+    times caught bluffing ("–" when no bluff calls were recorded);
+  - the rating change and the usual scoreboard totals.
 
 ## Hand luck
 
@@ -272,8 +279,7 @@ Tracks who gets dealt the best cards, across every match a player has played.
 - **Per match:** `ratingEvents[name]` adds `handsDealt`, `handScoreSum`, `bestHandScore`,
   `bestHand` (e.g. `"A A A A K (5 cards)"`), saved to the match's `details`. Hand luck never
   changes ratings, points or the scoreboard.
-- **Shown:** the game-over panel names this match's best average ("🍀 Best cards this
-  match"); the account page's Bluff section shows the lifetime average (sum of scores / sum of
+- **Shown:** the game-over highlights and per-player table (above); the account page's Bluff section shows the lifetime average (sum of scores / sum of
   hands) and best hand ever; the admin Games tab has a leaderboard of every player with 20+
   scored hands.
 
