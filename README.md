@@ -26,7 +26,7 @@
 
 - **Real-time rooms** over Socket.io. Each player gets private state (roles, cards, fogged map views) while the shared state goes to the whole room.
 - **Accounts** with Google sign-in, lifetime game history, ratings and badges, stored in PostgreSQL.
-- **Virtual tokens and betting** on Bluff. These are play money only; there is no real currency.
+- **Virtual coins** to spend in the Store. These are play money only; there is no real currency. (Betting them on Bluff is switched off; see `BETS_ENABLED` in `.env.example`.)
 - **Admin dashboard** and an owner-only daily usage stats page.
 - **Installable PWA**, with automatic client reload when a new version is deployed.
 - **Survives restarts**: room state is saved to disk and restored on redeploy.

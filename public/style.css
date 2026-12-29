@@ -70,6 +70,8 @@ html {
 }
 
 body {
+  /* Height the pinned lobby bar takes at the bottom; the other floating things sit above it. */
+  --lobby-bar-space: 0rem;
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
@@ -388,7 +390,7 @@ body::before {
   justify-content: center;
   /* Bottom room for the fixed sticker reaction bar (.reaction-row), so it never sits on
      top of a screen's last button or line of text. */
-  padding: 1rem 1rem calc(5rem + env(safe-area-inset-bottom));
+  padding: 1rem 1rem calc(5rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
 }
 
 /* Game panels read as a wooden sign: bark outline, warm planks, a faint cream
@@ -1013,6 +1015,28 @@ button.secondary:active:not(:disabled) {
   justify-content: center;
   gap: 0.7rem;
   margin-top: 0.5rem;
+}
+
+/* The lobby's row is pinned to the bottom of the screen (index.html #lobby-bar), with the
+   reaction bar floating right above it. */
+.icon-row#lobby-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 90;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 1rem);
+}
+
+.icon-row#lobby-bar .labeled-btn {
+  min-width: 0;
+  width: 64px;
+}
+
+body:has(#lobby-bar:not(.hidden)) {
+  --lobby-bar-space: 4.6rem;
 }
 
 .icon-btn {
@@ -5586,7 +5610,7 @@ button.confirm-danger {
 .badge-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  bottom: calc(1rem + var(--lobby-bar-space) + env(safe-area-inset-bottom, 0px));
   z-index: 150;
   width: min(calc(100% - 2rem), 22rem);
   transform: translateX(-50%);
@@ -5863,7 +5887,7 @@ button.confirm-danger {
 .reaction-row {
   position: fixed;
   left: 0.8rem;
-  bottom: calc(0.8rem + env(safe-area-inset-bottom));
+  bottom: calc(0.8rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
   z-index: 90;
   display: flex;
   gap: 0.4rem;
@@ -5918,7 +5942,7 @@ body:has(.aiof-overlay:not(.hidden)) .store-action-row {
 
 .reaction-float {
   position: absolute;
-  bottom: 4.5rem;
+  bottom: calc(4.5rem + var(--lobby-bar-space));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8380,7 +8404,7 @@ body.store-picking [data-player] {
 .store-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(5rem + env(safe-area-inset-bottom));
+  bottom: calc(5rem + var(--lobby-bar-space) + env(safe-area-inset-bottom));
   transform: translateX(-50%) translateY(10px);
   z-index: 96;
   width: max-content;
@@ -8426,7 +8450,7 @@ body.store-picking [data-player] {
 .recap-chip {
   position: fixed;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--lobby-bar-space) + 96px);
   transform: translateX(-50%);
   z-index: 170;
   display: flex;
@@ -8645,4 +8669,311 @@ body.store-picking [data-player] {
   font-size: 0.75rem;
   font-weight: 600;
   opacity: 0.85;
+}
+
+/* Weekly top three (js/shared/playerOfWeek.js): two small tables side by side. */
+.potw {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  /* Pull up over the closed history panel's empty gap. */
+  margin-top: -0.75rem;
+}
+
+.potw-week {
+  padding: 0.4rem 0.6rem;
+  border-radius: 12px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.potw-title {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.potw-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.potw-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.potw-table td {
+  padding: 0;
+}
+
+.potw-rank {
+  width: 1.3rem;
+}
+
+.potw-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.potw-score {
+  width: 2.2rem;
+  text-align: right;
+  font-weight: 700;
+}
+
+/* Diamond card: the player of the week's, in place of their bronze/silver/gold one. Facets are
+   hard-edged light bands over an icy gradient. */
+.mini-card.mini-card-diamond,
+.rating-card-diamond {
+  border-color: #e9fbff;
+  background:
+    linear-gradient(115deg, transparent 0 18%, rgba(255, 255, 255, 0.75) 18% 27%, transparent 27% 52%, rgba(255, 255, 255, 0.4) 52% 58%, transparent 58%),
+    linear-gradient(60deg, transparent 0 62%, rgba(255, 255, 255, 0.35) 62% 74%, transparent 74%),
+    linear-gradient(160deg, #f2fdff 0%, #9be8ff 38%, #4fb8f0 68%, #8f9bff 100%);
+}
+
+.mini-card.mini-card-diamond,
+.mini-card-diamond:hover:not(:disabled) {
+  box-shadow: 0 0 0 1px #7fe0ff, 0 0 14px rgba(110, 215, 255, 0.85);
+}
+
+.rating-card-diamond {
+  box-shadow: var(--shadow-lift), 0 0 28px rgba(110, 215, 255, 0.7);
+}
+
+.rating-card-diamond::after {
+  content: '💎 Player of the week';
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0b2a4a;
+}
+
+/* Bluff's end-of-round slap (js/games/bluffSlap.js). The hand lands at --hit; 2.4s in all. */
+.bf-slap {
+  --hit: 0.9s;
+  position: fixed;
+  inset: 0;
+  z-index: 195;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: rgba(8, 8, 12, 0.82);
+  overflow: hidden;
+  pointer-events: none;
+  animation: bf-slap-stage 2.4s linear both;
+}
+
+.bf-slap-scene {
+  position: relative;
+  width: 330px;
+  height: 200px;
+  animation: bf-slap-shake 0.35s var(--hit) linear;
+}
+
+.bf-slap-winner,
+.bf-slap-loser {
+  position: absolute;
+  top: 45px;
+  width: 116px;
+  height: 116px;
+}
+
+.bf-slap-winner {
+  left: 6px;
+  z-index: 2;
+  animation: bf-slap-in-left 0.35s ease-out both, bf-slap-lunge 0.5s 0.6s ease-in-out;
+}
+
+.bf-slap-loser {
+  right: 34px;
+  animation: bf-slap-in-right 0.35s ease-out both;
+}
+
+.bf-slap-face {
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  font-size: 92px;
+  line-height: 1;
+}
+
+.bf-slap-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+
+/* The arm swings around the winner's shoulder (its left end). */
+.bf-slap-arm {
+  position: absolute;
+  left: 84px;
+  top: 58px;
+  width: 78px;
+  height: 20px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--accent) 0 58%, #ffcc4d 58%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+  transform-origin: 8px 50%;
+  animation: bf-slap-swing 1.5s 0.3s both;
+}
+
+.bf-slap-hand {
+  position: absolute;
+  right: -44px;
+  top: 50%;
+  font-size: 56px;
+  line-height: 1;
+  transform: translateY(-50%) rotate(90deg);
+}
+
+.bf-slap-head {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 90%;
+  animation: bf-slap-whip 1.2s var(--hit) ease-out both;
+}
+
+/* A red handprint left on the cheek: the emoji's silhouette, drawn as a zero-blur shadow. */
+.bf-slap-print {
+  position: absolute;
+  left: 32px;
+  top: 22px;
+  font-size: 42px;
+  line-height: 1;
+  color: transparent;
+  text-shadow: 0 0 0 rgba(235, 30, 50, 0.85);
+  opacity: 0;
+  animation: bf-slap-appear 0.1s calc(var(--hit) + 0.05s) both;
+}
+
+.bf-slap-dizzy {
+  position: absolute;
+  left: 50%;
+  top: -26px;
+  font-size: 24px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: bf-slap-dizzy 1.2s calc(var(--hit) + 0.25s) ease-in-out both;
+}
+
+.bf-slap-word {
+  position: absolute;
+  left: 50%;
+  top: -40px;
+  z-index: 3;
+  font-family: var(--font-display, var(--font));
+  font-size: 58px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffe14a;
+  -webkit-text-stroke: 3px #b3122a;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  animation: bf-slap-word 1.4s var(--hit) both;
+}
+
+.bf-slap-caption {
+  max-width: calc(100vw - 2rem);
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  overflow-wrap: anywhere;
+  animation: bf-slap-appear 0.2s calc(var(--hit) + 0.2s) both;
+}
+
+@keyframes bf-slap-stage {
+  0%, 100% { opacity: 0; }
+  8%, 90% { opacity: 1; }
+}
+
+@keyframes bf-slap-in-left {
+  from { transform: translateX(-200px); }
+}
+
+@keyframes bf-slap-in-right {
+  from { transform: translateX(200px); }
+}
+
+@keyframes bf-slap-lunge {
+  30% { transform: translateX(-10px) rotate(-8deg); }
+  65% { transform: translateX(32px) rotate(4deg); }
+}
+
+/* Runs 0.3s-1.8s: wind up, then hit level with the cheek at 40% (0.9s) and follow through. */
+@keyframes bf-slap-swing {
+  0% { transform: rotate(40deg); }
+  28% { transform: rotate(-125deg); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6); }
+  40% { transform: rotate(-14deg); }
+  50%, 60% { transform: rotate(32deg); }
+  100% { transform: rotate(55deg); }
+}
+
+@keyframes bf-slap-whip {
+  0% { transform: none; }
+  8% { transform: translateX(16px) rotate(30deg) scaleX(0.82); }
+  30% { transform: translateX(6px) rotate(-14deg); }
+  50% { transform: rotate(10deg); }
+  70% { transform: rotate(-6deg); }
+  100% { transform: rotate(4deg); }
+}
+
+@keyframes bf-slap-shake {
+  20% { transform: translate(12px, -5px); }
+  45% { transform: translate(-9px, 4px); }
+  70% { transform: translate(5px, -2px); }
+}
+
+@keyframes bf-slap-word {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.2) rotate(-18deg); }
+  12% { opacity: 1; transform: translateX(-50%) scale(1.25) rotate(-6deg); }
+  22%, 100% { opacity: 1; transform: translateX(-50%) scale(1) rotate(-6deg); }
+}
+
+@keyframes bf-slap-dizzy {
+  0% { opacity: 0; transform: translateX(-50%) rotate(-12deg); }
+  20% { opacity: 1; }
+  50% { transform: translateX(-50%) rotate(12deg); }
+  100% { opacity: 1; transform: translateX(-50%) rotate(-8deg); }
+}
+
+@keyframes bf-slap-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Reduced motion: a still picture of the slap landing. */
+@media (prefers-reduced-motion: reduce) {
+  .bf-slap-scene,
+  .bf-slap-winner,
+  .bf-slap-loser,
+  .bf-slap-arm,
+  .bf-slap-head {
+    animation: none;
+  }
+  .bf-slap-print,
+  .bf-slap-dizzy,
+  .bf-slap-word {
+    animation: bf-slap-appear 0.2s both;
+  }
+  .bf-slap-word,
+  .bf-slap-dizzy {
+    transform: translateX(-50%);
+  }
 }

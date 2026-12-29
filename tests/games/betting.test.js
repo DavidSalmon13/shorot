@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 process.env.BETTING_ENABLED = 'true';
+process.env.BETS_ENABLED = 'true';
 const db = require('../../server/db');
 const betting = require('../../server/betting');
 

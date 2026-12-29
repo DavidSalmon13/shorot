@@ -29,7 +29,8 @@ player remains.
 |---|---|---|
 | `BF_MIN_PLAYERS` | 2 | Connected players needed to start a match |
 | `BF_MAX_PLAYERS` | 10 | Max frozen roster size |
-| `BF_LOSER_HIGHLIGHT_MS` | 1500 | How long the picked loser stays highlighted before the deal animation starts |
+| `BF_SLAP_DELAY_MS` / `BF_SLAP_MS` | 1000 / 2400 | When the round's winner is known: the slap animation starts this long after the pick, and lasts this long |
+| `BF_LOSER_HIGHLIGHT_MS` | 1500 | With no known winner: how long the picked loser stays highlighted before the deal animation starts |
 | `BF_DEAL_ANIMATION_MS` | 2200 | Duration of the shuffle/deal animation before the next round's state is usable |
 | `BF_CHECK_COUNTDOWN_MS` | 3000 | Countdown everyone sees before a hand check's verdict is revealed |
 
@@ -125,8 +126,12 @@ Dealt whenever a match starts (round 1) and automatically again after every lose
    - `room.bfCounts[name] -= 1`.
    - If the new count is `0`, append `name` to `room.bfEliminationOrder` (eliminated, in
      order — this list is what the final scoreboard ranking is built from).
-   - `room.bfLastResult = { loserName, newCount, eliminated }` is broadcast immediately — every
-     client highlights that seat for `BF_LOSER_HIGHLIGHT_MS`.
+   - `room.bfLastResult = { loserName, winnerName, newCount, eliminated, highlightMs }` is broadcast
+     immediately — every client highlights that seat for `highlightMs`.
+   - **The slap:** one second after the pick, every phone plays the round's winner slapping the
+     loser (`public/js/games/bluffSlap.js`), on the match's last round too. The winner is the other
+     player in the bluff call, or the only opponent when two are left. If the host picks "Lost
+     another way" at a bigger table nobody is known to have won, so there is no slap.
 3. **Win check**: if exactly one player now has `bfCounts[name] > 0`, the match ends — see
    "Ending the match" below. No further dealing happens.
 4. Otherwise, after the highlight the next round deals **automatically** — no host click

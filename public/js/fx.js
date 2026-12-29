@@ -577,6 +577,14 @@ export const sfx = {
     slide(160, 40, 0.35, { type: 'sine', gain: 0.35, delay: 0.32 });
     [0, 1, 2, 3].forEach((i) => tone(i % 2 ? 1760 : 2093, 0.08, { type: 'sine', gain: 0.05, delay: 0.9 + i * 0.16 }));
   },
+  // A round of Bluff lost: a whoosh, then an open-hand crack. `at` = when the hand lands, in seconds.
+  slap(at = 0.9) {
+    slide(300, 1500, 0.22, { type: 'sine', gain: 0.06, delay: at - 0.2 });
+    noise(0.07, { gain: 0.7, delay: at, freq: 2800 });
+    noise(0.22, { gain: 0.35, delay: at + 0.02, freq: 1000 });
+    slide(240, 70, 0.16, { type: 'sine', gain: 0.3, delay: at });
+    [0, 1, 2].forEach((i) => tone(i % 2 ? 1760 : 2093, 0.08, { type: 'sine', gain: 0.05, delay: at + 0.4 + i * 0.16 }));
+  },
   // A wobbly whoosh, a big wet SLAP, then the fish flopping about.
   fishSlap() {
     slide(400, 1100, 0.45, { type: 'sine', gain: 0.05 });

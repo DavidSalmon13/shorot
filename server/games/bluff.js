@@ -15,6 +15,10 @@ const betting = require('../betting');
 const BF_MIN_PLAYERS = 2;
 const BF_MAX_PLAYERS = 10;
 const BF_LOSER_HIGHLIGHT_MS = 1500;
+// When it's known who beat the loser, phones play the winner slapping them (public/js/games/bluffSlap.js):
+// it starts a second after the pick, and the next deal waits for it.
+const BF_SLAP_DELAY_MS = 1000;
+const BF_SLAP_MS = 2400;
 const BF_DEAL_ANIMATION_MS = 2200;
 const BF_CHECK_COUNTDOWN_MS = 3000;
 
@@ -32,7 +36,7 @@ function createState() {
     roundNumber: 0, // current round number, display-only
     eliminationOrder: [], // names in the order they hit 0 cards, oldest first
     hands: {}, // name -> this round's dealt cards (NOT persisted)
-    lastResult: null, // { loserName, newCount, eliminated } during the highlight/deal pause (NOT persisted)
+    lastResult: null, // { loserName, winnerName, newCount, eliminated, highlightMs } during the highlight/deal pause (NOT persisted)
     check: null, // { id, ranks, label, revealAt, present } for the host's hand-check (NOT persisted)
     // { caller, target } of this round's bluff call made from a phone, once revealed. Only counted
     // in the stats when the host ends the round (roundCallFor) (NOT persisted)
@@ -511,6 +515,17 @@ function dealBluffRound(ctx, roomCode, room) {
 }
 
 /**
+ * Who beat `loserName` this round: the other side of the bluff call, or with two players left the
+ * only other one. Null when the host didn't say how a bigger table's round was lost. Call it
+ * before the loser's card is taken.
+ */
+function roundWinner(room, loserName, call) {
+  if (call) return call.caller === loserName ? call.target : call.caller;
+  const others = activeBluffPlayers(room).filter((n) => n !== loserName);
+  return others.length === 1 ? others[0] : null;
+}
+
+/**
  * Records `name` as this round's loser, broadcasts the highlight immediately, then either
  * ends the match outright (if only one player has cards left - no further dealing, no
  * highlight pause) or schedules the next deal after the highlight + deal-animation pause.
@@ -518,6 +533,8 @@ function dealBluffRound(ctx, roomCode, room) {
  */
 function applyBluffLoss(ctx, roomCode, room, name, call) {
   if (call) recordBluffCall(room, call, name);
+  const winnerName = roundWinner(room, name, call);
+  const highlightMs = winnerName ? BF_SLAP_DELAY_MS + BF_SLAP_MS : BF_LOSER_HIGHLIGHT_MS;
   // Rating: everyone dealt a hand this round except the loser survived it.
   for (const n of Object.keys(room.state.bluff.hands)) {
     if (n !== name) bumpEvent(room, n, 'rounds');
@@ -536,7 +553,7 @@ function applyBluffLoss(ctx, roomCode, room, name, call) {
       eligible: activeBluffPlayers(room),
     });
   }
-  room.state.bluff.lastResult = { loserName: name, newCount, eliminated };
+  room.state.bluff.lastResult = { loserName: name, winnerName, newCount, eliminated, highlightMs };
   // The match-winner bet offered at Start Match is only open during round 1 - once
   // round 1's loser is picked, no new bets; bets already placed still resolve at match end.
   betting.closeGlobalBetWindow(room, 'start');
@@ -555,7 +572,7 @@ function applyBluffLoss(ctx, roomCode, room, name, call) {
   const handle = setTimeout(() => {
     bfTimers.delete(roomCode);
     dealBluffRound(ctx, roomCode, room);
-  }, BF_LOSER_HIGHLIGHT_MS + BF_DEAL_ANIMATION_MS);
+  }, highlightMs + BF_DEAL_ANIMATION_MS);
   bfTimers.set(roomCode, handle);
 }
 

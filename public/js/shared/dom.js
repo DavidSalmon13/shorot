@@ -7,6 +7,7 @@ const generatingSubtitle = document.getElementById('generating-subtitle');
 const bgControls = document.getElementById('bg-controls');
 const reactionRow = document.getElementById('reaction-row');
 const storeActionRow = document.getElementById('store-action-row');
+const lobbyBar = document.getElementById('lobby-bar');
 
 export const screens = {
   join: document.getElementById('join-screen'),
@@ -39,6 +40,7 @@ export function showScreen(name) {
   screens[name].classList.remove('hidden');
   const atEntry = name === 'join' || name === 'restoring';
   bgControls.classList.toggle('hidden', atEntry);
+  if (lobbyBar) lobbyBar.classList.toggle('hidden', name !== 'lobby');
   if (reactionRow) reactionRow.classList.toggle('hidden', atEntry);
   // The store tray hides on entry screens too; when shown, it still collapses via :empty
   // (CSS) for guests / players with no charges.

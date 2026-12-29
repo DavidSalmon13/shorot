@@ -7,6 +7,7 @@
 const express = require('express');
 const db = require('./db');
 const accounts = require('./accounts');
+const { reviewSuggestion } = require('./suggestionReview');
 
 const MAX_MESSAGE = 1000;
 const MAX_NAME = 40;
@@ -65,6 +66,7 @@ function registerSuggestionRoutes(app) {
         [message, name, user ? user.id : null, clientId, room]
       );
       res.json({ ok: true });
+      reviewSuggestion(message); // in the background; never throws
     } catch (err) {
       console.error('Saving a suggestion failed:', err.message);
       res.status(500).json({ ok: false, error: 'Something went wrong' });

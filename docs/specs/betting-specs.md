@@ -1,5 +1,8 @@
 # Tokens & Betting — Specs
 
+> **Betting is switched off for now.** Coins (balance, signup and daily grants, the Store) still work.
+> No bet can be offered or placed unless `BETS_ENABLED=true` is set on top of `BETTING_ENABLED=true`.
+
 A play-money side layer for signed-in players: everyone gets a token balance and can
 wager tokens on outcomes inside the game they're already playing, for fun and bragging
 rights. **Never real money** — no purchases, no cash-out, no transfer outside the app.

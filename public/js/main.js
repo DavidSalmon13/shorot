@@ -22,6 +22,7 @@ import { initStore, refreshStore } from './shared/storeActions.js';
 import { initCosmeticEffects } from './shared/cosmeticEffects.js';
 import { initInstallButtons } from './shared/installApp.js';
 import { initSuggestionBox } from './shared/suggestionBox.js';
+import { initPlayerOfWeek, refreshPlayerOfWeek } from './shared/playerOfWeek.js';
 import { initRecaps, refreshRecapStatus } from './shared/recaps.js';
 import { applyCosmetics, applyMyBoardSkin } from './shared/cosmetics.js';
 import { initFitTileNames } from './shared/fitTileNames.js';
@@ -803,6 +804,9 @@ initHistory({ getClientId });
 stickerBtn.addEventListener('click', () => {
   const open = stickerDropdown.classList.toggle('open');
   stickerBtn.classList.toggle('open', open);
+  // The button is pinned to the screen but the picker opens in the page, so bring it into view
+  // once it has unfolded (0.3s, see .scoreboard-dropdown).
+  if (open) setTimeout(() => stickerDropdown.scrollIntoView({ behavior: 'smooth', block: 'start' }), 320);
 });
 
 initAccount(getClientId, socket);
@@ -811,6 +815,7 @@ initStore(socket, { getMyName });
 initCosmeticEffects(socket);
 initSuggestionBox();
 initRecaps(socket, { getIsHost });
+initPlayerOfWeek();
 initGameRules();
 initFitTileNames();
 
@@ -1031,6 +1036,7 @@ socket.on('backToLobby', () => {
   });
   showScreen('lobby');
   refreshCard();
+  refreshPlayerOfWeek();
 });
 
 if (myName) nameInput.value = myName;

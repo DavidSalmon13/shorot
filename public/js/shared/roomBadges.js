@@ -19,7 +19,7 @@ const LABELS = {
   crown: 'Highest level in the room',
   tembel: 'כובע טמבל - lowest level in the room',
 };
-const SKIP_SELECTOR = '#wf-screen, #store-fx-layer, #reaction-float-layer, input, textarea, select, option, script, style';
+const SKIP_SELECTOR = '#wf-screen, #potw, #store-fx-layer, #reaction-float-layer, input, textarea, select, option, script, style';
 
 let badges = {};
 let scheduled = false;

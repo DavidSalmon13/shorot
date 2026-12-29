@@ -36,6 +36,7 @@ const stats = require('./server/stats');
 const db = require('./server/db');
 const accounts = require('./server/accounts');
 const betting = require('./server/betting');
+const playerOfWeek = require('./server/playerOfWeek');
 const store = require('./server/store');
 const admin = require('./server/admin');
 const suggestions = require('./server/suggestions');
@@ -291,6 +292,7 @@ initLobby({
 admin.registerAdminRoutes(app, { ctx });
 suggestions.registerSuggestionRoutes(app);
 reports.registerReportRoutes(app);
+playerOfWeek.registerPlayerOfWeekRoutes(app);
 
 io.on('connection', (socket) => {
   socket.emit('serverBuild', SERVER_BUILD);
