@@ -3,8 +3,10 @@
  * GET /api/player-of-week (server/playerOfWeek.js). Stays hidden while nobody has qualified in
  * either week, or when the server has no database.
  */
+import { ICON } from './icons.js';
+
 const box = document.getElementById('potw');
-const MEDALS = ['🥇', '🥈', '🥉'];
+const MEDALS = [ICON.gold, ICON.silver, ICON.bronze];
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

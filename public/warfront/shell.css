@@ -44,7 +44,7 @@
   box-sizing: border-box;
   background: #020306;
   color: #d6e2ec;
-  font-family: Bahnschrift, 'DIN Alternate', 'Arial Narrow', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Shorot Icons', Bahnschrift, 'DIN Alternate', 'Arial Narrow', 'Segoe UI', system-ui, sans-serif;
   display: flex;
   flex-direction: column;
   gap: 10px;

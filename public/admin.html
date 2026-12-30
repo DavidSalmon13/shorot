@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Shorot Admin</title>
+  <link rel="stylesheet" href="/icons.css" />
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <style>
     :root {
@@ -227,7 +228,7 @@
             </div>
           </div>
           <div class="card table-wrap">
-            <h3 style="margin-top:0">🍀 Bluff leaderboard</h3>
+            <h3 style="margin-top:0"><i class="ico ico-clover" aria-hidden="true"></i> Bluff leaderboard</h3>
             <p class="muted" id="bluff-luck-note">Cards: average hand strength (0 = worst possible hand, 1 = A A A A K, each hand compared with random hands of the same size). Outlasts: share of all opponents they finished ahead of. Luck vs skill: results minus cards over the same matches (+ = plays above their cards; shown after 5 matches). Calls right: how many of their bluff calls were correct. Caught: how many times they were bluffing when someone called bluff on them.</p>
             <table>
               <thead><tr><th>#</th><th>Player</th><th>Cards</th><th>Outlasts</th><th>Luck vs skill</th><th>Calls right</th><th>Caught</th><th>Hands</th><th>Best hand</th></tr></thead>
@@ -246,7 +247,7 @@
       <section id="tab-messages" class="hidden">
         <p id="messages-nodb" class="card empty hidden">The database isn't configured (DATABASE_URL), so the suggestion box can't store messages.</p>
         <div id="messages-body">
-          <p class="muted" style="margin:0 0 10px">Sent from the 💡 suggestion box in the app, newest first.</p>
+          <p class="muted" style="margin:0 0 10px">Sent from the <i class="ico ico-bulb" aria-hidden="true"></i> suggestion box in the app, newest first.</p>
           <div id="messages-list"></div>
         </div>
       </section>
@@ -255,7 +256,7 @@
       <section id="tab-reports" class="hidden">
         <p id="reports-nodb" class="card empty hidden">The database isn't configured (DATABASE_URL), so content reports can't be stored.</p>
         <div id="reports-body">
-          <p class="muted" style="margin:0 0 10px">Players flagging another player's sticker/photo or behaviour from the ⚑ Report control, newest first. Act on a room from the Live tab (kick) or the Users tab (ban).</p>
+          <p class="muted" style="margin:0 0 10px">Players flagging another player's sticker/photo or behaviour from the <i class="ico ico-flag" aria-hidden="true"></i> Report control, newest first. Act on a room from the Live tab (kick) or the Users tab (ban).</p>
           <div id="reports-list"></div>
         </div>
       </section>
@@ -708,7 +709,7 @@
         ? res.games.map((g) => `<tr>
             <td style="white-space:nowrap">${esc(fmtDateTime(g.ended_at))}<br><span class="muted">${esc(ago(g.ended_at))}</span></td>
             <td>${esc(gameName(g.game_type))}</td>
-            <td><div class="chips">${g.participants.map((p) => `<span class="chip ${p.won ? 'won' : ''}" title="${esc([p.role, p.team].filter(Boolean).join(' · '))}">${p.won ? '🏆 ' : ''}${esc(p.name)} · ${p.points}</span>`).join('')}</div></td>
+            <td><div class="chips">${g.participants.map((p) => `<span class="chip ${p.won ? 'won' : ''}" title="${esc([p.role, p.team].filter(Boolean).join(' · '))}">${p.won ? '<i class="ico ico-trophy" aria-hidden="true"></i> ' : ''}${esc(p.name)} · ${p.points}</span>`).join('')}</div></td>
           </tr>`).join('')
         : '<tr><td colspan="3" class="empty">No games recorded yet.</td></tr>';
       refreshBluffLuck();
@@ -743,7 +744,7 @@
         ? res.suggestions.map((m) => {
             const who = m.name_used || m.account_name || 'Anonymous';
             const account = m.user_id
-              ? `<span class="pill accent" title="${esc(m.account_email || '')}">👤 ${esc(m.account_name || 'Account')}</span>`
+              ? `<span class="pill accent" title="${esc(m.account_email || '')}"><i class="ico ico-user" aria-hidden="true"></i> ${esc(m.account_name || 'Account')}</span>`
               : '<span class="pill">guest</span>';
             const room = m.room_code ? `<span class="pill">room ${esc(m.room_code)}</span>` : '';
             return `<div class="card">
@@ -775,7 +776,7 @@
         ? res.reports.map((r) => {
             const reporter = r.reporter_name || r.reporter_account_name || 'Anonymous';
             const account = r.reporter_user_id
-              ? `<span class="pill accent" title="${esc(r.reporter_account_email || '')}">👤 ${esc(r.reporter_account_name || 'Account')}</span>`
+              ? `<span class="pill accent" title="${esc(r.reporter_account_email || '')}"><i class="ico ico-user" aria-hidden="true"></i> ${esc(r.reporter_account_name || 'Account')}</span>`
               : '<span class="pill">guest</span>';
             const room = r.room_code ? `<span class="pill">room ${esc(r.room_code)}</span>` : '';
             const img = r.reported_sticker

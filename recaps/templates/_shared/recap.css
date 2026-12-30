@@ -5,6 +5,13 @@
   src: url('sora.woff2') format('woff2');
   font-weight: 100 800;
 }
+/* The app's icons (tools/icons/build.py writes this copy). */
+@font-face {
+  font-family: 'Shorot Icons';
+  src: url('icons.woff2') format('woff2');
+  font-weight: 100 900;
+  unicode-range: U+F100-F2FF;
+}
 :root {
   --bg: #0a0a12;
   --ink: #f4f2ff;
@@ -13,7 +20,7 @@
   --red: #ff5470;
   --glass: rgba(255, 255, 255, 0.07);
   --glass-border: rgba(255, 255, 255, 0.14);
-  --font: 'Sora', 'Noto Sans Hebrew', 'Noto Sans', sans-serif;
+  --font: 'Sora', 'Shorot Icons', 'Noto Sans Hebrew', 'Noto Sans', sans-serif;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }

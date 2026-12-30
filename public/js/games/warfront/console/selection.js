@@ -23,6 +23,7 @@ import {
 import { infoPortrait, infoTitle, infoSub, infoHp, infoOrder, cmdBtn } from '../dom.js';
 import { hpFraction, hpClass } from '../stackSig.js';
 import { inspectedBuilding, renderBuildingInfo, clearBuildingInfo, baseBuilding } from './buildingInfo.js';
+import { ICON } from '../../../shared/icons.js';
 
 const plural = (name, n) => (n === 1 ? name : name.endsWith('man') ? `${name.slice(0, -3)}men` : `${name}s`);
 const areaName = (map, id) => `${map.tiles[id]} ${Math.floor(id / map.width) + 1}-${(id % map.width) + 1}`;
@@ -104,11 +105,11 @@ function renderInfoWell() {
   const hauler = sel.find((u) => u.haul);
   const carving = hauler && hauler.haul.kind === 'supply';
   const cap = carving ? S.state.supplyCarryCap || 3 : S.state.carryCap || 4;
-  const loadIcon = hauler && hauler.carryKind === 'supply' ? '🔩' : '💎';
+  const loadIcon = hauler && hauler.carryKind === 'supply' ? ICON.nut : ICON.gem;
   let order;
   if (S.buildMode) order = buildOrderText();
   else if (S.mode === 'haul') order = '▸ TAP A MINERAL VEIN OR YOUR SUPPLY WALL';
-  else if (hauler && hauler.haul.stage === 'loading') order = carving ? `▸ CARVING 🔩 ${Math.floor(hauler.carrying * 10) / 10}/${cap}` : `▸ HAULING · LOADING 💎 ${Math.floor(hauler.carrying * 10) / 10}/${cap}`;
+  else if (hauler && hauler.haul.stage === 'loading') order = carving ? `▸ CARVING ${ICON.nut} ${Math.floor(hauler.carrying * 10) / 10}/${cap}` : `▸ HAULING · LOADING ${ICON.gem} ${Math.floor(hauler.carrying * 10) / 10}/${cap}`;
   else if (hauler && hauler.haul.stage === 'toDeposit') order = `▸ ${carving ? 'CARVING' : 'HAULING'} · ${loadIcon} ${Math.round(hauler.carrying)} → ${S.structureTiles.has(hauler.path && hauler.path.length ? hauler.path[hauler.path.length - 1] : -1) ? 'REFINERY' : 'BASE'}`;
   else if (hauler) order = carving ? '▸ CARVING · TO THE SUPPLY WALL' : '▸ HAULING · TO THE VEIN';
   else if (dest) order = `▸ MOVE → ${areaName(map, dest.path[dest.path.length - 1]).toUpperCase()}`;

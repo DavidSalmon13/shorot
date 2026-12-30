@@ -21,6 +21,7 @@ import {
 } from '../constants.js';
 import { renderBuildHints } from '../structures.js';
 import { renderInfo } from './selection.js';
+import { ICON } from '../../../shared/icons.js';
 
 /** The Build tab's facility cards (2c's square structure frames) and the Workshop's weapon cards. */
 export function buildBuildCards(data) {
@@ -35,7 +36,7 @@ export function buildBuildCards(data) {
     btn.type = 'button';
     btn.setAttribute('aria-label', `Build a ${c.name}, costs ${c.minerals} Minerals`);
     btn.appendChild(el('span', 'hk')).textContent = BUILD_HOTKEYS[c.facility] || '';
-    btn.appendChild(el('span', 'cc')).textContent = `💎${c.minerals}`;
+    btn.appendChild(el('span', 'cc')).textContent = `${ICON.gem}${c.minerals}`;
     const q = btn.appendChild(el('span', 'wf-q'));
     btn.appendChild(el('span', 'cs', FACILITY_SPRITES[c.facility].svg));
     btn.appendChild(el('span', 'cn')).textContent = BUILD_CARD_NAMES[c.facility] || c.name;
@@ -49,7 +50,7 @@ export function buildBuildCards(data) {
     const btn = el('button', 'cmd wf-wcard');
     btn.type = 'button';
     btn.setAttribute('aria-label', `Craft ${WEAPON_NAMES[weaponId]}, costs ${data.weaponCost} Minerals`);
-    btn.appendChild(el('span', 'cc')).textContent = `💎${data.weaponCost}`;
+    btn.appendChild(el('span', 'cc')).textContent = `${ICON.gem}${data.weaponCost}`;
     const q = btn.appendChild(el('span', 'wf-q'));
     btn.appendChild(el('span', 'cs', weaponSprite(weaponId)));
     btn.appendChild(el('span', 'cn')).textContent = WEAPON_NAMES[weaponId];

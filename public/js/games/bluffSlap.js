@@ -4,7 +4,8 @@
  * SLAP_MS matches BF_SLAP_MS in server/games/bluff.js; the timeline is in style.css (.bf-slap).
  */
 import { sfx } from '../fx.js';
-import { emojiForName } from '../shared/playerEmoji.js';
+import { iconForName } from '../shared/playerIcon.js';
+import { ICON } from '../shared/icons.js';
 
 const SLAP_MS = 2400;
 const HIT_MS = 900; // when the hand lands (style.css --hit)
@@ -28,7 +29,7 @@ function face(seat) {
     img.alt = '';
     el.append(img);
   } else {
-    el.textContent = emojiForName(seat.name);
+    el.textContent = iconForName(seat.name);
   }
   return el;
 }
@@ -41,12 +42,12 @@ function play({ winner, loser, iLost }) {
   const scene = span('bf-slap-scene');
   const left = span('bf-slap-winner');
   const arm = span('bf-slap-arm');
-  arm.append(span('bf-slap-hand', '✋'));
+  arm.append(span('bf-slap-hand', ICON.hand));
   left.append(face(winner), arm);
   const right = span('bf-slap-loser');
   const head = span('bf-slap-head');
-  head.append(face(loser), span('bf-slap-print', '✋'));
-  right.append(head, span('bf-slap-dizzy', '💫⭐💫'));
+  head.append(face(loser), span('bf-slap-print', ICON.hand));
+  right.append(head, span('bf-slap-dizzy', `${ICON.dizzy}${ICON.star}${ICON.dizzy}`));
   scene.append(left, right, span('bf-slap-word', 'SLAP!'));
 
   stage.append(scene, span('bf-slap-caption', `${winner.name} slapped ${loser.name}!`));

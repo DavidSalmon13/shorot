@@ -14,6 +14,7 @@ import { HOTKEYS, CARD_NAMES, RACE_CARD_CLASS, UNIT_STATS, UNIT_MAX_HP, UNIT_INF
 import { buildBuildCards, setTab } from './build.js';
 import { buildWeaponCards } from './weapons.js';
 import { renderInfo } from './selection.js';
+import { ICON } from '../../../shared/icons.js';
 
 const LORE_MS = 5000; // how long a long-pressed card's description stays in the info well
 const PRESS_MS = 420; // a press this long shows the description instead of producing
@@ -27,10 +28,10 @@ function cardSprite(unitType) {
 /** A card's compact stats: ⚔ power, ❤ HP, ◎ range (fighters only) and » per speed step. */
 function cardStats(unitType) {
   const st = UNIT_STATS[unitType];
-  if (!st) return `❤${UNIT_MAX_HP[unitType] || '?'}`;
+  if (!st) return `${ICON.heart}${UNIT_MAX_HP[unitType] || '?'}`;
   const bits = [];
-  if (st.atk) bits.push(`<b class="a">⚔${st.atk}</b>`);
-  bits.push(`<b class="h">❤${st.hp}</b>`);
+  if (st.atk) bits.push(`<b class="a">${ICON.swords}${st.atk}</b>`);
+  bits.push(`<b class="h">${ICON.heart}${st.hp}</b>`);
   if (st.atk && st.range >= 2) bits.push(`<b class="r">◎${st.range}</b>`);
   if (st.move > 0) bits.push(`<b class="s">${'»'.repeat(st.move)}</b>`);
   return bits.join('');
@@ -71,7 +72,7 @@ export function buildCards(data) {
     btn.setAttribute('aria-label', `Produce ${c.name}, costs ${price}`);
     btn.appendChild(el('span', 'hk')).textContent = HOTKEYS[c.unitType] || '';
     btn.appendChild(el('span', 'cc')).textContent = c.supply;
-    if (c.minerals) btn.appendChild(el('span', 'wf-cm')).textContent = `💎${c.minerals}`;
+    if (c.minerals) btn.appendChild(el('span', 'wf-cm')).textContent = `${ICON.gem}${c.minerals}`;
     if (c.structure) btn.appendChild(el('span', 'tag')).textContent = 'STRUCTURE';
     const q = btn.appendChild(el('span', 'wf-q'));
     btn.appendChild(el('span', 'cs', cardSprite(c.unitType)));

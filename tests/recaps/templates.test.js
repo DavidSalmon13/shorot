@@ -8,6 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { prepareJob, templateExists, TEMPLATES_DIR } = require('../../server/recaps/renderer');
+const ICON = require('../../server/lib/icons');
 
 const templates = fs.readdirSync(TEMPLATES_DIR).filter((d) => !d.startsWith('_'));
 const sharedFiles = fs.readdirSync(path.join(TEMPLATES_DIR, '_shared'));
@@ -56,7 +57,7 @@ test('prepareJob: copies template + shared, falls back to generic, passes data a
   const data = {
     template: 'does-not-exist',
     title: 'Bluff',
-    players: [{ name: '<img src=x>', points: 1, won: true, place: 1, avatar: { kind: 'emoji', emoji: '🦊' } }],
+    players: [{ name: '<img src=x>', points: 1, won: true, place: 1, avatar: { kind: 'icon', icon: ICON.fox } }],
     highlight: null,
   };
   assert.equal(prepareJob(data, jobDir), 'generic');
@@ -69,15 +70,15 @@ test('prepareJob: copies template + shared, falls back to generic, passes data a
   assert.equal(parsed.players[0].name, '<img src=x>', 'text is passed through as data, escaped by the template');
 });
 
-test('prepareJob: a missing photo sticker falls back to the emoji', () => {
+test('prepareJob: a missing photo sticker falls back to the icon', () => {
   const jobDir = fs.mkdtempSync(path.join(os.tmpdir(), 'recap-job-'));
   prepareJob(
     {
       template: 'generic',
-      players: [{ name: 'Ann', avatar: { kind: 'sticker', sticker: 'custom-missing.webp', fallback: '🐼' } }],
+      players: [{ name: 'Ann', avatar: { kind: 'sticker', sticker: 'custom-missing.webp', fallback: ICON.panda } }],
     },
     jobDir
   );
   const parsed = JSON.parse(JSON.parse(fs.readFileSync(path.join(jobDir, 'vars.json'), 'utf8')).recap);
-  assert.deepEqual(parsed.players[0].avatar, { kind: 'emoji', emoji: '🐼' });
+  assert.deepEqual(parsed.players[0].avatar, { kind: 'icon', icon: ICON.panda });
 });

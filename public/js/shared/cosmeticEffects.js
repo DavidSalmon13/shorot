@@ -12,6 +12,7 @@
 
 import { sfx, haptics } from '../fx.js';
 import { applyCosmetics } from './cosmetics.js';
+import { ICON } from './icons.js';
 
 const ENTRANCE_MS = 3200;
 const PODIUM_MS = 4800;
@@ -53,7 +54,7 @@ function cssEscape(value) {
 }
 
 /** Sparkles flying out from the centre of `host`. */
-function sparkleBurst(host, count, { glyphs = ['✨', '⭐', '💫'], distance = 180 } = {}) {
+function sparkleBurst(host, count, { glyphs = [ICON.sparkle, ICON.star, ICON.dizzy], distance = 180 } = {}) {
   if (reducedMotion) return;
   for (let i = 0; i < count; i++) {
     const s = el('span', 'cfx-sparkle', glyphs[i % glyphs.length]);
@@ -125,7 +126,7 @@ function playEntrance({ name, cosmetics }, done) {
   stage.appendChild(el('div', 'cfx-spotlight'));
 
   const banner = el('div', 'cfx-banner');
-  banner.appendChild(el('div', 'cfx-kicker', '✨ Grand Entrance ✨'));
+  banner.appendChild(el('div', 'cfx-kicker', `${ICON.sparkle} Grand Entrance ${ICON.sparkle}`));
   const nameWrap = el('div', 'cfx-name-wrap');
   const nameEl = el('span', 'cfx-name', name);
   nameWrap.appendChild(nameEl);
@@ -165,7 +166,7 @@ function playPodium({ names }, done) {
   firework(stage, 70, 38, 1.9);
 
   const banner = el('div', 'cfx-banner');
-  banner.appendChild(el('div', 'cfx-trophy', '🏆'));
+  banner.appendChild(el('div', 'cfx-trophy', ICON.trophy));
   // One line per winner, so a tie of long names still reads in full.
   const nameEls = names.map((n) => el('div', 'cfx-name', n));
   nameEls.forEach((n, i) => {

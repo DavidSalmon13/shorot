@@ -166,6 +166,12 @@ columns: `public/js/shared/fitTileNames.js` measures the last column as the name
 The skin also restyles the games (not Warfront): one graphite felt for the Bluff / All-In or Fold /
 Menifot tables, Imposter's role panel, Mind Meld's timer, disabled buttons. Removing `data-skin` brings Afterglow back.
 The account page and shop (`account.html`, `js/account-page.js`) have their own layout file, `public/account.css`.
+**No emojis in the UI** (owner's request): every icon is a character of our own font, "Shorot Icons", built from
+`tools/icons/icons.json` by `tools/icons/build.py` (how to add one: `tools/icons/README.md`). In client JS use
+`ICON.crown` (`public/js/shared/icons.js`), in HTML `<i class="ico ico-crown" aria-hidden="true"></i>`, in CSS
+`content: var(--ico-crown)`; badges and Store items carry an icon *name* (`icon: 'tomato'`) the client looks up.
+Any new `font-family` stack must include `'Shorot Icons'`. `tests/icons.test.js` fails if an emoji slips in.
+Comments and docs still use emojis as nicknames for the gags.
 **UI copy: few words.** Use verbs, numbers and pictures; don't explain features (owner's request).
 
 ## Testing

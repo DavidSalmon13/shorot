@@ -10,6 +10,8 @@
  */
 
 // "🍀 Hand 0.42": the word sits in its own span so narrow phones can drop it (theme-arcade.css).
+import { ICON } from './icons.js';
+
 function line(icon, label, value) {
   const el = document.createElement('span');
   const word = document.createElement('span');
@@ -38,12 +40,12 @@ export function renderBluffTileStats(stats) {
   box.replaceChildren();
   const said = [];
   if (luck) {
-    box.appendChild(line('🍀', 'Hand', luck.avg.toFixed(2)));
+    box.appendChild(line(ICON.clover, 'Hand', luck.avg.toFixed(2)));
     said.push(`your average hand strength is ${luck.avg.toFixed(2)}`);
   }
   if (ranking) {
     const pct = Math.round(ranking.share * 100);
-    box.appendChild(line('🏅', 'Beat', `${pct}%`));
+    box.appendChild(line(ICON.medal, 'Beat', `${pct}%`));
     said.push(`you outlast ${pct}% of the players you sit with`);
   }
   box.title = `Your Bluff stats: ${said.join(', and ')}.`;

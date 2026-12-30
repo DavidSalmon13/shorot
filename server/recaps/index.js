@@ -116,7 +116,7 @@ function createRecaps(deps) {
         onDone: (result) => {
           fs.renameSync(path.join(dir, 'tmp', id, 'out.mp4'), fileFor(id));
           fs.rmSync(path.join(dir, 'tmp', id), { recursive: true, force: true });
-          log('recap', `🎬 recap rendered (${data.title}, ${result.template}, ${Math.round(result.ms / 1000)}s)`);
+          log('recap', `recap rendered (${data.title}, ${result.template}, ${Math.round(result.ms / 1000)}s)`);
           if (!current()) return;
           room.recap = { ...room.recap, status: 'ready', at: Date.now() };
           broadcast(roomCode, room);
@@ -124,7 +124,7 @@ function createRecaps(deps) {
         onError: (err) => {
           fs.rmSync(path.join(dir, 'tmp', id), { recursive: true, force: true });
           console.error(`[recaps] ${gameType} recap failed:`, err.message);
-          log('recap', `🎬 recap failed (${data.title}): ${String(err.message).slice(0, 120)}`);
+          log('recap', `recap failed (${data.title}): ${String(err.message).slice(0, 120)}`);
           if (!current()) return;
           room.recap = null;
           broadcast(roomCode, room);

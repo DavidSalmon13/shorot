@@ -13,6 +13,7 @@ import { badgeArt, buildRatingCard } from './cardRender.js';
 import { sfx, haptics } from '../fx.js';
 import { setTokenBalance } from './tokens.js';
 import { renderBluffTileStats } from './bluffTileStats.js';
+import { ICON } from './icons.js';
 
 const cardBtn = document.getElementById('card-btn');
 const storeBtn = document.getElementById('store-btn');
@@ -73,7 +74,7 @@ function makeToast(titleText) {
 
 /** Celebrates freshly earned badges over whatever screen is showing. */
 function showBadgeToast(badges) {
-  const toast = makeToast(badges.length === 1 ? '🏅 Badge earned!' : `🏅 ${badges.length} badges earned!`);
+  const toast = makeToast(badges.length === 1 ? `${ICON.medal} Badge earned!` : `${ICON.medal} ${badges.length} badges earned!`);
   const row = document.createElement('div');
   row.className = 'badge-toast-row';
   for (const b of badges) {
@@ -108,7 +109,7 @@ function showBadgeToast(badges) {
 
 /** Head-to-head news after a game, e.g. "You beat Dana again: 15–9 all-time". */
 function showRivalryToast({ text, beat }) {
-  const toast = makeToast(beat ? '⚔️ Rivalry' : '😤 Rivalry');
+  const toast = makeToast(beat ? `${ICON.swords} Rivalry` : `${ICON.angry} Rivalry`);
   toast.classList.add(beat ? 'rivalry-win' : 'rivalry-loss');
   const line = document.createElement('p');
   line.className = 'rivalry-toast-text';
@@ -127,15 +128,15 @@ function showBetResolvedToast({ kind, won, stake, payout, pick, opponentName, vo
   let title;
   let text;
   if (voided) {
-    title = '↩️ Bet voided';
+    title = `${ICON.undo} Bet voided`;
     text = `Your ${stake}-token bet on ${pick} was refunded - that round got edited.`;
   } else if (won) {
-    title = kind === 'global' ? '🏆 Bet won!' : '🤝 Bet won!';
+    title = kind === 'global' ? `${ICON.trophy} Bet won!` : `${ICON.handshake} Bet won!`;
     text = kind === 'side' && opponentName
       ? `You won ${payout} tokens off ${opponentName} - ${pick} really did lose that round!`
       : `You won ${payout} tokens! Your bet on ${pick} paid off.`;
   } else {
-    title = '💸 Bet lost';
+    title = `${ICON.trendDown} Bet lost`;
     text = kind === 'side' && opponentName
       ? `Lost your ${stake}-token bet on ${pick} to ${opponentName}.`
       : `Lost your ${stake}-token bet on ${pick}.`;

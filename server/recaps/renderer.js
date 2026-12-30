@@ -10,6 +10,7 @@
 const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const ICON = require('../lib/icons');
 const { stickerPath } = require('../stickers');
 
 const TEMPLATES_DIR = path.join(__dirname, '..', '..', 'recaps', 'templates');
@@ -47,14 +48,14 @@ function templateExists(template) {
 
 /**
  * Copies photo stickers into the job dir and swaps each sticker avatar for its relative path.
- * A missing file falls back to the player's emoji. Returns new data (input is not mutated).
+ * A missing file falls back to the player's icon. Returns new data (input is not mutated).
  */
 function withLocalStickers(data, jobDir) {
   fs.mkdirSync(path.join(jobDir, 'stickers'), { recursive: true });
   const players = data.players.map((p, i) => {
     if (p.avatar.kind !== 'sticker') return p;
     const source = stickerPath(p.avatar.sticker);
-    if (!source || !fs.existsSync(source)) return { ...p, avatar: { kind: 'emoji', emoji: p.avatar.fallback || '🙂' } };
+    if (!source || !fs.existsSync(source)) return { ...p, avatar: { kind: 'icon', icon: p.avatar.fallback || ICON.user } };
     const file = `stickers/${i}${path.extname(source).toLowerCase()}`;
     fs.copyFileSync(source, path.join(jobDir, file));
     return { ...p, avatar: { kind: 'image', src: file } };

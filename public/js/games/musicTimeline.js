@@ -3,6 +3,7 @@
 import { renderScoreboard } from '../shared/scoreboard.js';
 import { selectChip } from '../shared/dom.js';
 import { requestBackToLobby } from '../shared/backToLobby.js';
+import { ICON } from '../shared/icons.js';
 
 // Last phase seen, so Back to Lobby only asks for confirmation mid-match.
 let backPhase = null;
@@ -253,7 +254,7 @@ function renderMatch(data) {
     }
     const tokens = document.createElement('span');
     tokens.className = 'mt-token-count';
-    tokens.textContent = `🎫 ${team.tokens != null ? team.tokens : 0}`;
+    tokens.textContent = `${ICON.ticket} ${team.tokens != null ? team.tokens : 0}`;
     badges.appendChild(tokens);
     header.appendChild(badges);
     col.appendChild(header);
@@ -341,8 +342,8 @@ function renderMatch(data) {
     const challengeTeam = teams.find((t) => t.id === (challengeResult && challengeResult.teamId));
     mtRevealChallenge.textContent = challengeResult
       ? challengeResult.correct
-        ? `⚔️ ${challengeTeam ? challengeTeam.name : 'The challenger'}'s challenge succeeded — they claimed the card!`
-        : `⚔️ ${challengeTeam ? challengeTeam.name : 'The challenger'}'s challenge failed — they lost a token.`
+        ? `${ICON.swords} ${challengeTeam ? challengeTeam.name : 'The challenger'}'s challenge succeeded — they claimed the card!`
+        : `${ICON.swords} ${challengeTeam ? challengeTeam.name : 'The challenger'}'s challenge failed — they lost a token.`
       : '';
     mtRevealChallenge.classList.toggle('hidden', !challengeResult);
     mtRevealChallenge.classList.toggle('correct', !!challengeResult && challengeResult.correct);

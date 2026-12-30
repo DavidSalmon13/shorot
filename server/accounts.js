@@ -486,7 +486,7 @@ const PLACEMENT_JOIN = `       LEFT JOIN LATERAL (
 /**
  * Lifetime stats for the user (every device they've claimed) or, for a guest, for
  * this one browser. Shape: { gamesPlayed, wins, points, byGame: { [type]: {...} },
- * badges: [{ id, emoji, sticker, name, description, earned }], rivals: [...] }
+ * badges: [{ id, icon, sticker, name, description, earned }], rivals: [...] }
  * (rivals: see rivalries()).
  */
 /**

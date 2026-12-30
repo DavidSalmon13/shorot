@@ -3,6 +3,8 @@
  * rivalry toast pop-ups (public/js/shared/account.js) and the full account page
  * (public/js/account-page.js), so neither duplicates the other's markup.
  */
+import { ICON } from './icons.js';
+
 
 const RATING_STATS = ['SPD', 'COM', 'STR', 'TAC', 'NRV', 'DEC'];
 
@@ -58,19 +60,19 @@ export function buildRatingCard(user, card) {
 }
 
 export const GAME_LABELS = {
-  imposter: '🕵️ Imposter',
-  codenames: '🔴🔵 Codenames',
-  tenseconds: '⏱️ 10 Seconds',
-  menifot: '🃏 Menifot',
-  musictimeline: '🎵 Music Timeline',
-  allinorfold: '🎰 All-In or Fold',
-  mindmeld: '🧠 Mind Meld',
-  bluff: '🂠 Bluff',
-  warfront: '⚔️ Warfront',
+  imposter: `${ICON.spy} Imposter`,
+  codenames: `${ICON.grid} Codenames`,
+  tenseconds: `${ICON.timer} 10 Seconds`,
+  menifot: `${ICON.cards} Menifot`,
+  musictimeline: `${ICON.music} Music Timeline`,
+  allinorfold: `${ICON.chip} All-In or Fold`,
+  mindmeld: `${ICON.brain} Mind Meld`,
+  bluff: `${ICON.spade} Bluff`,
+  warfront: `${ICON.swords} Warfront`,
 };
 
 /**
- * A badge's picture: its sticker from the app's sticker bank, or its emoji if the
+ * A badge's picture: its sticker from the app's sticker bank, or its icon if the
  * sticker is gone. Locked badges show the sticker as a dark silhouette with a lock.
  */
 export function badgeArt(b, locked, className) {
@@ -83,7 +85,7 @@ export function badgeArt(b, locked, className) {
     img.loading = 'lazy';
     wrap.appendChild(img);
   } else {
-    wrap.textContent = b.emoji;
+    wrap.textContent = ICON[b.icon] || ICON.medal;
   }
   if (locked) {
     const lock = document.createElement('span');
@@ -116,7 +118,7 @@ export function renderBadges(grid, heading, detail, badges) {
       grid.querySelectorAll('.card-badge.selected').forEach((t) => t.classList.remove('selected'));
       if (wasSelected) return detail.classList.add('hidden');
       tile.classList.add('selected');
-      detail.textContent = `${b.earned ? '' : '🔒 '}${b.name} - ${b.description}`;
+      detail.textContent = `${b.earned ? '' : `${ICON.lock} `}${b.name} - ${b.description}`;
       detail.classList.remove('hidden');
     });
     grid.appendChild(tile);
@@ -124,9 +126,9 @@ export function renderBadges(grid, heading, detail, badges) {
 }
 
 function rivalStatus(r) {
-  if (r.wins > r.losses) return { icon: '👑', cls: 'ahead', text: 'You lead' };
-  if (r.wins < r.losses) return { icon: '😤', cls: 'behind', text: 'They lead' };
-  return { icon: '🤝', cls: '', text: 'Even' };
+  if (r.wins > r.losses) return { icon: ICON.crown, cls: 'ahead', text: 'You lead' };
+  if (r.wins < r.losses) return { icon: ICON.angry, cls: 'behind', text: 'They lead' };
+  return { icon: ICON.handshake, cls: '', text: 'Even' };
 }
 
 /** Head-to-head records into `list`/`heading`; tap a rival to see the record per game. */

@@ -20,7 +20,7 @@
 
 /* ---------- An EMP'd building: drained of colour, crackling blue ---------- */
 :is(#wf-screen, #wf-gameover-screen) .wf .wf-emp > svg { filter: grayscale(.8) brightness(.7) drop-shadow(0 0 6px #5ad8ff); }
-:is(#wf-screen, #wf-gameover-screen) .wf .wf-emp::after { content: '⚡'; position: absolute; left: 50%; top: -14px; margin-left: -8px; font-size: 16px; color: #d6f8ff; text-shadow: 0 0 6px #5ad8ff, 0 0 12px #5ad8ff; animation: wfEmpBlink .6s steps(2) infinite; }
+:is(#wf-screen, #wf-gameover-screen) .wf .wf-emp::after { content: var(--ico-bolt); position: absolute; left: 50%; top: -14px; margin-left: -8px; font-size: 16px; color: #d6f8ff; text-shadow: 0 0 6px #5ad8ff, 0 0 12px #5ad8ff; animation: wfEmpBlink .6s steps(2) infinite; }
 @keyframes wfEmpBlink { 50% { opacity: .25; } }
 
 /* ---------- Aegis: a gold dome over the castle while it holds ---------- */

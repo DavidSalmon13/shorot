@@ -14,10 +14,10 @@
     title: 'Imposter',
     date: '2026-11-23',
     players: [
-      { name: 'Dana', points: 3, won: true, place: 1, avatar: { kind: 'emoji', emoji: '🦊' } },
-      { name: 'Avi', points: 1, won: true, place: 2, avatar: { kind: 'emoji', emoji: '🐼' } },
-      { name: 'Noa', points: 0, won: false, place: 3, avatar: { kind: 'emoji', emoji: '🐝' } },
-      { name: 'Ron', points: -1, won: false, place: 4, avatar: { kind: 'emoji', emoji: '🦄' } },
+      { name: 'Dana', points: 3, won: true, place: 1, avatar: { kind: 'icon', icon: '\uf100' } },
+      { name: 'Avi', points: 1, won: true, place: 2, avatar: { kind: 'icon', icon: '\uf101' } },
+      { name: 'Noa', points: 0, won: false, place: 3, avatar: { kind: 'icon', icon: '\uf110' } },
+      { name: 'Ron', points: -1, won: false, place: 4, avatar: { kind: 'icon', icon: '\uf10d' } },
     ],
     highlight: {
       mode: 'word', imposters: ['Noa'], caught: true, word: 'Pizza', hint: 'Italian',
@@ -54,7 +54,7 @@
       img.alt = '';
       a.appendChild(img);
     } else {
-      a.appendChild(el('span', null, av.emoji || av.fallback || String((p && p.name) || '?').slice(0, 1)));
+      a.appendChild(el('span', null, av.icon || av.fallback || String((p && p.name) || '?').slice(0, 1)));
       a.style.fontSize = Math.round(size * 0.55) + 'px';
     }
     return a;
@@ -86,7 +86,7 @@
     var w = el('div', 'winners');
     winners.forEach(function (p) {
       var box = el('div', 'winner');
-      box.appendChild(el('div', 'crown', '👑'));
+      box.appendChild(el('div', 'crown', '\uf11b'));
       box.appendChild(avatar(p, size));
       box.appendChild(el('div', 'winner-name', p.name));
       w.appendChild(box);

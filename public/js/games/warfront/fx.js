@@ -13,6 +13,7 @@ import { weaponSprite } from './sprites.js';
 import { serverNow } from './clock.js';
 import { FACILITY_NAMES, WEAPON_NAMES, UNIT_NAMES } from './constants.js';
 import { sideOf } from './sides.js';
+import { ICON } from '../../shared/icons.js';
 
 // ---------- Live combat effects (3-resolution.html, played once on the map) ----------
 
@@ -162,10 +163,10 @@ export function playEffects(events) {
     const prev = S.gainNodes.get(tileId);
     if (prev && prev.node.isConnected) {
       prev.total += n;
-      prev.node.querySelector('.wf-gain').textContent = `+${Math.round(prev.total)}💎`;
+      prev.node.querySelector('.wf-gain').textContent = `+${Math.round(prev.total)}${ICON.gem}`;
       return;
     }
-    const node = fxBoard(tileId, `<span class="dmg wf-gain" style="left: 34px; top: 0">+${Math.round(n)}💎</span>`, { w: 110, h: 120, dy: -40, z: 24, life: FX_LIFE.dmg, team: S.state.myTeam });
+    const node = fxBoard(tileId, `<span class="dmg wf-gain" style="left: 34px; top: 0">+${Math.round(n)}${ICON.gem}</span>`, { w: 110, h: 120, dy: -40, z: 24, life: FX_LIFE.dmg, team: S.state.myTeam });
     if (node) S.gainNodes.set(tileId, { node, total: n });
   });
   losses.forEach((l) => {

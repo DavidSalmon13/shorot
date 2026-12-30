@@ -8,6 +8,7 @@ import { el } from './util.js';
 import { RACE_NAMES } from './constants.js';
 import { hpEl, hpSegEl, hpNameEl, sideEl, hudEl, clockEl, clockLabelEl, stripEl, outBanner, outTitle, outText, outIcon } from './dom.js';
 import { SIDE, SIDES, sideOf, ordinal } from './sides.js';
+import { ICON } from '../../shared/icons.js';
 
 // ---------- HUD ----------
 
@@ -42,7 +43,7 @@ export function renderBases(view) {
 function renderOutBanner(view) {
   if (view.out) {
     const mine = (view.placings || []).find((p) => p.side === S.state.myTeam);
-    showOut('👁️', `YOU ARE OUT${mine ? ` · ${ordinal(mine.place)}` : ''}`, 'Your base fell. Watching the whole map until the end.', true);
+    showOut(ICON.eye, `YOU ARE OUT${mine ? ` · ${ordinal(mine.place)}` : ''}`, 'Your base fell. Watching the whole map until the end.', true);
   } else if (outBanner.classList.contains('wf-out-mine') || (S.outShownUntil && Date.now() > S.outShownUntil)) {
     // A new battle (no longer out), or another side's news has had its few seconds.
     outBanner.classList.remove('wf-out-mine');
@@ -65,7 +66,7 @@ export function announceKnockout(e) {
   if (!S.state || e.team === S.state.myTeam) return;
   const left = Object.values(S.live ? S.live.bases : {}).filter((b) => b.hp > 0).length;
   const who = (S.state.roster || []).filter((p) => p.team === e.team).map((p) => p.name).join(', ');
-  showOut('💥', `${sideOf(e.team).name.toUpperCase()} IS OUT · ${ordinal(e.place)}`,
+  showOut(ICON.boom, `${sideOf(e.team).name.toUpperCase()} IS OUT · ${ordinal(e.place)}`,
     `${who ? `${who}’s` : 'Their'} base has fallen.${left > 1 ? ` ${left} sides remain.` : ''}`, false);
 }
 

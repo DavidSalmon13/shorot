@@ -136,7 +136,7 @@ function announceEntrance(roomCode, room, name) {
   const now = Date.now();
   if (p.lastEntranceAt && now - p.lastEntranceAt < ENTRANCE_REPEAT_MS) return;
   p.lastEntranceAt = now;
-  logActivity('store', `✨ Grand Entrance played for ${name}`);
+  logActivity('store', `Grand Entrance played for ${name}`);
   roomEmit(roomCode, 'cosmeticEffect', { kind: 'entrance', name, cosmetics: p.cosmetics });
 }
 

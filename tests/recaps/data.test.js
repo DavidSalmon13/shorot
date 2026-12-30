@@ -3,7 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { buildRecapData, rankPlayers, emojiForName, clip } = require('../../server/recaps/data');
+const { buildRecapData, rankPlayers, iconForName, clip } = require('../../server/recaps/data');
+const ICON = require('../../server/lib/icons');
 const tenseconds = require('../../server/games/tenseconds');
 const imposter = require('../../server/games/imposter');
 const { createTestCtx, createRoom, makeHandlerSocket, registerGame, call } = require('../helpers/harness');
@@ -19,9 +20,9 @@ test('clip trims, collapses whitespace and caps length', () => {
   assert.equal(clip(42), '42');
 });
 
-test('emojiForName matches the app fallback (same list and hash as playerEmoji.js)', () => {
-  assert.equal(emojiForName('Dana'), emojiForName('Dana'));
-  assert.ok(['🦊', '🐼', '🐸', '🐵', '🐯', '🐨', '🐷', '🐙', '🦁', '🐮', '🐰', '🐻', '🐔', '🦄', '🐢', '🦉', '🐝', '🐳', '🦋', '🐺'].includes(emojiForName('Ron')));
+test('iconForName matches the app fallback (same list and hash as playerIcon.js)', () => {
+  assert.equal(iconForName('Dana'), iconForName('Dana'));
+  assert.ok(Object.values(ICON).slice(0, 20).includes(iconForName('Ron')));
 });
 
 test('rankPlayers: points desc, winners first on ties, shared places, avatars', () => {
@@ -35,7 +36,7 @@ test('rankPlayers: points desc, winners first on ties, shared places, avatars', 
   assert.deepEqual(rows.map((r) => [r.name, r.place]), [['Ann', 1], ['Bob', 2], ['Cid', 3], ['Dee', 3]]);
   assert.equal(rows[0].avatar.kind, 'sticker');
   assert.equal(rows[0].avatar.sticker, 'a.webp');
-  assert.equal(rows[1].avatar.kind, 'emoji', 'GIF stickers fall back to emoji');
+  assert.equal(rows[1].avatar.kind, 'icon', 'GIF stickers fall back to the icon');
 });
 
 test('rankPlayers caps the player count and name length', () => {
