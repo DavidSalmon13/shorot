@@ -29,6 +29,7 @@ const BF_RANK_ORDER = {
 // the server is what actually decides when the next round lands.
 const BF_SLAP_DELAY_MS = 1000; // matches server/games/bluff.js
 const BF_DEAL_ANIMATION_MS = 2200;
+const BF_FAN_MAX_PER_ROW = 9;
 
 const bfSeatingPanel = document.getElementById('bf-seating-panel');
 const bfCountWheel = document.getElementById('bf-count-wheel');
@@ -368,6 +369,7 @@ function renderBfSeats(seats, opts = {}) {
       const img = document.createElement('img');
       img.src = `images/stickers/${seat.sticker}`;
       img.alt = '';
+      img.draggable = false; // a mouse drag must move the seat, not start an image drag
       avatar.appendChild(img);
     } else {
       const emoji = document.createElement('span');
@@ -1370,7 +1372,11 @@ function renderHandOrSpectator(data) {
     empty.textContent = 'No hand this round';
     bfHandEl.appendChild(empty);
   } else {
-    bfSortCards(data.myHand).forEach((card) => bfHandEl.appendChild(makeBfCardEl(card)));
+    const hand = bfSortCards(data.myHand);
+    // Cards per row for the overlapped fan (theme-afterglow.css): one row up to 9, then even rows.
+    const rows = Math.ceil(hand.length / BF_FAN_MAX_PER_ROW);
+    bfHandEl.style.setProperty('--fan', Math.max(2, Math.ceil(hand.length / rows)));
+    hand.forEach((card) => bfHandEl.appendChild(makeBfCardEl(card)));
   }
 }
 

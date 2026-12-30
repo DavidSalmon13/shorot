@@ -81,8 +81,8 @@ Dealt whenever a match starts (round 1) and automatically again after every lose
   captured at Start Match — the number of seats never changes for the rest of the match (an
   elimination does not shrink or re-space the circle). Only the host's seat swaps (below)
   change who sits where.
-- The table is a wide oval felt (a square-ish one for 8+ players), short enough that the
-  table and your hand fit on one phone screen, seats spaced around it, seat 0 at the bottom;
+- The table is a big, nearly edge-to-edge rounded felt (taller for 8+ players), its width also
+  capped by the screen height so your hand stays in reach, seats spaced around it, seat 0 at the bottom;
   the felt's center shows the total cards still in play (sum of `bfCounts`).
 - **Host seat swaps:** the host can drag any seat (eliminated ones too) and drop it on
   another seat; the two players trade places for everyone (`bfSwapSeats { a, b }`, host-only,
@@ -100,7 +100,7 @@ Dealt whenever a match starts (round 1) and automatically again after every lose
 - **Eliminated players** (`bfCounts[name] === 0`) stay in their seat, visually grayed out,
   labeled eliminated. They are never removed from the circle.
 - Below (or alongside) the table, every player — including the host — sees their **own
-  private hand**, face-up, as a simple row of cards. This is read-only display; there is no
+  private hand**, face-up, as big cards overlapped like a held fan (one row up to 9 cards). This is read-only display; there is no
   drag/drop, no allocation, nothing to interact with on a hand.
 - The **host's screen additionally overlays the control panel**: tapping any active (non-
   eliminated) player's icon — signed in or not — picks them as the round's **loser** and opens

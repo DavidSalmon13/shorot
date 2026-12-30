@@ -160,7 +160,7 @@ attribute brings back the original wooden theme. Restyle a component there, not 
 On top of Afterglow sits the "Night Arcade" skin (near-black, flat surfaces, orange accent, Inter +
 Space Grotesk from `public/fonts/`): `public/theme-arcade.css`, loaded after Afterglow and switched on
 by `<html data-skin="arcade">` (same `:where(...)` zero-specificity rule). It turns the lobby's game
-grid into a featured hero (the first tile in `#game-choice`) plus a list. Keep `.game-tile` at two grid
+grid into a list of same-size rows (no featured game, by the owner's request). Keep `.game-tile` at two grid
 columns: `public/js/shared/fitTileNames.js` measures the last column as the name's width. Elements with
 `.skin-only` (header wordmark, join headline) are hidden by `style.css` and shown only by the skin.
 The skin also restyles the games (not Warfront): one graphite felt for the Bluff / All-In or Fold /
