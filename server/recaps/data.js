@@ -5,8 +5,10 @@
  *
  * Shape: { template, game, title, date, players: [{ name, points, won, place, avatar }], highlight }
  *   avatar: { kind: 'sticker', sticker, fallback } (a photo sticker the renderer copies in) or
- *           { kind: 'emoji', emoji } (the same fallback animal as the app's playerEmoji.js).
+ *           { kind: 'icon', icon } (the same fallback animal as the app's playerIcon.js).
  */
+const ICON = require('../lib/icons');
+
 const MAX_PLAYERS = 12;
 const MAX_NAME = 24;
 const MAX_TEXT = 80;
@@ -23,12 +25,12 @@ const GAME_TITLES = {
   warfront: 'Warfront',
 };
 
-// Same list and hash as public/js/shared/playerEmoji.js, so a player's recap avatar matches the app.
-const PLAYER_EMOJIS = ['🦊', '🐼', '🐸', '🐵', '🐯', '🐨', '🐷', '🐙', '🦁', '🐮', '🐰', '🐻', '🐔', '🦄', '🐢', '🦉', '🐝', '🐳', '🦋', '🐺'];
-function emojiForName(name) {
+// Same list and hash as public/js/shared/playerIcon.js, so a player's recap avatar matches the app.
+const PLAYER_ICONS = ['fox', 'panda', 'frog', 'monkey', 'tiger', 'koala', 'pig', 'octopus', 'lion', 'cow', 'rabbit', 'bear', 'chicken', 'unicorn', 'turtle', 'owl', 'bee', 'whale', 'butterfly', 'wolf'].map((name) => ICON[name]);
+function iconForName(name) {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-  return PLAYER_EMOJIS[hash % PLAYER_EMOJIS.length];
+  return PLAYER_ICONS[hash % PLAYER_ICONS.length];
 }
 
 /** Trims and caps a value for display; non-strings become ''. */
@@ -38,12 +40,12 @@ function clip(value, max = MAX_TEXT) {
   return [...s].length > max ? `${[...s].slice(0, max - 1).join('')}…` : s;
 }
 
-/** Only photo stickers become images in the video; GIFs and anything unknown fall back to emoji. */
+/** Only photo stickers become images in the video; GIFs and anything unknown fall back to the icon. */
 function avatarFor(name, sticker) {
   if (typeof sticker === 'string' && /\.(webp|png|jpe?g)$/i.test(sticker)) {
-    return { kind: 'sticker', sticker, fallback: emojiForName(name) };
+    return { kind: 'sticker', sticker, fallback: iconForName(name) };
   }
-  return { kind: 'emoji', emoji: emojiForName(name) };
+  return { kind: 'icon', icon: iconForName(name) };
 }
 
 /**
@@ -111,4 +113,4 @@ function buildRecapData({ room, gameType, participants, game, now = new Date() }
   };
 }
 
-module.exports = { buildRecapData, rankPlayers, emojiForName, clip, GAME_TITLES, MAX_PLAYERS, MAX_NAME };
+module.exports = { buildRecapData, rankPlayers, iconForName, clip, GAME_TITLES, MAX_PLAYERS, MAX_NAME };

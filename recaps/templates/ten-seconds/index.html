@@ -44,7 +44,7 @@
         var lane = R.el('div', 'lane' + (f.name === h.champion ? ' champ' : ''));
         lane.appendChild(R.avatar(R.byName(f.name), 96));
         var who = R.el('div', 'who');
-        who.appendChild(R.el('div', 'n', (f.name === h.champion ? '👑 ' : '') + f.name));
+        who.appendChild(R.el('div', 'n', (f.name === h.champion ? '\uf11b ' : '') + f.name));
         who.appendChild(R.el('div', 'off', f.off ? f.off + 's off' : f.time === 'DNF' ? 'did not stop' : ''));
         lane.appendChild(who);
         var clock = R.el('div', 'clock', f.time === 'DNF' ? 'DNF' : '0.000');

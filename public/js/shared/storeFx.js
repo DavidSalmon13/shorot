@@ -12,7 +12,8 @@
  */
 
 import { sfx, haptic, isMuted } from '../fx.js';
-import { emojiForName } from './playerEmoji.js';
+import { iconForName } from './playerIcon.js';
+import { ICON } from './icons.js';
 
 const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CONFETTI_COLORS = ['#c6ff4a', '#a78bfa', '#ff6b9a', '#ffd84a', '#4ad9ff', '#ff9f4a'];
@@ -23,7 +24,7 @@ const GAGS = {
   taunt: {
     ms: 3200,
     avatarClass: 'store-av-shake',
-    caption: (from, to) => `😂 ${from} is laughing at ${to}`,
+    caption: (from, to) => `${ICON.laugh} ${from} is laughing at ${to}`,
     sound: () => sfx.laugh(),
     haptic: [20, 60, 20, 60, 20],
     build: buildTaunt,
@@ -31,7 +32,7 @@ const GAGS = {
   fanfare: {
     ms: 3800,
     avatarClass: 'store-av-sad',
-    caption: (from, to) => `🎺 ${from}: womp womp, ${to}`,
+    caption: (from, to) => `${ICON.trumpet} ${from}: womp womp, ${to}`,
     sound: () => sfx.sadTrombone(),
     haptic: [120, 80, 120, 80, 300],
     build: buildFanfare,
@@ -39,7 +40,7 @@ const GAGS = {
   confetti_bomb: {
     ms: 4200,
     avatarClass: 'store-av-glow',
-    caption: (from) => `💣 ${from} set off a confetti bomb!`,
+    caption: (from) => `${ICON.bomb} ${from} set off a confetti bomb!`,
     sound: () => sfx.explosion(),
     haptic: [30, 120, 30, 120, 30, 120, 250],
     build: buildBomb,
@@ -48,7 +49,7 @@ const GAGS = {
     // With the target's AI video (server/tomatoVideos.js) the clip pops up after the splat lands.
     ms: (a) => (a.video ? TOMATO_T0 + 5600 : 4800),
     avatarClass: 'store-av-shake',
-    caption: (from, to) => `🍅 ${from} splatted ${to}!`,
+    caption: (from, to) => `${ICON.tomato} ${from} splatted ${to}!`,
     sound: () => sfx.splat(),
     haptic: [0, 450, 140],
     build: buildTomato,
@@ -57,7 +58,7 @@ const GAGS = {
     // With the target's AI video (server/salmonVideos.js) the clip pops up after the slap lands.
     ms: (a) => (a.video ? SALMON_T0 + 5600 : 4800),
     avatarClass: 'store-av-dizzy',
-    caption: (from, to) => `🐟 ${from} salmon-slapped ${to}!`,
+    caption: (from, to) => `${ICON.salmon} ${from} salmon-slapped ${to}!`,
     sound: () => sfx.fishSlap(),
     haptic: [0, 520, 160, 120, 60, 120, 60],
     build: buildSalmon,
@@ -66,7 +67,7 @@ const GAGS = {
     // With the target's AI video (server/cactusVideos.js) the clip pops up once they've jumped.
     ms: (a) => (a.video ? CACTUS_T0 + 5600 : 4900),
     avatarClass: null,
-    caption: (from, to) => `🌵 ${from} sat ${to} on a cactus!`,
+    caption: (from, to) => `${ICON.cactus} ${from} sat ${to} on a cactus!`,
     sound: (a) => sfx.cactus({ video: !!a.video }),
     haptic: [0, 1000, 60, 30, 60, 30, 250],
     build: buildCactus,
@@ -75,7 +76,7 @@ const GAGS = {
     // With the target's AI video (server/chickenVideos.js) the clip pops up once they've run off.
     ms: (a) => (a.video ? CHICKEN_T0 + 5600 : 5900),
     avatarClass: null,
-    caption: (from, to) => `🐔 ${from} sent ${to} chasing a chicken!`,
+    caption: (from, to) => `${ICON.chicken} ${from} sent ${to} chasing a chicken!`,
     sound: (a) => sfx.chicken({ video: !!a.video }),
     haptic: (a) => (a.video ? [0, 300, 30, 120, 30, 120, 30, 120, 30] : [0, 300, 30, 120, 30, 120, 30, 120, 30, 3300, 200]),
     build: buildChicken,
@@ -83,7 +84,7 @@ const GAGS = {
   glove: {
     ms: 4500,
     avatarClass: 'store-av-dizzy',
-    caption: (from, to) => `🥊 ${from} punched ${to}!`,
+    caption: (from, to) => `${ICON.glove} ${from} punched ${to}!`,
     sound: () => sfx.punch(),
     haptic: [0, 300, 220],
     build: buildGlove,
@@ -91,7 +92,7 @@ const GAGS = {
   water_balloon: {
     ms: 4600,
     avatarClass: 'store-av-drenched',
-    caption: (from, to) => `💦 ${from} soaked ${to}!`,
+    caption: (from, to) => `${ICON.splash} ${from} soaked ${to}!`,
     sound: () => sfx.waterBalloon(),
     haptic: [0, 500, 160, 60, 40],
     build: buildWaterBalloon,
@@ -99,7 +100,7 @@ const GAGS = {
   pie: {
     ms: 4800,
     avatarClass: 'store-av-shake',
-    caption: (from, to) => `🥧 ${from} pied ${to}!`,
+    caption: (from, to) => `${ICON.pie} ${from} pied ${to}!`,
     sound: () => sfx.pie(),
     haptic: [0, 380, 200],
     build: buildPie,
@@ -109,7 +110,7 @@ const GAGS = {
     // plays (SPANK_T0 + 5s) instead of the drawn smacks.
     ms: (a) => (a.video ? SPANK_T0 + 5600 : 5600),
     avatarClass: null,
-    caption: (from, to) => `🍑 ${from} spanked ${to}!`,
+    caption: (from, to) => `${ICON.peach} ${from} spanked ${to}!`,
     sound: (a) => sfx.spank({ video: !!a.video, hitAt: (SPANK_T0 + SPANK_HIT) / 1000 }),
     haptic: (a) =>
       a.video
@@ -120,7 +121,7 @@ const GAGS = {
   dishes: {
     ms: 8400,
     avatarClass: null,
-    caption: (from, to) => `🧽 ${from} to ${to}: go do the dishes!!!`,
+    caption: (from, to) => `${ICON.soap} ${from} to ${to}: go do the dishes!!!`,
     sound: (a) => sfx.dishes({ video: !!a.video }),
     haptic: [40, 210, 40, 210, 40, 210, 40, 210, 40, 210, 40, 210, 40, 200, 300, 2400, 30, 220, 30, 220, 30, 220, 30, 220, 30],
     build: buildDishes,
@@ -128,7 +129,7 @@ const GAGS = {
   lightning: {
     ms: 4600,
     avatarClass: 'store-av-charred',
-    caption: (from, to) => `⚡ ${from} struck ${to} with lightning!`,
+    caption: (from, to) => `${ICON.bolt} ${from} struck ${to} with lightning!`,
     sound: () => sfx.lightning(),
     haptic: [0, 700, 60, 40, 60, 40, 300],
     build: buildLightning,
@@ -137,7 +138,7 @@ const GAGS = {
     // With the player's AI video (server/himVideos.js) the clip replaces the whole drawn show.
     ms: (a) => (a.video ? HIM_VIDEO_T0 + 5600 : HIM_MS), // HIM_* declared further down
     avatarClass: 'store-av-him',
-    caption: (from) => `😎 ${from} is HIM.`,
+    caption: (from) => `${ICON.shades} ${from} is HIM.`,
     sound: (a) => sfx.him({ video: !!a.video, dropAt: (HIM_VIDEO_T0 + HIM_SHADES) / 1000 }),
     // Drawn: silent while the lights go down, then a thump on "I", "AM", and a long one on "HIM."
     // Video: one buzz when the shades land on their face.
@@ -147,7 +148,7 @@ const GAGS = {
   aura: {
     ms: () => AURA_MS, // a function: AURA_MS is declared further down
     avatarClass: 'store-av-aura',
-    caption: (from) => `🌌 ${from} is farming aura.`,
+    caption: (from) => `${ICON.galaxy} ${from} is farming aura.`,
     sound: () => sfx.aura({ drop: AURA_DROP / 1000, bpm: AURA_BPM }),
     haptic: () => auraHaptics(),
     build: buildAura,
@@ -155,7 +156,7 @@ const GAGS = {
   crown: {
     ms: 5200,
     avatarClass: 'store-av-glow',
-    caption: (from, to) => `👑 ${from} crowned ${to}!`,
+    caption: (from, to) => `${ICON.crown} ${from} crowned ${to}!`,
     sound: () => sfx.royal(),
     haptic: [20, 40, 20, 40, 120],
     build: buildCrown,
@@ -188,8 +189,8 @@ function burst(stage, { count, glyphs, colors, spread = 140, className = 'sfx-pa
 }
 
 function buildTaunt(stage) {
-  part(stage, 'sfx-taunt-face', '😂');
-  burst(stage, { count: 12, glyphs: ['😂', '🤣', '😆'], spread: 150, delay: 150 });
+  part(stage, 'sfx-taunt-face', ICON.laugh);
+  burst(stage, { count: 12, glyphs: [ICON.laugh], spread: 150, delay: 150 });
   const ha = part(stage, 'sfx-taunt-ha');
   ['H', 'A', ' ', 'H', 'A', ' ', 'H', 'A', '!'].forEach((ch, i) => {
     const s = document.createElement('span');
@@ -200,29 +201,29 @@ function buildTaunt(stage) {
 }
 
 function buildFanfare(stage) {
-  part(stage, 'sfx-trumpet', '🎺');
-  part(stage, 'sfx-cloud', '🌧️');
-  ['🎵', '🎶', '🎵', '🎶'].forEach((note, i) => {
+  part(stage, 'sfx-trumpet', ICON.trumpet);
+  part(stage, 'sfx-cloud', ICON.rainCloud);
+  [ICON.note, ICON.notes, ICON.note, ICON.notes].forEach((note, i) => {
     part(stage, 'sfx-sad-note', note, { animationDelay: `${300 + i * 450}ms`, '--nx': `${-30 + i * 22}px` });
   });
   for (let i = 0; i < 6; i++) {
-    part(stage, 'sfx-drop', '💧', { animationDelay: `${700 + i * 350}ms`, '--nx': `${-24 + (i % 3) * 24}px` });
+    part(stage, 'sfx-drop', ICON.drop, { animationDelay: `${700 + i * 350}ms`, '--nx': `${-24 + (i % 3) * 24}px` });
   }
 }
 
 function buildBomb(stage) {
-  part(stage, 'sfx-bomb', '💣');
-  part(stage, 'sfx-fuse', '✨');
+  part(stage, 'sfx-bomb', ICON.bomb);
+  part(stage, 'sfx-fuse', ICON.sparkle);
   part(stage, 'sfx-shockwave');
-  part(stage, 'sfx-boom', '💥');
+  part(stage, 'sfx-boom', ICON.boom);
   burst(stage, { count: 60, colors: CONFETTI_COLORS, spread: Math.min(window.innerWidth, 520) * 0.6, className: 'sfx-confetti', delay: 900 });
-  burst(stage, { count: 8, glyphs: ['🎉', '🎊', '⭐'], spread: 170, delay: 950 });
+  burst(stage, { count: 8, glyphs: [ICON.party, ICON.star], spread: 170, delay: 950 });
 }
 
 const TOMATO_T0 = 1400; // with an AI video, when the clip pops up, in ms (after the splat lands)
 
 function buildTomato(stage, { targetName, video }) {
-  part(stage, 'sfx-tomato', '🍅');
+  part(stage, 'sfx-tomato', ICON.tomato);
   part(stage, 'sfx-splat');
   for (let i = 0; i < 4; i++) {
     part(stage, 'sfx-drip', '', { animationDelay: `${700 + i * 260}ms`, '--nx': `${-22 + i * 15}px` });
@@ -240,14 +241,14 @@ function buildTomato(stage, { targetName, video }) {
 const SALMON_T0 = 1500; // with an AI video, when the clip pops up, in ms (after the slap lands)
 
 function buildSalmon(stage, { targetName, video }) {
-  part(stage, 'sfx-salmon', '🐟');
+  part(stage, 'sfx-salmon', ICON.salmon);
   part(stage, 'sfx-impact-flash');
   part(stage, 'sfx-slap', 'SLAP!');
-  part(stage, 'sfx-salmon-flop', '🐟');
+  part(stage, 'sfx-salmon-flop', ICON.salmon);
   burst(stage, { count: 14, colors: ['#9fd8ff', '#d6f0ff', '#6cb8e6'], spread: 110, className: 'sfx-juice', delay: 560 });
-  burst(stage, { count: 5, glyphs: ['💦', '💧'], spread: 120, delay: 580 });
+  burst(stage, { count: 5, glyphs: [ICON.splash, ICON.drop], spread: 120, delay: 580 });
   for (let i = 0; i < 3; i++) {
-    part(stage, 'sfx-stink', '〰️', { animationDelay: `${1300 + i * 380}ms`, '--nx': `${-24 + i * 24}px` });
+    part(stage, 'sfx-stink', ICON.stink, { animationDelay: `${1300 + i * 380}ms`, '--nx': `${-24 + i * 24}px` });
   }
   if (video) {
     // Added last so the dimmed screen and the clip cover the drawn slap.
@@ -259,12 +260,12 @@ function buildSalmon(stage, { targetName, video }) {
 }
 
 function buildGlove(stage) {
-  part(stage, 'sfx-glove', '🥊');
+  part(stage, 'sfx-glove', ICON.glove);
   part(stage, 'sfx-pow', 'POW!');
   part(stage, 'sfx-impact-flash');
-  part(stage, 'sfx-bandage', '🩹');
+  part(stage, 'sfx-bandage', ICON.bandage);
   const orbit = part(stage, 'sfx-orbit');
-  ['💫', '⭐', '💫'].forEach((g, i) => {
+  [ICON.dizzy, ICON.star, ICON.dizzy].forEach((g, i) => {
     const s = document.createElement('span');
     s.textContent = g;
     s.style.setProperty('--a', `${i * 120}deg`);
@@ -274,10 +275,10 @@ function buildGlove(stage) {
 
 function buildCrown(stage) {
   part(stage, 'sfx-halo');
-  part(stage, 'sfx-crown', '👑');
-  burst(stage, { count: 14, glyphs: ['✨', '⭐', '✨'], spread: 120, delay: 700 });
+  part(stage, 'sfx-crown', ICON.crown);
+  burst(stage, { count: 14, glyphs: [ICON.sparkle, ICON.star, ICON.sparkle], spread: 120, delay: 700 });
   for (let i = 0; i < 6; i++) {
-    part(stage, 'sfx-sparkle', '✨', {
+    part(stage, 'sfx-sparkle', ICON.sparkle, {
       animationDelay: `${1300 + i * 420}ms`,
       '--nx': `${Math.round(Math.random() * 90 - 45)}px`,
       '--ny': `${Math.round(Math.random() * 70 - 35)}px`,
@@ -289,7 +290,7 @@ function buildWaterBalloon(stage) {
   part(stage, 'sfx-balloon');
   part(stage, 'sfx-splash-ring');
   burst(stage, { count: 18, colors: ['#4ad9ff', '#8ee8ff', '#2aa8e0'], spread: 120, className: 'sfx-droplet', delay: 520 });
-  burst(stage, { count: 6, glyphs: ['💦', '💧'], spread: 110, delay: 540 });
+  burst(stage, { count: 6, glyphs: [ICON.splash, ICON.drop], spread: 110, delay: 540 });
   part(stage, 'sfx-wet-sheen');
   part(stage, 'sfx-puddle');
   for (let i = 0; i < 7; i++) {
@@ -298,24 +299,24 @@ function buildWaterBalloon(stage) {
 }
 
 function buildPie(stage) {
-  part(stage, 'sfx-pie', '🥧');
+  part(stage, 'sfx-pie', ICON.pie);
   part(stage, 'sfx-cream');
   for (let i = 0; i < 3; i++) {
     part(stage, 'sfx-cream-drip', '', { animationDelay: `${900 + i * 500}ms`, '--nx': `${-18 + i * 18}px` });
   }
-  part(stage, 'sfx-cherry', '🍒');
+  part(stage, 'sfx-cherry', ICON.cherry);
   burst(stage, { count: 14, colors: ['#fffaf0', '#ffe9c7', '#fff'], spread: 100, className: 'sfx-cream-blob', delay: 480 });
 }
 
 function buildLightning(stage) {
   part(stage, 'sfx-screen-flash');
-  part(stage, 'sfx-storm', '🌩️');
+  part(stage, 'sfx-storm', ICON.storm);
   const bolt = part(stage, 'sfx-bolt');
   bolt.innerHTML = '<svg viewBox="0 0 40 120" preserveAspectRatio="none" aria-hidden="true"><polygon points="24,0 6,58 20,58 10,120 36,46 21,46 32,0" /></svg>';
   part(stage, 'sfx-zap', 'ZAP!');
-  burst(stage, { count: 10, glyphs: ['⚡', '✨'], spread: 110, delay: 450 });
+  burst(stage, { count: 10, glyphs: [ICON.bolt, ICON.sparkle], spread: 110, delay: 450 });
   for (let i = 0; i < 6; i++) {
-    part(stage, 'sfx-smoke', '💨', { animationDelay: `${1000 + i * 450}ms`, '--nx': `${-22 + (i % 3) * 22}px` });
+    part(stage, 'sfx-smoke', ICON.puff, { animationDelay: `${1000 + i * 450}ms`, '--nx': `${-22 + (i % 3) * 22}px` });
   }
 }
 
@@ -353,7 +354,7 @@ function buildHim(stage, { targetName, video }) {
     });
     el.style.background = emberColors[i % emberColors.length];
   }
-  part(stage, 'sfx-him-shades', '🕶️');
+  part(stage, 'sfx-him-shades', ICON.shades);
   part(stage, 'sfx-him-glint');
 
   // The words go wherever there's room: below the icon if it sits high, else above it.
@@ -379,7 +380,7 @@ function buildHim(stage, { targetName, video }) {
   part(stage, 'sfx-him-ring');
   part(stage, 'sfx-him-ring sfx-him-ring-2');
   burst(stage, { count: 26, colors: ['#ffd84a', '#fff3b0', '#ffb84a'], spread: Math.min(window.innerWidth, 520) * 0.45, className: 'sfx-him-spark', delay: HIM_WORDS_AT[2] });
-  ['🐐', '💯', '🔥', '👑', '🐐', '🔥'].forEach((g, i) => {
+  [ICON.goat, ICON.star, ICON.fire, ICON.crown, ICON.goat, ICON.fire].forEach((g, i) => {
     part(stage, 'sfx-him-float', g, {
       '--k': ((i % 2 ? 1 : -1) * (0.6 + (i % 3) * 0.2)).toFixed(2),
       animationDelay: `${HIM_WORDS_AT[2] + 300 + i * 330}ms`,
@@ -539,7 +540,7 @@ function buildAura(stage, { targetName }) {
     }, 55);
   });
 
-  ['🗿', '⚡', '💜', '🗿', '🔥', '⚡'].forEach((g, i) => {
+  [ICON.moai, ICON.bolt, ICON.purpleHeart, ICON.moai, ICON.fire, ICON.bolt].forEach((g, i) => {
     part(stage, 'sfx-aura-float', g, {
       '--k': ((i % 2 ? 1 : -1) * (0.7 + (i % 3) * 0.25)).toFixed(2),
       animationDelay: `${Math.round(AURA_END + 100 + i * 140)}ms`,
@@ -579,9 +580,9 @@ function faceOf(name) {
     const img = el.tagName === 'IMG' ? el : el.querySelector('img');
     if (img && img.getAttribute('src')) return { src: img.getAttribute('src') };
     const text = el.textContent.trim();
-    if (text) return { emoji: [...text].slice(0, 2).join('') };
+    if (text) return { icon: [...text].slice(0, 2).join('') };
   }
-  return { emoji: emojiForName(name) };
+  return { icon: iconForName(name) };
 }
 
 /** Where a player's icon is on screen (its center), or null if they aren't shown. */
@@ -624,7 +625,7 @@ function puppet(stage, className, name, poses, flip) {
       body.appendChild(img);
     } else {
       body.classList.add('pp-emoji');
-      body.textContent = look.emoji;
+      body.textContent = look.icon;
     }
   }
   el.setPose = (pose) => {
@@ -716,19 +717,19 @@ function buildSpank(stage, { fromName, targetName, bodies, video }) {
     // (SMACK! + a red handprint) 425ms into its 500ms swing.
     const hit = { x: card.x, y: card.y + card.h * 0.12 };
     const hitAt = SPANK_T0 + SPANK_HIT;
-    const swing = part(stage, 'sfx-spank-hand', '✋');
+    const swing = part(stage, 'sfx-spank-hand', ICON.hand);
     swing.style.setProperty('--hx', `${hit.x}px`);
     swing.style.setProperty('--hy', `${hit.y}px`);
     swing.style.setProperty('--side', side);
     later(hitAt - 425, () => swing.classList.add('sfx-spank-hand-once'));
-    part(stage, 'sfx-handprint sfx-handprint-big', '🖐️', { left: `${hit.x}px`, top: `${hit.y}px`, animationDelay: `${hitAt}ms` });
+    part(stage, 'sfx-handprint sfx-handprint-big', ICON.hand, { left: `${hit.x}px`, top: `${hit.y}px`, animationDelay: `${hitAt}ms` });
     part(stage, 'sfx-smack sfx-smack-big', 'SMACK!', { left: `${hit.x + side * 50}px`, top: `${hit.y - 60}px`, animationDelay: `${hitAt}ms` });
     return;
   }
   // A photo has no arm, so a hand swings in for it; a realistic body swings its own.
   let hand = null;
   if (!walkerPoses) {
-    hand = part(stage, 'sfx-spank-hand', '✋');
+    hand = part(stage, 'sfx-spank-hand', ICON.hand);
     hand.style.setProperty('--hx', `${butt.x}px`);
     hand.style.setProperty('--hy', `${butt.y}px`);
     hand.style.setProperty('--side', side);
@@ -774,7 +775,7 @@ function buildSpank(stage, { fromName, targetName, bodies, video }) {
 
   // Each smack lands 425ms into a 500ms swing: SMACK! and a red handprint on the backside.
   [2925, 3425, 3925].forEach((t, i) => {
-    part(stage, 'sfx-handprint', '🖐️', { left: `${butt.x + (i - 1) * 6 * side}px`, top: `${butt.y + (i - 1) * 5}px`, animationDelay: `${t}ms` });
+    part(stage, 'sfx-handprint', ICON.hand, { left: `${butt.x + (i - 1) * 6 * side}px`, top: `${butt.y + (i - 1) * 5}px`, animationDelay: `${t}ms` });
     part(stage, 'sfx-smack', 'SMACK!', { left: `calc(${butt.x + side * 34}px + var(--nudge))`, top: `${butt.y - 70 - i * 8}px`, animationDelay: `${t}ms` });
   });
   part(stage, 'sfx-ow', 'OW!', { left: `calc(${vic.x - side * 10}px + var(--nudge))`, top: `${vic.y - victimH - 20}px` });
@@ -822,7 +823,7 @@ function buildCactus(stage, { targetName, video }) {
   const side = target.x + x > window.innerWidth / 2 ? -1 : 1; // they start and land on the roomier side
   const seat = y - 62;
 
-  part(stage, 'sfx-cactus', '🌵', { left: `${x}px`, top: `${y}px` });
+  part(stage, 'sfx-cactus', ICON.cactus, { left: `${x}px`, top: `${y}px` });
   const sitter = puppet(stage, 'pp-sitter', targetName, null, false);
   moveThrough(sitter, [
     [0, x + side * 78, y],
@@ -869,12 +870,12 @@ function buildChicken(stage, { targetName, video }) {
 
   const runner = puppet(stage, 'pp-runner', targetName, null, false);
   const bird = part(stage, 'sfx-chicken');
-  bird.innerHTML = '<span class="ck-body">🐓</span>';
+  bird.innerHTML = `<span class="ck-body">${ICON.rooster}</span>`;
   // The emoji faces left; mirrored while it runs right.
   const face = (dir) => bird.style.setProperty('--fx', dir === 'right' ? -1 : 1);
   const feathers = (ms, fx) => {
     const puff = part(stage, 'sfx-scene-origin', '', { left: `${fx}px`, top: `${y - 30}px` });
-    burst(puff, { count: 5, glyphs: ['🪶'], spread: 60, delay: ms });
+    burst(puff, { count: 5, glyphs: [ICON.feather], spread: 60, delay: ms });
   };
   face('right');
   runner.classList.add('pp-walk');
@@ -1018,7 +1019,7 @@ function buildDishes(stage, { fromName, targetName, video }) {
   boss.style.setProperty('--side', side);
   const fume = document.createElement('span');
   fume.className = 'dd-fume';
-  fume.innerHTML = '<span class="dd-anger">💢</span><span class="dd-steam dd-steam-l">💨</span><span class="dd-steam dd-steam-r">💨</span>';
+  fume.innerHTML = `<span class="dd-anger">${ICON.anger}</span><span class="dd-steam dd-steam-l">${ICON.puff}</span><span class="dd-steam dd-steam-r">${ICON.puff}</span>`;
   boss.appendChild(fume);
   if (boss.animate) {
     boss.animate([{ transform: at(start) }, { transform: at(stand) }], { duration: 1750, delay: 400, easing: 'ease-in-out', fill: 'forwards' });
@@ -1027,7 +1028,7 @@ function buildDishes(stage, { fromName, targetName, video }) {
   }
 
   part(stage, 'sfx-dish-shout', 'GO DO THE DISHES!!!', { left: `${centered(standAbs.x, 150)}px`, top: `${f.y - PUPPET_H - 30}px` });
-  part(stage, 'sfx-dish-point', '👉', {
+  part(stage, 'sfx-dish-point', ICON.pointRight, {
     left: `${stand.x - side * 62}px`,
     top: `${f.y - PUPPET_H * 0.5}px`,
     '--fx': side === 1 ? -1 : 1,
@@ -1065,7 +1066,7 @@ function buildDishes(stage, { fromName, targetName, video }) {
       const shoulder = Math.max(14, (s === 1 ? edges.right : -edges.left) - 4);
       const { a1, a2 } = reach(ARM.hand - shoulder, ARM.shoulderUp + ARM.lift - ARM.handUp, ARM.upper, ARM.fore);
       const vars = `--s:${s};--sx:${shoulder}px;--sy:${-ARM.shoulderUp}px;--u:${ARM.upper}px;--l:${ARM.fore}px;--a1:${a1}deg;--a2:${a2}deg`;
-      return `<span class="dd-arm" style="${vars}"><span class="dd-upper"><span class="dd-fore"><span class="dd-hand">${s === 1 ? '<span class="dd-sponge">🧽</span>' : ''}</span></span></span></span>`;
+      return `<span class="dd-arm" style="${vars}"><span class="dd-upper"><span class="dd-fore"><span class="dd-hand">${s === 1 ? `<span class="dd-sponge">${ICON.soap}</span>` : ''}</span></span></span></span>`;
     })
     .join('');
   stage.appendChild(rig);
@@ -1076,15 +1077,15 @@ function buildDishes(stage, { fromName, targetName, video }) {
     el.appendChild(g);
     return el;
   };
-  grimy(part(stage, 'sfx-dish-plate', '🍽️', { left: `${f.x}px`, top: `${f.y - SINK_RIM - 2}px` }));
+  grimy(part(stage, 'sfx-dish-plate', ICON.plate, { left: `${f.x}px`, top: `${f.y - SINK_RIM - 2}px` }));
   part(stage, 'sfx-dish-sink', '', { left: `${f.x}px`, top: `${f.y - 10}px` }).innerHTML = '<span class="dd-water"></span>';
 
   // Dirty stack on one side of the sink, clean stack on the other: one plate moves per second.
   const cleanTimes = [2300, 3300, 4300].map((t) => t + DISHES_T0);
   cleanTimes.forEach((t, i) => {
-    grimy(part(stage, 'sfx-dish-dirty', '🍽️', { left: `${f.x - 102}px`, top: `${f.y - 22 - i * 8}px`, '--gone': `${cleanTimes[2 - i] - 300}ms` }));
-    part(stage, 'sfx-dish-clean', '🍽️', { left: `${f.x + 102}px`, top: `${f.y - 22 - i * 8}px`, '--at': `${t}ms` });
-    part(stage, 'sfx-dish-shine', '✨', { left: `${f.x + 112}px`, top: `${f.y - 40 - i * 8}px`, '--at': `${t}ms` });
+    grimy(part(stage, 'sfx-dish-dirty', ICON.plate, { left: `${f.x - 102}px`, top: `${f.y - 22 - i * 8}px`, '--gone': `${cleanTimes[2 - i] - 300}ms` }));
+    part(stage, 'sfx-dish-clean', ICON.plate, { left: `${f.x + 102}px`, top: `${f.y - 22 - i * 8}px`, '--at': `${t}ms` });
+    part(stage, 'sfx-dish-shine', ICON.sparkle, { left: `${f.x + 112}px`, top: `${f.y - 40 - i * 8}px`, '--at': `${t}ms` });
   });
 
   for (let i = 0; i < 10; i++) {
@@ -1300,7 +1301,7 @@ function usableBodies(bodies) {
 }
 
 /**
- * Plays one gag right away and returns how long it lasts. `icon` is the catalog emoji, used
+ * Plays one gag right away and returns how long it lasts. `icon` is the catalog icon, used
  * as a fallback for an unknown item id.
  */
 function playNow(layer, { itemId, fromName, targetName, icon, bodies, video }) {
@@ -1320,14 +1321,14 @@ function playNow(layer, { itemId, fromName, targetName, icon, bodies, video }) {
 
   if (reducedMotion || !gag) {
     stage.classList.add('sfx-simple');
-    part(stage, 'sfx-simple-glyph', icon || '✨');
+    part(stage, 'sfx-simple-glyph', icon || ICON.sparkle);
   } else {
     gag.build(stage, { fromName, targetName, bodies: usable.bodies, video: usable.video });
   }
 
   const self = !fromName || fromName === targetName;
   if (gag && fromName) showCaption(layer, gag.caption(fromName, targetName), ms);
-  else if (!self) showCaption(layer, `${icon || '✨'} ${fromName} → ${targetName}`, ms);
+  else if (!self) showCaption(layer, `${icon || ICON.sparkle} ${fromName} → ${targetName}`, ms);
 
   // Follow the target's avatar for the whole show (screens re-render, lists scroll), and
   // keep the avatar's mood class on whichever element currently represents them.

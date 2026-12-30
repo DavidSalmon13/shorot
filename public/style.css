@@ -38,7 +38,7 @@
   --team-neutral: #a7aabb;
   --team-assassin: #f5f5f9;
 
-  --font: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font: 'Fredoka', 'Shorot Icons', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
   --glass-bg: rgba(70, 36, 15, 0.94);
   --glass-bg-strong: rgba(36, 18, 7, 0.72);
@@ -1706,7 +1706,7 @@ body:has(#lobby-bar:not(.hidden)) .app-main {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'Shorot Icons', SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .mt-card-title {
@@ -2399,7 +2399,7 @@ body:has(#lobby-bar:not(.hidden)) .app-main {
   font-weight: 700;
   letter-spacing: 0.03em;
   text-align: center;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'Shorot Icons', SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .ts-stop-btn {
@@ -2764,7 +2764,7 @@ body:has(#lobby-bar:not(.hidden)) .app-main {
   font-variant-numeric: tabular-nums;
   border: 1px solid rgba(0, 0, 0, 0.2);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'Shorot Icons', SFMono-Regular, Menlo, Consolas, monospace;
   line-height: 1;
   overflow: hidden;
 }
@@ -3825,7 +3825,7 @@ button.aiof-seat-open:hover {
   font-variant-numeric: tabular-nums;
   border: 1px solid rgba(0, 0, 0, 0.2);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'Shorot Icons', SFMono-Regular, Menlo, Consolas, monospace;
   line-height: 1;
   overflow: hidden;
 }
@@ -4409,7 +4409,7 @@ button.aiof-seat-open:hover {
   font-variant-numeric: tabular-nums;
   border: 1px solid rgba(0, 0, 0, 0.2);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'Shorot Icons', SFMono-Regular, Menlo, Consolas, monospace;
   line-height: 1;
   overflow: hidden;
 }
@@ -4538,7 +4538,7 @@ button.aiof-seat-open:hover {
 
 .confirm-title {
   margin: 0;
-  font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Fredoka', 'Shorot Icons', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 1.35rem;
   font-weight: 700;
 }
@@ -4789,7 +4789,7 @@ button.confirm-danger {
 
 .bf-reveal-kicker {
   margin: 0;
-  font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Fredoka', 'Shorot Icons', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 2.4rem;
   font-weight: 700;
   line-height: 1;
@@ -4890,7 +4890,7 @@ button.confirm-danger {
 }
 
 .bf-rc-rank {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, 'Shorot Icons', SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 1.7rem;
   font-weight: 800;
   line-height: 1;
@@ -4936,7 +4936,7 @@ button.confirm-danger {
 }
 
 .bf-reveal-num {
-  font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Fredoka', 'Shorot Icons', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 7rem;
   font-weight: 700;
   line-height: 1;
@@ -4956,7 +4956,7 @@ button.confirm-danger {
 .bf-reveal-verdict {
   margin: 0.4rem 0 0;
   min-height: 0;
-  font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: 'Fredoka', 'Shorot Icons', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 3.2rem;
   font-weight: 700;
   line-height: 1;
@@ -7150,6 +7150,7 @@ body.store-picking [data-player] {
 /* The spanking hand: raised up and back on the sender's side, swings down onto the target's
    backside at 85% of each 0.5s swing (when the SMACK! lands). */
 .sfx-spank-hand {
+  color: #f2c9a0;
   left: var(--hx);
   top: var(--hy);
   font-size: 54px;
@@ -7183,6 +7184,7 @@ body.store-picking [data-player] {
 }
 
 .sfx-handprint {
+  color: #ff3b3b;
   font-size: 1.1rem;
   opacity: 0;
   filter: drop-shadow(0 0 6px #ff3b3b) saturate(2) hue-rotate(-20deg);
@@ -8633,7 +8635,7 @@ body.store-picking [data-player] {
 }
 
 .rating-card-diamond::after {
-  content: '💎 Player of the week';
+  content: var(--ico-diamond) ' Player of the week';
   margin-top: 0.4rem;
   font-size: 0.8rem;
   font-weight: 700;
@@ -8714,6 +8716,7 @@ body.store-picking [data-player] {
 }
 
 .bf-slap-hand {
+  color: #f2c9a0;
   position: absolute;
   right: -44px;
   top: 50%;

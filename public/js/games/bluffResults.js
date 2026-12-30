@@ -3,7 +3,8 @@
  * every player's stats. Everything comes from the bluffState gameover payload: `ranking`, `seats`,
  * `handLuck` and `callStats` (server/games/bluff.js; no callStats = no bluff calls recorded).
  */
-import { emojiForName } from '../shared/playerEmoji.js';
+import { iconForName } from '../shared/playerIcon.js';
+import { ICON } from '../shared/icons.js';
 
 let shownKey = null; // what's on screen, so a repeated push doesn't replay the podium
 
@@ -31,12 +32,12 @@ export function matchHighlights({ handLuck = [], callStats = [] }) {
     const { names } = top;
     out.push({ title, who: names.length > 2 ? `${names.length} players tied` : names.join(' & '), detail: detail(top) });
   };
-  add('🍀 Best cards', leaders(handLuck, (r) => r.avg), (t) => `${t.best.toFixed(2)} average hand`);
-  add('💪 Best single hand', leaders(handLuck, (r) => r.bestHandScore || 0), (t) =>
+  add(`${ICON.clover} Best cards`, leaders(handLuck, (r) => r.avg), (t) => `${t.best.toFixed(2)} average hand`);
+  add(`${ICON.biceps} Best single hand`, leaders(handLuck, (r) => r.bestHandScore || 0), (t) =>
     handLuck.find((r) => r.name === t.names[0]).bestHand);
-  add('📣 Called on the most', leaders(callStats, (r) => r.timesCalled), (t) => times(t.best));
-  add('🤥 Caught bluffing the most', leaders(callStats, (r) => r.caught), (t) => times(t.best));
-  add('🎯 Best bluff catcher', leaders(callStats, (r) => r.correct), (t) =>
+  add(`${ICON.megaphone} Called on the most`, leaders(callStats, (r) => r.timesCalled), (t) => times(t.best));
+  add(`${ICON.masks} Caught bluffing the most`, leaders(callStats, (r) => r.caught), (t) => times(t.best));
+  add(`${ICON.target} Best bluff catcher`, leaders(callStats, (r) => r.correct), (t) =>
     t.best === 1 ? '1 right call' : `${t.best} right calls`);
   return out;
 }
@@ -55,7 +56,7 @@ function podium(ranking, seats) {
       img.alt = '';
       face.append(img);
     } else {
-      face.textContent = emojiForName(row.name);
+      face.textContent = iconForName(row.name);
     }
     const block = el('div', 'bf-podium-block');
     block.append(el('span', 'bf-podium-rank', place), el('span', 'bf-podium-points', `${row.points} pts`));

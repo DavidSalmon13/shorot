@@ -42,8 +42,8 @@
   --danger: #ff5c6c;
   --team-blue: #5b8cff;
 
-  --font: 'Inter', 'Rubik', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-display: 'Space Grotesk', 'Rubik', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font: 'Inter', 'Rubik', 'Shorot Icons', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Space Grotesk', 'Rubik', 'Inter', 'Shorot Icons', -apple-system, BlinkMacSystemFont, sans-serif;
 
   --glass-bg: rgba(22, 22, 29, 0.98);
   --glass-bg-strong: #16161d;
@@ -420,6 +420,19 @@
   background: var(--ar-surface-2);
   border-radius: 50%;
   padding: 2px;
+}
+
+/* Players without a sticker: their animal icon in the same disc a photo gets. */
+:where(:root[data-skin="arcade"]) #lobby-list .player-emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.6rem;
+  background: var(--ar-surface-2);
+  border-radius: 50%;
 }
 
 :where(:root[data-skin="arcade"]) :is(.lobby-report-btn, .lobby-kick-btn) {

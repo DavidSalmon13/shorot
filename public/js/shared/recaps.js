@@ -9,6 +9,8 @@
  * Server events: 'recapStatus' { available, roomEnabled, status: 'none'|'rendering'|'ready', id, url }
  * pushed to the room on every change; 'getRecapStatus' pulls it after a (re)join.
  */
+import { ICON } from './icons.js';
+
 let socket = null;
 let getIsHost = () => false;
 let status = { available: false, status: 'none' };
@@ -125,7 +127,7 @@ function render() {
   chip.classList.toggle('hidden', !show);
   chip.classList.toggle('ready', s.status === 'ready');
   chipLabel.disabled = s.status !== 'ready';
-  chipLabel.textContent = s.status === 'ready' ? '▶ Watch recap' : '🎬 Making your recap…';
+  chipLabel.textContent = s.status === 'ready' ? `${ICON.play} Watch recap` : `${ICON.film} Making your recap…`;
   if (section) {
     section.classList.toggle('hidden', !s.available);
     toggleBtns.forEach((b) => b.classList.toggle('selected', (b.dataset.on === 'true') === (s.roomEnabled !== false)));

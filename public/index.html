@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Shorot" />
+  <link rel="stylesheet" href="icons.css" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="theme-afterglow.css" />
   <link rel="stylesheet" href="theme-arcade.css" />
@@ -226,7 +227,7 @@
             <!-- No accept filter: opens the system file browser, which can reach chat-app sticker
                  folders that the photo picker hides. -->
             <input id="sticker-any-file-input" type="file" class="hidden" />
-            <p class="muted sticker-add-hint">📁 adds a sticker from your files (WhatsApp: Android › media › com.whatsapp › WhatsApp › Media › WhatsApp Stickers) · 📋 pastes a copied one</p>
+            <p class="muted sticker-add-hint"><i class="ico ico-folder" aria-hidden="true"></i> adds a sticker from your files (WhatsApp: Android › media › com.whatsapp › WhatsApp › Media › WhatsApp Stickers) · <i class="ico ico-clipboard" aria-hidden="true"></i> pastes a copied one</p>
             <p id="sticker-error" class="error hidden"></p>
           </div>
         </div>
@@ -848,7 +849,7 @@
               <div class="wf-title">WAR<span>FRONT</span></div>
               <div class="lbl" id="wf-team-sub" style="color: #b8c6d4">Lobby</div>
             </div>
-            <span class="amb wf-badge hidden" id="wf-host-badge">👑 HOST</span>
+            <span class="amb wf-badge hidden" id="wf-host-badge"><i class="ico ico-crown" aria-hidden="true"></i> HOST</span>
           </div>
           <div class="wf-vista-fade"></div>
         </div>
@@ -876,7 +877,7 @@
               <button class="mbtn wf-join-blue" type="button" id="wf-join-blue">Join Blue</button>
             </div>
           </div>
-          <button class="mbtn wf-captain-btn" type="button" id="wf-captain-btn">👑 Become Captain</button>
+          <button class="mbtn wf-captain-btn" type="button" id="wf-captain-btn"><i class="ico ico-crown" aria-hidden="true"></i> Become Captain</button>
           <div class="lbl wf-bench hidden" id="wf-bench"></div>
         </div>
 
@@ -899,11 +900,11 @@
             <span class="lbl">Map size</span>
             <div class="seg" id="wf-size-seg" style="grid-template-columns: repeat(3, minmax(0, 1fr))"></div>
           </div>
-          <button class="mbtn" type="button" id="wf-randomize-btn">🎲 Randomize Teams</button>
+          <button class="mbtn" type="button" id="wf-randomize-btn"><i class="ico ico-dice" aria-hidden="true"></i> Randomize Teams</button>
         </div>
 
         <button class="wf-start" type="button" id="wf-start-btn">
-          <span>⚔️</span>
+          <span><i class="ico ico-swords" aria-hidden="true"></i></span>
           <span>START BATTLE</span>
         </button>
         <div class="grn wf-status" id="wf-team-status"></div>
@@ -947,7 +948,7 @@
 
         <!-- Free for all: the knock-out banner (5b-ffa-battlefield.html), in the mockup's event-strip style. -->
         <div class="wf-out-banner hidden" id="wf-out-banner">
-          <span class="well scan wf-out-icon" id="wf-out-icon">💥</span>
+          <span class="well scan wf-out-icon" id="wf-out-icon"><i class="ico ico-boom" aria-hidden="true"></i></span>
           <span class="wf-out-body"><span class="amb wf-out-title" id="wf-out-title"></span><span class="wf-out-text" id="wf-out-text"></span></span>
         </div>
 
@@ -963,8 +964,8 @@
           <button type="button" id="wf-menu-btn" aria-label="Menu" style="position: absolute; left: 8px; top: 8px; z-index: 9; height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #cfe0ee; background: rgba(3,5,8,.8); box-shadow: inset 0 0 0 1px #3d4955">☰ Menu</button>
           <div id="wf-strip" style="position: absolute; right: 8px; top: 8px; z-index: 9; display: flex; flex-direction: column; align-items: flex-end; gap: 3px"></div>
           <div id="wf-feed" style="position: absolute; left: 8px; bottom: 10px; z-index: 9; display: flex; flex-direction: column; gap: 1px; font-size: 11px; line-height: 1.35; text-shadow: 0 1px 2px #000, 0 0 4px #000; pointer-events: none"></div>
-          <div class="edge hidden" id="wf-edge-r" style="right: 4px; top: 50%; width: 18px; height: 40px; margin-top: -20px; background: rgba(3,5,8,.55)">▶</div>
-          <div class="edge hidden" id="wf-edge-l" style="left: 4px; top: 50%; width: 18px; height: 40px; margin-top: -20px; background: rgba(3,5,8,.55)">◀</div>
+          <div class="edge hidden" id="wf-edge-r" style="right: 4px; top: 50%; width: 18px; height: 40px; margin-top: -20px; background: rgba(3,5,8,.55)"><i class="ico ico-forward" aria-hidden="true"></i></div>
+          <div class="edge hidden" id="wf-edge-l" style="left: 4px; top: 50%; width: 18px; height: 40px; margin-top: -20px; background: rgba(3,5,8,.55)"><i class="ico ico-back" aria-hidden="true"></i></div>
         </div>
 
         <!-- Console: minimap, selected stack, resources, command card, Move / Haul / Hold -->
@@ -993,11 +994,11 @@
               <button type="button" id="wf-tab-weapons">Weapons<span class="wf-tabn" id="wf-weapon-count"></span></button>
             </div>
             <span style="display: flex; align-items: baseline; gap: 5px">
-              <span class="amb" style="font-size: 17px; font-weight: 700">🔩 <span id="wf-supply">0</span></span>
+              <span class="amb" style="font-size: 17px; font-weight: 700"><i class="ico ico-nut" aria-hidden="true"></i> <span id="wf-supply">0</span></span>
               <span id="wf-supply-rate" style="font-size: 10px; color: #8fa3b5; margin-right: 5px">+0/s</span>
-              <span style="font-size: 17px; font-weight: 700; color: #5ad8ff; text-shadow: 0 0 6px rgba(90,216,255,.5)">💎 <span id="wf-minerals">0</span></span>
+              <span style="font-size: 17px; font-weight: 700; color: #5ad8ff; text-shadow: 0 0 6px rgba(90,216,255,.5)"><i class="ico ico-gem" aria-hidden="true"></i> <span id="wf-minerals">0</span></span>
               <!-- Army size against the unit cap (plan Step 22, 2-battlefield.html) -->
-              <span class="wf-army" title="Your army / unit cap">⚔ <span id="wf-army">0</span><span class="wf-army-cap" id="wf-army-cap"></span></span>
+              <span class="wf-army" title="Your army / unit cap"><i class="ico ico-swords" aria-hidden="true"></i> <span id="wf-army">0</span><span class="wf-army-cap" id="wf-army-cap"></span></span>
             </span>
           </div>
           <div class="well tm-red" id="wf-cards" style="padding: 5px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px"></div>
@@ -1008,9 +1009,9 @@
           <div class="well hidden" id="wf-craft-cards" style="padding: 5px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px"></div>
           <!-- Move / Haul / Hold, plus Select all (plan Step 23) -->
           <div class="wf-cmdrow" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
-            <button type="button" class="cmd sys" id="wf-cmd-move"><span class="ci">➤</span><span class="cn">Move</span></button>
-            <button type="button" class="cmd sys" id="wf-cmd-haul"><span class="ci">⛏️</span><span class="cn">Haul</span></button>
-            <button type="button" class="cmd sys" id="wf-cmd-hold"><span class="ci">🛡️</span><span class="cn">Hold</span></button>
+            <button type="button" class="cmd sys" id="wf-cmd-move"><span class="ci"><i class="ico ico-arrow-right" aria-hidden="true"></i></span><span class="cn">Move</span></button>
+            <button type="button" class="cmd sys" id="wf-cmd-haul"><span class="ci"><i class="ico ico-pick" aria-hidden="true"></i></span><span class="cn">Haul</span></button>
+            <button type="button" class="cmd sys" id="wf-cmd-hold"><span class="ci"><i class="ico ico-shield" aria-hidden="true"></i></span><span class="cn">Hold</span></button>
             <button type="button" class="cmd sys" id="wf-cmd-all" title="Select all your fighters (tap again to add Workers)"><span class="ci">⊕</span><span class="cn">All</span></button>
           </div>
         </div>
@@ -1049,7 +1050,7 @@
         </div>
 
         <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 0 10px">
-          <button class="mbtn" type="button" id="wf-go-again">⚔️ Play Again</button>
+          <button class="mbtn" type="button" id="wf-go-again"><i class="ico ico-swords" aria-hidden="true"></i> Play Again</button>
           <button class="mbtn" type="button" id="wf-go-back">Back to Lobby</button>
         </div>
         <div class="wf-error" id="wf-go-error"></div>

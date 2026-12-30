@@ -4,6 +4,7 @@
 
 import { renderScoreboard } from '../shared/scoreboard.js';
 import { requestBackToLobby } from '../shared/backToLobby.js';
+import { ICON } from '../shared/icons.js';
 
 // Last phase seen, so Back to Lobby only asks for confirmation mid-match.
 let backPhase = null;
@@ -104,7 +105,7 @@ function renderMmRevealedRow(r, kind, targetIsZero) {
 
   const pointsTd = document.createElement('td');
   const bullseye = !isJudged && r.bullseye;
-  pointsTd.textContent = bullseye ? `${r.points} 🎯` : String(r.points);
+  pointsTd.textContent = bullseye ? `${r.points} ${ICON.target}` : String(r.points);
   if (bullseye) pointsTd.classList.add('mm-bullseye');
   tr.appendChild(pointsTd);
 

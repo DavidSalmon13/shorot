@@ -14,6 +14,7 @@
 
 import { playStoreFx } from './storeFx.js';
 import { setTokenBalance } from './tokens.js';
+import { ICON } from './icons.js';
 
 const row = document.getElementById('store-action-row');
 const layer = document.getElementById('store-fx-layer');
@@ -34,7 +35,7 @@ let buying = null; // itemId whose purchase is in flight
 
 function iconFor(itemId) {
   const item = catalog.get(itemId);
-  return (item && item.icon) || '✨';
+  return (item && ICON[item.icon]) || ICON.sparkle;
 }
 
 /** Loads the signed-in player's catalog + owned consumables and (re)renders the tray. */
@@ -120,7 +121,7 @@ function shopButton() {
   btn.title = 'Shop';
   btn.setAttribute('aria-label', 'Shop');
   btn.setAttribute('aria-expanded', String(shopOpen));
-  btn.textContent = '🛒';
+  btn.textContent = ICON.cart;
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (picking) stopPicking();
@@ -141,7 +142,7 @@ function shopPanel() {
   title.textContent = 'Shop';
   const bal = document.createElement('span');
   bal.className = 'store-shop-balance';
-  bal.textContent = `🪙 ${balance.toLocaleString()}`;
+  bal.textContent = `${ICON.coin} ${balance.toLocaleString()}`;
   head.append(title, bal);
   panel.appendChild(head);
 
@@ -152,7 +153,7 @@ function shopPanel() {
 
     const icon = document.createElement('span');
     icon.className = 'store-shop-icon';
-    icon.textContent = item.icon;
+    icon.textContent = ICON[item.icon] || ICON.sparkle;
 
     const info = document.createElement('div');
     info.className = 'store-shop-info';
@@ -168,7 +169,7 @@ function shopPanel() {
     const buy = document.createElement('button');
     buy.type = 'button';
     buy.className = 'store-shop-buy';
-    buy.textContent = buying === item.id ? '…' : `🪙 ${item.price}`;
+    buy.textContent = buying === item.id ? '…' : `${ICON.coin} ${item.price}`;
     buy.disabled = !!buying || balance < item.price;
     buy.addEventListener('click', () => buyItem(item.id));
 

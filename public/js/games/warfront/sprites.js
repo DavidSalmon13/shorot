@@ -3,6 +3,8 @@
 // Team colour comes from a .tm-red / .tm-blue wrapper filling the .tc / .tcd parts.
 // The lifted art below is verbatim; the "Drawn for the game" section at the end is new art
 // in the same conventions for things the mockups don't draw yet (see plan Step 14).
+import { ICON } from '../../shared/icons.js';
+
 
 export const UNIT_SPRITES = {
   militiaman: '<svg viewBox="0 0 32 40" aria-hidden="true"><ellipse class="sh" cx="16" cy="37.5" rx="9.5" ry="2.8"></ellipse><rect fill="#3d3328" x="12" y="28.5" width="3.6" height="8.5" rx="1.2"></rect><rect fill="#2f271e" x="16.6" y="28.5" width="3.6" height="8.5" rx="1.2"></rect><path class="tc" d="M11 15.5 L21 15.5 L22 30 L10 30 Z"></path><path fill="#000" opacity=".22" d="M16 15.5 L21 15.5 L22 30 L16 30 Z"></path><rect fill="#5a3b22" x="10.6" y="23.6" width="10.8" height="2"></rect><rect fill="#f59e0b" x="15.2" y="23.4" width="1.8" height="2.4"></rect><rect fill="#7d8592" x="8.2" y="24.6" width="3" height="4" rx=".6"></rect><circle fill="#e8c39e" cx="16" cy="12.4" r="3.4"></circle><path fill="#9aa2ae" d="M10.2 11.4 L21.8 11.4 L20 9.6 Q16 5.2 12 9.6 Z"></path><path fill="#000" opacity=".2" d="M16 6.6 Q18.4 7.2 20 9.6 L21.8 11.4 L16 11.4 Z"></path><circle fill="#2a1a10" cx="17.2" cy="12.8" r=".6"></circle><path class="ln" stroke="#e8c39e" d="M20.6 18 L23.6 20.4"></path><path class="ln" stroke="#8b6b3a" d="M24 4.5 L23.2 37"></path><path fill="#c9ccd2" d="M24.1 0.4 L25.8 5.2 L22.6 5.2 Z"></path></svg>',
@@ -84,10 +86,10 @@ export function weaponSprite(weaponId) {
 
 // Chip icons for stacks, from the spec's unit tables (the mockup's chips use these too).
 export const UNIT_ICONS = {
-  laborer: '⛏️', peon: '⛏️', acolyte: '⛏️',
-  militiaman: '🛠️', crossbow: '🎯', outrider: '🐴', bastion: '🏯', ballista: '💥',
-  warrior: '🗡️', skirmisher: '🪃', raider: '🐎', berserker: '🪓', warchief: '👑',
-  apprentice: '✨', mysticArcher: '🏹', battlemage: '🔥', summoner: '🧿', archmage: '🪄', golem: '🗿',
+  laborer: ICON.pick, peon: ICON.pick, acolyte: ICON.pick,
+  militiaman: ICON.hammer, crossbow: ICON.crossbow, outrider: ICON.horse, bastion: ICON.tower, ballista: ICON.ballista,
+  warrior: ICON.blade, skirmisher: ICON.boomerang, raider: ICON.cavalry, berserker: ICON.axe, warchief: ICON.crown,
+  apprentice: ICON.sparkle, mysticArcher: ICON.bow, battlemage: ICON.fire, summoner: ICON.orb, archmage: ICON.wand, golem: ICON.golem,
 };
 
 // Golem (Arcane, summoned with a Summoner): a stone hulk with glowing rune eyes and a

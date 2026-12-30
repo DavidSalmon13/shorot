@@ -6,7 +6,7 @@ import { renderScoreboard } from '../shared/scoreboard.js';
 import { playRatingShowdown } from '../shared/ratingShowdown.js';
 import { roundResultSheet, closeRoundResultSheet } from './bluffRoundResult.js';
 import { confirmDialog } from '../shared/confirmDialog.js';
-import { emojiForName } from '../shared/playerEmoji.js';
+import { iconForName } from '../shared/playerIcon.js';
 import { clearBluffResults, renderBluffResults } from './bluffResults.js';
 import { cancelSlap, scheduleSlap, slapRemainingMs } from './bluffSlap.js';
 import { setTokenBalance } from '../shared/tokens.js';
@@ -15,6 +15,7 @@ import { applyCosmetics } from '../shared/cosmetics.js';
 import { sfx, haptics, haptic } from '../fx.js';
 import { requestBackToLobby } from '../shared/backToLobby.js';
 import { makeSeatDraggable, isSeatDragActive, setSeatDragEndHandler } from './bluffSeatDrag.js';
+import { ICON } from '../shared/icons.js';
 
 // Last phase seen, so Back to Lobby only asks for confirmation mid-match.
 let backPhase = null;
@@ -374,7 +375,7 @@ function renderBfSeats(seats, opts = {}) {
     } else {
       const emoji = document.createElement('span');
       emoji.className = 'bf-seat-emoji';
-      emoji.textContent = emojiForName(seat.name);
+      emoji.textContent = iconForName(seat.name);
       avatar.appendChild(emoji);
     }
     seatEl.appendChild(avatar);
@@ -953,7 +954,7 @@ function renderOddsBoard(betting, seats) {
 
   const backed = {}; // pick -> "🎲 100 ×2.7" (one entry per bet on them)
   (betting.myGlobalBets || []).forEach((bet) => {
-    const label = bet.odds ? `🎲 ${bet.stake} ×${bet.odds}` : `🎲 ${bet.stake}`;
+    const label = bet.odds ? `${ICON.dice} ${bet.stake} ×${bet.odds}` : `${ICON.dice} ${bet.stake}`;
     backed[bet.pick] = backed[bet.pick] ? `${backed[bet.pick]} · ${label}` : label;
   });
 
@@ -1049,7 +1050,7 @@ function showOfferToast(offer) {
 
   const avatar = document.createElement('span');
   avatar.className = 'bet-offer-avatar';
-  avatar.textContent = emojiForName(offer.bettorName);
+  avatar.textContent = iconForName(offer.bettorName);
   avatar.setAttribute('aria-hidden', 'true');
 
   const body = document.createElement('div');
@@ -1230,13 +1231,13 @@ function renderMyBets(globalBets, sideBets) {
   globalBets.forEach((bet) => {
     const li = document.createElement('li');
     const label = bet.trigger === 'start' ? 'to win the match' : 'to win from here';
-    li.textContent = `🎲 ${bet.stake} tokens on ${bet.pick} ${label}`;
+    li.textContent = `${ICON.dice} ${bet.stake} tokens on ${bet.pick} ${label}`;
     bfBetMine.appendChild(li);
   });
   sideBets.forEach((bet) => {
     const li = document.createElement('li');
     const vs = bet.opponentName ? ` vs. ${bet.opponentName}` : '';
-    li.textContent = `🤝 ${bet.stake} tokens that ${bet.pick} loses this round${vs}`;
+    li.textContent = `${ICON.handshake} ${bet.stake} tokens that ${bet.pick} loses this round${vs}`;
     bfBetMine.appendChild(li);
   });
 }

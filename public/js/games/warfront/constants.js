@@ -3,6 +3,8 @@
  * card names and hotkeys. Must NOT contain: state, DOM or functions.
  * Mirrors the server tables where both exist (server/games/warfront/engine/data.js).
  */
+import { ICON } from '../../shared/icons.js';
+
 
 export const RACES = [
   { id: 'forge', name: 'FORGE', desc: 'The great builders. Defense + economy; fields structures.' },
@@ -47,7 +49,7 @@ export const TOWER_ROOF_PX = 100;
 export const FACILITY_TYPES = new Set(['refinery', 'barracks', 'workshop', 'tower']);
 export const FACILITY_NAMES = { refinery: 'Refinery', barracks: 'Forward Barracks', workshop: 'Workshop', tower: 'Tower' };
 export const FACILITY_ORDERS = {
-  refinery: '▸ YOUR HAULERS UNLOAD HERE · +1💎/S ON ITS VEIN',
+  refinery: `▸ YOUR HAULERS UNLOAD HERE · +1${ICON.gem}/S ON ITS VEIN`,
   barracks: '▸ RECRUIT: NEW UNITS STEP OUT HERE',
   workshop: '▸ CRAFT A WEAPON BELOW · ONE AT A TIME',
   tower: '▸ SEND UP TO 3 UNITS ONTO ITS ROOF',
@@ -95,9 +97,9 @@ export const SPEED_NAMES = ['Static', 'Normal', 'Fast', 'Very fast'];
 
 // One line on what each unit is for, shown in the info well and on a card's long press.
 export const UNIT_INFO = {
-  laborer: 'Carves 🔩 from the supply wall, hauls 💎 from veins, builds. Forge Workers carve faster.',
-  peon: 'Carves 🔩 from the supply wall, hauls 💎 from veins, builds. Cheap and tireless.',
-  acolyte: 'Carves 🔩 from the supply wall, hauls 💎 from veins, builds. Serves the Arcane circle.',
+  laborer: `Carves ${ICON.nut} from the supply wall, hauls ${ICON.gem} from veins, builds. Forge Workers carve faster.`,
+  peon: `Carves ${ICON.nut} from the supply wall, hauls ${ICON.gem} from veins, builds. Cheap and tireless.`,
+  acolyte: `Carves ${ICON.nut} from the supply wall, hauls ${ICON.gem} from veins, builds. Serves the Arcane circle.`,
   militiaman: 'Spear infantry. Holds the line and beats cavalry.',
   crossbow: 'Shoots two tiles. Shreds infantry, but riders run it down.',
   outrider: 'Fast cavalry. Rides down archers and casters.',
@@ -115,7 +117,7 @@ export const UNIT_INFO = {
   archmage: 'Master caster. Steadies your luck nearby and curses the enemy\'s.',
   golem: 'A summoned stone guardian. Slow to kill, never moves.',
   tower: 'Up to 3 of your units can stand on its roof. Archers and mages shoot from it with +1 range, and nobody can hit them until the tower falls.',
-  refinery: 'Your haulers unload here. +1💎 per second on its vein.',
+  refinery: `Your haulers unload here. +1${ICON.gem} per second on its vein.`,
   barracks: 'A forward spawn point: new units can step out here.',
   workshop: 'Crafts special weapons for your arsenal.',
 };
@@ -123,10 +125,10 @@ export const UNIT_INFO = {
 /** "⚔ 5 · ❤ 21 · » Normal · ◎ 2" for a type (falls back to just HP before stats arrive). */
 export function statLine(type) {
   const st = UNIT_STATS[type];
-  if (!st) return `❤ ${UNIT_MAX_HP[type] || '?'}`;
+  if (!st) return `${ICON.heart} ${UNIT_MAX_HP[type] || '?'}`;
   const parts = [];
-  if (st.atk) parts.push(`⚔ ${st.atk}`);
-  parts.push(`❤ ${st.hp}`);
+  if (st.atk) parts.push(`${ICON.swords} ${st.atk}`);
+  parts.push(`${ICON.heart} ${st.hp}`);
   parts.push(`» ${SPEED_NAMES[st.move] || st.move}`);
   if (st.atk) parts.push(`◎ ${st.range}`);
   return parts.join(' · ');

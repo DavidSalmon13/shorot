@@ -15,7 +15,7 @@ import { sfx, haptics, isMuted, toggleMuted } from './fx.js';
 import { screens, showScreen, showGenerating, selectChip } from './shared/dom.js';
 import { initHistory, setLobbyHistory } from './shared/history.js';
 import { confirmDialog } from './shared/confirmDialog.js';
-import { emojiForName } from './shared/playerEmoji.js';
+import { iconForName } from './shared/playerIcon.js';
 import { initAccount, refreshCard, onLockedStickers, openPlayerCard } from './shared/account.js';
 import { initStore, refreshStore } from './shared/storeActions.js';
 import { initCosmeticEffects } from './shared/cosmeticEffects.js';
@@ -27,6 +27,7 @@ import { applyCosmetics, applyMyBoardSkin } from './shared/cosmetics.js';
 import { initFitTileNames } from './shared/fitTileNames.js';
 import { initRoomBadges, setRoomBadges } from './shared/roomBadges.js';
 import { initGameRules, showRulesFirstTime } from './shared/gameRules.js';
+import { ICON } from './shared/icons.js';
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -234,15 +235,15 @@ function buildStickerGrid(container, onPick, adders, errorEl) {
       btn.addEventListener('click', () => {
         const badge = lockedStickers.get(file);
         errorEl.textContent = badge
-          ? `🔒 Earn the "${badge}" badge to unlock this sticker`
-          : '🔒 Earn its badge to unlock this sticker';
+          ? `${ICON.lock} Earn the "${badge}" badge to unlock this sticker`
+          : `${ICON.lock} Earn its badge to unlock this sticker`;
         errorEl.classList.remove('hidden');
       });
       container.appendChild(btn);
       return;
     }
     btn.addEventListener('click', () => {
-      // Tapping the already-selected sticker clears it back to the emoji fallback.
+      // Tapping the already-selected sticker clears it back to the icon fallback.
       onPick(mySticker === file ? null : file);
     });
     container.appendChild(btn);
@@ -323,8 +324,8 @@ socket.on('stickersUpdated', ({ stickers }) => applyStickerFiles(stickers));
 // sticker or image (WhatsApp Web/Desktop "Copy image", iPhone sticker copy, keyboard stickers).
 const STICKER_ADDERS = [
   { label: '+', title: 'Add a photo as a sticker', onClick: () => stickerFileInput.click() },
-  { label: '📁', title: 'Add a sticker from your files (e.g. the WhatsApp Stickers folder)', onClick: () => stickerAnyFileInput.click() },
-  { label: '📋', title: 'Paste a copied sticker or image', onClick: () => pasteSticker() },
+  { label: ICON.folder, title: 'Add a sticker from your files (e.g. the WhatsApp Stickers folder)', onClick: () => stickerAnyFileInput.click() },
+  { label: ICON.clipboard, title: 'Paste a copied sticker or image', onClick: () => pasteSticker() },
 ];
 
 function showStickerError(message) {
@@ -540,7 +541,7 @@ function buildReportButton(name, sticker, pushRight) {
   if (pushRight) btn.style.marginLeft = 'auto';
   btn.title = `Report ${name}`;
   btn.setAttribute('aria-label', `Report ${name} for objectionable content`);
-  btn.textContent = '⚑';
+  btn.textContent = ICON.flag;
   btn.addEventListener('click', async (e) => {
     e.stopPropagation();
     const ok = await confirmDialog(
@@ -599,7 +600,7 @@ function renderLobby(players, roomHistory, playerStickers, playerSignedIn, playe
     } else {
       avatar = document.createElement('span');
       avatar.className = 'player-emoji';
-      avatar.textContent = emojiForName(n);
+      avatar.textContent = iconForName(n);
     }
     // Store action target anchor: storeActions.js lands gags on [data-player] avatars.
     avatar.dataset.player = n;
@@ -978,7 +979,7 @@ function showNotice(text, { sticky = false } = {}) {
 }
 
 socket.on('adminAnnouncement', ({ message }) => {
-  showNotice(`📣 ${message}`);
+  showNotice(`${ICON.megaphone} ${message}`);
   haptics.warn();
 });
 
@@ -986,7 +987,7 @@ socket.on('adminAnnouncement', ({ message }) => {
 try {
   if (sessionStorage.getItem('showUpdateNotice')) {
     sessionStorage.removeItem('showUpdateNotice');
-    showNotice('✨ Update for the latest version', { sticky: true });
+    showNotice(`${ICON.sparkle} Update for the latest version`, { sticky: true });
   }
 } catch (e) {}
 

@@ -14,6 +14,7 @@ import { confirmDialog } from './shared/confirmDialog.js';
 import { GAME_LABELS, renderBadges, renderRivals } from './shared/cardRender.js';
 import { applyCosmetics, TITLE_LABELS } from './shared/cosmetics.js';
 import { previewCosmeticEffect } from './shared/cosmeticEffects.js';
+import { ICON } from './shared/icons.js';
 
 const STATS = ['SPD', 'COM', 'STR', 'TAC', 'NRV', 'DEC'];
 
@@ -325,7 +326,7 @@ function renderWallet(balance) {
   // null (not a number) means no wallet to show at all - no account, or BETTING_ENABLED
   // is off (see server/accounts.js's /api/me and /api/auth/google).
   walletEl.classList.toggle('hidden', balance == null);
-  if (balance != null) walletEl.textContent = `🪙 ${balance.toLocaleString('en-US')}`;
+  if (balance != null) walletEl.textContent = `${ICON.coin} ${balance.toLocaleString('en-US')}`;
 }
 
 // Fetches the catalog + this account's inventory/equipped/balance, reveals the tab bar,
@@ -369,7 +370,7 @@ function shopButton(className, text, onClick) {
 }
 
 function buyButton(item) {
-  const btn = shopButton('shop-buy', `🪙 ${item.price.toLocaleString('en-US')}`, () => buyStoreItem(item.id));
+  const btn = shopButton('shop-buy', `${ICON.coin} ${item.price.toLocaleString('en-US')}`, () => buyStoreItem(item.id));
   btn.setAttribute('aria-label', `Buy ${item.name}, ${item.price} coins`);
   btn.disabled = storeData.balance < item.price;
   return btn;
@@ -414,7 +415,7 @@ function variantRow(item, owned) {
 const PREVIEWABLE = new Set(['entrance.grand', 'podium.confetti']);
 
 function previewButton(item) {
-  const btn = shopButton('shop-play', '▶', () => {
+  const btn = shopButton('shop-play', ICON.play, () => {
     const me = cardNameEl.textContent.trim() || 'You';
     if (item.id === 'entrance.grand') {
       previewCosmeticEffect({ kind: 'entrance', name: me, cosmetics: storeData.equipped || {} });
@@ -433,7 +434,7 @@ function wearRow(item) {
   const row = el('div', 'shop-row');
   const info = el('div', 'shop-info');
   info.append(el('div', 'shop-name', item.name), el('div', 'shop-desc', item.description));
-  row.append(el('span', 'shop-icon', item.icon), info);
+  row.append(el('span', 'shop-icon', ICON[item.icon]), info);
   if (PREVIEWABLE.has(item.id)) row.append(previewButton(item));
   if (!owned) {
     row.append(buyButton(item));
@@ -454,7 +455,7 @@ function wearRow(item) {
 function useTile(item) {
   const n = inventoryCount(item.id);
   const tile = el('div', 'shop-tile');
-  tile.append(el('span', 'shop-tile-icon', item.icon), el('div', 'shop-name', item.name), buyButton(item));
+  tile.append(el('span', 'shop-tile-icon', ICON[item.icon]), el('div', 'shop-name', item.name), buyButton(item));
   if (n) {
     const count = el('span', 'shop-count', `×${n}`);
     count.setAttribute('aria-label', `You have ${n}`);
@@ -573,12 +574,12 @@ function renderBluffStats(stats) {
   const { ranking, luck, calls, luckVsSkill: lvs } = stats || {};
   const pct = (x) => `${Math.round(x * 100)}%`;
   const tiles = [];
-  if (ranking) tiles.push(statTile(pct(ranking.share), '🏅 Outlasted', `${ranking.beaten} of ${ranking.faced}`));
-  if (luck) tiles.push(statTile(luck.avg.toFixed(2), '🍀 Cards', luck.bestHand && `Best: ${luck.bestHand}`));
-  if (calls && calls.made) tiles.push(statTile(pct(calls.accuracy), '🎯 Right calls', `${calls.correct} of ${calls.made}`));
-  if (calls && calls.called) tiles.push(statTile(pct(calls.caughtShare), '🎭 Caught', `${calls.caught} of ${calls.called}`));
-  if (lvs && lvs.label) tiles.push(statTile(`${lvs.diff > 0 ? '+' : ''}${lvs.diff.toFixed(2)}`, '🧠 Skill'));
-  else if (lvs) tiles.push(statTile('–', '🧠 Skill', `Play ${lvs.needed - lvs.matches} more`));
+  if (ranking) tiles.push(statTile(pct(ranking.share), `${ICON.medal} Outlasted`, `${ranking.beaten} of ${ranking.faced}`));
+  if (luck) tiles.push(statTile(luck.avg.toFixed(2), `${ICON.clover} Cards`, luck.bestHand && `Best: ${luck.bestHand}`));
+  if (calls && calls.made) tiles.push(statTile(pct(calls.accuracy), `${ICON.target} Right calls`, `${calls.correct} of ${calls.made}`));
+  if (calls && calls.called) tiles.push(statTile(pct(calls.caughtShare), `${ICON.masks} Caught`, `${calls.caught} of ${calls.called}`));
+  if (lvs && lvs.label) tiles.push(statTile(`${lvs.diff > 0 ? '+' : ''}${lvs.diff.toFixed(2)}`, `${ICON.brain} Skill`));
+  else if (lvs) tiles.push(statTile('–', `${ICON.brain} Skill`, `Play ${lvs.needed - lvs.matches} more`));
   bluffStatsEl.replaceChildren(...tiles);
   bluffEl.classList.toggle('hidden', !tiles.length);
 }

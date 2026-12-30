@@ -17,6 +17,7 @@ import { infoPortrait, infoTitle, infoTag, infoSub, infoHp, infoDesc, infoOrder,
 import { serverNow } from '../clock.js';
 import { hpClass } from '../stackSig.js';
 import { SIDE } from '../sides.js';
+import { ICON } from '../../../shared/icons.js';
 
 export const INSPECT_MS = 4000; // how long a long-pressed building stays in the info well
 const PRESS_MS = 400; // the same hold as a Produce card's lore
@@ -89,7 +90,7 @@ export function renderBuildingInfo(b, changed) {
 
   let sub;
   const shieldS = b.isBase ? Math.ceil((b.shieldUntil - serverNow()) / 1000) : 0;
-  if (b.isBase) sub = `${mine ? RACE_NAMES[S.state.myRace] || '' : `${TEAM_NAMES[b.team] || ''} · enemy`}${shieldS > 0 ? ` · 🛡 shielded ${shieldS}s` : ''}`;
+  if (b.isBase) sub = `${mine ? RACE_NAMES[S.state.myRace] || '' : `${TEAM_NAMES[b.team] || ''} · enemy`}${shieldS > 0 ? ` · ${ICON.shield} shielded ${shieldS}s` : ''}`;
   else if (wip) sub = `Under construction · ${Math.max(0, Math.ceil((b.buildDoneAt - serverNow()) / 1000))}s`;
   else if (!mine) sub = ally ? `${b.owner} · ${TEAM_NAMES[b.team]}` : `${TEAM_NAMES[b.team] || ''} · in sight`;
   else {

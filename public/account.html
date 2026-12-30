@@ -6,6 +6,7 @@
   <title>Account - Shorot</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <meta name="theme-color" content="#0b0b0f" />
+  <link rel="stylesheet" href="icons.css" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="theme-afterglow.css" />
   <link rel="stylesheet" href="theme-arcade.css" />
@@ -30,16 +31,16 @@
            with server/ratings.js, server/accounts.js (recentGameForm), server/roomBadges.js and
            server/games/bluffHandScore.js when any of them change. -->
       <ul id="tab-howto" class="acct-card acct-help hidden">
-        <li><span class="acct-help-icon" aria-hidden="true">⭐</span><b>Overall</b><span>Win to climb. Lose to slip.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true"><i class="ico ico-star" aria-hidden="true"></i></span><b>Overall</b><span>Win to climb. Lose to slip.</span></li>
         <li><span class="acct-help-icon" aria-hidden="true">▲</span><b>Arrow</b><span>Climb or drop over your last 3 games.</span></li>
-        <li><span class="acct-help-icon" aria-hidden="true">👑</span><b>Crown</b><span>Hold the top overall in the room.</span></li>
-        <li><span class="acct-help-icon" aria-hidden="true">🧢</span><b>כובע טמבל</b><span>Hold the lowest.</span></li>
-        <li><span class="acct-help-icon" aria-hidden="true">💎</span><b>Player of the week</b><span>Play 3+ games. Score the most. Sunday to Saturday.</span></li>
-        <li><span class="acct-help-icon" aria-hidden="true">🍀</span><b>Cards</b><span>Draw better Bluff hands. 1 is best.</span></li>
-        <li><span class="acct-help-icon" aria-hidden="true">🏅</span><b>Outlasted</b><span>Beat more players in Bluff.</span></li>
-        <li><span class="acct-help-icon" aria-hidden="true">🎯</span><b>Right calls</b><span>Call real bluffs.</span></li>
-        <li><span class="acct-help-icon" aria-hidden="true">🎭</span><b>Caught</b><span>Get called while bluffing.</span></li>
-        <li><span class="acct-help-icon" aria-hidden="true">🧠</span><b>Skill</b><span>Beat your cards. Above 0 is skill.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true"><i class="ico ico-crown" aria-hidden="true"></i></span><b>Crown</b><span>Hold the top overall in the room.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true"><i class="ico ico-cap" aria-hidden="true"></i></span><b>כובע טמבל</b><span>Hold the lowest.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true"><i class="ico ico-diamond" aria-hidden="true"></i></span><b>Player of the week</b><span>Play 3+ games. Score the most. Sunday to Saturday.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true"><i class="ico ico-clover" aria-hidden="true"></i></span><b>Cards</b><span>Draw better Bluff hands. 1 is best.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true"><i class="ico ico-medal" aria-hidden="true"></i></span><b>Outlasted</b><span>Beat more players in Bluff.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true"><i class="ico ico-target" aria-hidden="true"></i></span><b>Right calls</b><span>Call real bluffs.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true"><i class="ico ico-masks" aria-hidden="true"></i></span><b>Caught</b><span>Get called while bluffing.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true"><i class="ico ico-brain" aria-hidden="true"></i></span><b>Skill</b><span>Beat your cards. Above 0 is skill.</span></li>
       </ul>
 
       <div id="tab-store" class="acct-tab hidden">
@@ -65,7 +66,7 @@
         </div>
       </div>
       <div id="acct-rating-locked" class="rating-card rating-card-locked hidden">
-        <p aria-label="Locked">🔒</p>
+        <p aria-label="Locked"><i class="ico ico-lock" aria-hidden="true"></i></p>
       </div>
       <div id="acct-guest" class="acct-guest hidden">
         <p>Sign in to save your stats</p>
@@ -108,7 +109,7 @@
           <!-- Consent (server/spankConsent.js): the text must keep saying what the clip shows. -->
           <div id="acct-spank-video" class="hidden">
             <label class="acct-optin">
-              <span>🍑 Star in AI spank clips<small>Shows me by a pool in a speedo, a hooded figure sneaking up behind.</small><small id="acct-spank-note"></small></span>
+              <span><i class="ico ico-peach" aria-hidden="true"></i> Star in AI spank clips<small>Shows me by a pool in a speedo, a hooded figure sneaking up behind.</small><small id="acct-spank-note"></small></span>
               <input id="acct-spank-toggle" type="checkbox" role="switch" />
             </label>
             <p id="acct-spank-error" class="error hidden"></p>

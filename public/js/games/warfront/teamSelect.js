@@ -27,6 +27,7 @@ import {
   statusEl,
 } from './dom.js';
 import { el, flashError, emit } from './util.js';
+import { ICON } from '../../shared/icons.js';
 
 // ---------- Static parts (built once) ----------
 
@@ -169,12 +170,12 @@ function playerSlot(player, team, you, host = null) {
     // Free for all has no captains: the host starts, so the host is marked instead.
     const crown = el('span', 'amb wf-host-tag');
     crown.title = 'Host';
-    crown.textContent = '👑 HOST';
+    crown.textContent = `${ICON.crown} HOST`;
     slot.appendChild(crown);
   } else if (player.leader && !host) {
     const crown = el('span', 'amb');
     crown.title = 'Captain';
-    crown.textContent = '👑';
+    crown.textContent = ICON.crown;
     slot.appendChild(crown);
   }
   return slot;
@@ -197,13 +198,13 @@ function renderTeams(data) {
   const myTeamList = myTeam ? data[myTeam] : [];
   const teamCaptain = myTeamList.find((p) => p.leader);
   if (me && me.leader) {
-    captainBtn.textContent = '👑 You are Captain';
+    captainBtn.textContent = `${ICON.crown} You are Captain`;
     captainBtn.disabled = true;
   } else if (teamCaptain) {
-    captainBtn.textContent = `👑 Captain: ${teamCaptain.name}`;
+    captainBtn.textContent = `${ICON.crown} Captain: ${teamCaptain.name}`;
     captainBtn.disabled = true;
   } else {
-    captainBtn.textContent = '👑 Become Captain';
+    captainBtn.textContent = `${ICON.crown} Become Captain`;
     captainBtn.disabled = !myTeam;
   }
 
