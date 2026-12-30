@@ -29,28 +29,31 @@ rivalries and sign-in, none of which change here.
   old drop-down used. No new read endpoint for identity/history/badges/rivals — see
   "Match history" below for why.
 
-## Page layout (top to bottom)
+## Page layout
 
-1. **Header** — display name (Google name if signed in, else "Guest") and sign-in/out
-   controls, same copy as today's drop-down.
-2. **Rating card** — signed-in only. Guests see a locked/grayed placeholder card
-   ("Sign in to unlock your card") in its place, not nothing.
-3. **Sticker switcher** — signed-in only, directly below the card (see "Sticker
-   unification" below). Guests keep using the existing lobby 🧸 picker, unaffected.
-4. **Summary line** — "N games · W wins · P pts", same as today's `cardSummary`.
-5. **Match history table** — one row per game type the player has actually played
-   (not a per-match log): columns **Game · Played · Won · Lost**. Shown for guests
-   and signed-in alike. `Lost = Played − Won` (every game module always records
-   `won` as a strict boolean — confirmed across all 8 `server/games/*.js` — so this
-   subtraction is always exact, never needs a "draw" column).
-   - Sourced from `card.byGame` in the existing `GET /api/me` response
-     (`server/accounts.js` `playerCard()`) — no new query. Sort by `played` desc.
-6. **Badges grid** — shown for both, same rendering as today's drop-down (earned
-   first, then locked-with-🔒, tap for name + description).
-7. **Rivals list** — shown for both, same as today (5 most-played opponents, tap to
-   expand per-game record).
-8. **Sign out** / **Delete my account** — signed-in only, same confirm-dialog flow
-   as today.
+Styles: `public/account.css` (this page only). **Copy rule (owner's request): few words -
+numbers, pictures and verbs, no explanations.**
+
+A sticky top bar (back, page title, 🪙 balance) over three tabs:
+
+**Profile**, top to bottom:
+
+1. **Rating card** - signed-in only. Guests see a locked card with the Google button under it.
+2. **Totals** - Played · Won · Points.
+3. **Sticker** - signed-in only: a sideways-scrolling strip (see "Sticker unification").
+   Guests keep using the lobby picker.
+4. **Games** - one row per game type played (not a match log): name, wins, losses, and the share
+   won as a bar. `Lost = Played − Won` (every game records `won` as a strict boolean). From
+   `card.byGame` in `GET /api/me`, most played first. Shown for guests too.
+5. **Bluff** - lifetime Bluff stats as number tiles.
+6. **Badges** - earned first, then locked; tap for how to earn it.
+7. **Rivals** - 5 most-played opponents; tap for the per-game record.
+8. **Settings** - signed-in only: the AI spank clip opt-in (its text must keep saying what the clip
+   shows), Open admin (admins), Sign out (with the account's email), Delete account (confirmed).
+
+**Shop** - see [`store-specs.md`](store-specs.md). Signed-in only, when the store is on.
+
+**Help** - one short line per number or icon the app shows.
 
 ## Rating card
 

@@ -165,6 +165,8 @@ columns: `public/js/shared/fitTileNames.js` measures the last column as the name
 `.skin-only` (header wordmark, join headline) are hidden by `style.css` and shown only by the skin.
 The skin also restyles the games (not Warfront): one graphite felt for the Bluff / All-In or Fold /
 Menifot tables, Imposter's role panel, Mind Meld's timer, disabled buttons. Removing `data-skin` brings Afterglow back.
+The account page and shop (`account.html`, `js/account-page.js`) have their own layout file, `public/account.css`.
+**UI copy: few words.** Use verbs, numbers and pictures; don't explain features (owner's request).
 
 ## Testing
 

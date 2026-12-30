@@ -126,7 +126,7 @@ export function renderBadges(grid, heading, detail, badges) {
 function rivalStatus(r) {
   if (r.wins > r.losses) return { icon: '👑', cls: 'ahead', text: 'You lead' };
   if (r.wins < r.losses) return { icon: '😤', cls: 'behind', text: 'They lead' };
-  return { icon: '🤝', cls: '', text: 'Dead even' };
+  return { icon: '🤝', cls: '', text: 'Even' };
 }
 
 /** Head-to-head records into `list`/`heading`; tap a rival to see the record per game. */
@@ -146,7 +146,7 @@ export function renderRivals(list, heading, rivals) {
     icon.textContent = status.icon;
     const name = document.createElement('span');
     name.className = 'card-rival-name';
-    name.textContent = `vs ${r.name}`;
+    name.textContent = r.name;
     const record = document.createElement('span');
     record.className = `card-rival-record ${status.cls}`;
     record.textContent = `${r.wins}–${r.losses}`;
@@ -154,7 +154,7 @@ export function renderRivals(list, heading, rivals) {
 
     const sub = document.createElement('span');
     sub.className = 'card-rival-sub';
-    sub.textContent = `${status.text} · ${r.games === 1 ? '1 game' : `${r.games} games`} together`;
+    sub.textContent = `${status.text} · ${r.games === 1 ? '1 game' : `${r.games} games`}`;
 
     const games = document.createElement('ul');
     games.className = 'card-rival-games';

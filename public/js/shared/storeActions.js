@@ -162,7 +162,7 @@ function shopPanel() {
     const owned = document.createElement('div');
     owned.className = 'store-shop-owned';
     const n = charges.get(item.id) || 0;
-    owned.textContent = n ? `You have ${n}` : item.description;
+    owned.textContent = n ? `×${n}` : item.description;
     info.append(name, owned);
 
     const buy = document.createElement('button');
@@ -194,12 +194,12 @@ async function buyItem(itemId) {
       setTokenBalance(balance);
       const row = (data.inventory || []).find((r) => r.itemId === itemId);
       if (row && row.quantity > 0) charges.set(itemId, row.quantity);
-      toast(`Bought ${catalog.get(itemId)?.name || 'it'} - tap its icon to use it`);
+      toast(`Bought ${catalog.get(itemId)?.name || 'it'}`);
     } else {
       toast((data && data.error) || 'Could not buy that');
     }
   } catch (e) {
-    toast('Could not buy that, check your connection');
+    toast('Check your connection');
   }
   buying = null;
   renderTray();
@@ -234,7 +234,7 @@ function onItemTap(itemId) {
 function startPicking(itemId) {
   picking = itemId;
   document.body.classList.add('store-picking');
-  toast(`Tap a player to ${catalog.get(itemId)?.name || 'hit them'}`);
+  toast(`${iconFor(itemId)} Tap a player`);
   renderTray();
   // Capture phase so a tap on a player anchor is caught before the anchor's own handlers
   // (e.g. the lobby's "view card" click) fire. One listener handles both target taps and

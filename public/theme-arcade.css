@@ -722,10 +722,6 @@
   box-shadow: 0 0 18px rgba(255, 138, 61, 0.45);
 }
 
-:where(:root[data-skin="arcade"]) .store-card-owned {
-  border-color: rgba(255, 138, 61, 0.4);
-}
-
 :where(:root[data-skin="arcade"]) .suggest-box textarea:focus-visible {
   box-shadow: var(--ar-ring);
 }

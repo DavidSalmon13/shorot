@@ -280,9 +280,10 @@ window, any further action is a normal, charged action again.
 
 ## Cross-cutting UX
 
-- **Store tab**: lives on the account page as a new tab, alongside the existing rating card, stickers,
-  history and badges. A grid of items showing name, icon and price, with per-item **Buy / Owned /
-  Equip / Equipped** states; consumables show their owned charge count and a **Buy more** control.
+- **Shop tab**: on the account page, in two parts. **Wear** lists the buy-once looks; packs show every
+  look for real (your sticker in each frame, your name colors), as samples until owned, then tap to
+  equip and tap again to take off. **Use** is a grid of gags, cheapest first: picture, name, price
+  (tap to buy) and a ×N badge for what you hold. Item descriptions are a few words, verb first.
 - **Balance**: reflected through the existing token pill under the Shorot logo (the same readout betting
   uses); it bumps the moment a purchase debits tokens, and the Player Card refreshes with it.
 - **Triggering an action**: the item's icon enters pick-a-target mode; tapping a player fires it. Works

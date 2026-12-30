@@ -5500,72 +5500,7 @@ button.confirm-danger {
   font-size: 0.85rem;
 }
 
-/* Account page (public/account.html) - see public/js/account-page.js. */
-/* Same glass panel as the row lists so text stays readable over busy backgrounds. */
-.card-name,
-.card-summary,
-.card-guest {
-  background: var(--glass-bg-strong);
-  border: 2px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 0.5rem 0.8rem;
-}
-
-.card-name {
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-.card-email {
-  margin: -0.4rem 0 0;
-  font-size: 0.9rem;
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.card-summary {
-  margin: 0;
-  font-weight: 600;
-}
-
-/* Account page: the AI spank video opt-in (account-page.js renderSpankVideo). */
-.acct-optin {
-  display: flex;
-  gap: 0.6rem;
-  align-items: flex-start;
-  text-align: left;
-  font-size: 0.92rem;
-  line-height: 1.4;
-  cursor: pointer;
-}
-
-.acct-optin input {
-  flex: none;
-  width: 1.3rem;
-  height: 1.3rem;
-  margin-top: 0.1rem;
-  accent-color: var(--accent, #c6ff4a);
-}
-
-#acct-spank-note {
-  margin-top: 0.5rem;
-  font-weight: 400;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.card-guest {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  text-align: center;
-}
-
-.card-guest p {
-  margin: 0;
-}
-
+/* Badges and rivals (js/shared/cardRender.js); the account page's own layout is account.css. */
 .card-rivals {
   margin: 0;
   padding: 0;
@@ -5818,28 +5753,8 @@ button.confirm-danger {
   to { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
-/* Deliberately low-key: a text link, not a big button, so it isn't tapped by accident. */
-.card-delete-btn {
-  align-self: center;
-  min-height: 0;
-  padding: 0.25rem 0.5rem;
-  background: none;
-  border: none;
-  box-shadow: none;
-  color: var(--danger);
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: underline;
-}
-
 .google-signin-btn {
   min-height: 44px;
-}
-
-/* Account page (public/account.html, public/js/account-page.js). */
-.account-title {
-  margin: 0;
-  text-align: center;
 }
 
 /* FIFA Ultimate Team-style rating card. Tier (bronze/silver/gold) and the brighter
@@ -5978,38 +5893,6 @@ button.confirm-danger {
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
-}
-
-.history-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--glass-bg-strong);
-  border: 2px solid var(--glass-border);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.history-table th,
-.history-table td {
-  padding: 0.4rem 0.5rem;
-  text-align: left;
-  font-size: 0.85rem;
-}
-
-.history-table th {
-  color: var(--muted);
-  font-weight: 600;
-  border-bottom: 2px solid var(--glass-border);
-}
-
-.history-table td:not(:first-child),
-.history-table th:not(:first-child) {
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.history-table tbody tr:nth-child(even) {
-  background: rgba(255, 255, 255, 0.03);
 }
 
 /* While a bottom sheet / overlay is up (All-In or Fold's buy-in, rebuy, game-over panels),
@@ -8658,41 +8541,6 @@ body.store-picking [data-player] {
 
 @media (prefers-reduced-motion: reduce) {
   .room-badge-hat, .room-badge-hat-tembel { animation: none; transform: translate(-50%, 0) rotate(var(--room-badge-tilt)); }
-}
-
-/* Account page: the "How it works" tab (plain-language explanations, account.html #tab-howto). */
-.howto-item {
-  margin: 0 0 1.25rem;
-}
-
-.howto-item p {
-  margin: 0.4rem 0 0;
-  line-height: 1.55;
-  text-align: start;
-}
-
-/* Account page: lifetime Bluff stats (account-page.js renderBluffStats). */
-.bluff-stats {
-  list-style: none;
-  margin: 0 0 1rem;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.bluff-stats li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.bluff-stats-main {
-  font-weight: 600;
-}
-
-.bluff-stats-sub {
-  font-size: 0.85rem;
 }
 
 /* Lobby: the player's own Bluff stats on the Bluff tile (js/shared/bluffTileStats.js). Afterglow

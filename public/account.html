@@ -3,158 +3,52 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>My Account - Shorot</title>
+  <title>Account - Shorot</title>
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
   <meta name="theme-color" content="#0b0b0f" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="theme-afterglow.css" />
   <link rel="stylesheet" href="theme-arcade.css" />
+  <link rel="stylesheet" href="account.css" />
 </head>
-<body>
-  <header class="app-header">
-    <img class="app-logo" src="images/logo-shorot.png" alt="Shorot" />
-  </header>
-
+<body class="acct-body">
   <main class="app-main">
     <section class="screen account-screen">
-      <button id="acct-back-btn" class="secondary" type="button">&larr; Back to game</button>
-      <h1 class="account-title">My Account</h1>
+      <header class="acct-bar">
+        <button id="acct-back-btn" class="acct-back" type="button" aria-label="Back to game"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <h1 id="acct-title" class="acct-title">Account</h1>
+        <p id="acct-wallet" class="acct-coins hidden"></p>
+      </header>
 
-      <div id="acct-guest" class="card-guest hidden">
-        <p class="muted">Sign in with Google to keep your stats forever, on any device.</p>
-        <div id="acct-google-btn" class="google-signin-btn"></div>
-      </div>
-      <p id="acct-name" class="card-name hidden"></p>
-      <p id="acct-email" class="card-email hidden"></p>
-      <p id="acct-wallet" class="bf-bet-balance hidden"></p>
-
-      <nav id="acct-tabs" class="tabs" role="tablist">
-        <button type="button" data-tab="profile" class="active">Profile</button>
-        <button type="button" data-tab="store" class="hidden">Store</button>
-        <button type="button" data-tab="howto">How it works</button>
+      <nav id="acct-tabs" class="acct-tabs" role="tablist">
+        <button type="button" role="tab" data-tab="profile" class="active" aria-selected="true">Profile</button>
+        <button type="button" role="tab" data-tab="store" class="hidden" aria-selected="false">Shop</button>
+        <button type="button" role="tab" data-tab="howto" aria-selected="false">Help</button>
       </nav>
 
-      <!-- Plain-language explanations of the numbers and icons the app shows. Keep these in step
+      <!-- One short line each, on purpose (owner's request: no long explanations). Keep in step
            with server/ratings.js, server/accounts.js (recentGameForm), server/roomBadges.js and
            server/games/bluffHandScore.js when any of them change. -->
-      <div id="tab-howto" class="howto hidden">
-        <section class="howto-item">
-          <h2 class="scoreboard-heading">⭐ Overall</h2>
-          <p>Your overall is the big number on your player card. It shows how well you do across
-            the games. New players start at 60, and every game you finish moves it a little. Win and
-            it goes up by 1. Finish last and it goes down by half a point. Finish in the middle and
-            it moves somewhere in between, depending on how many players you beat. Bluff works a
-            bit differently, because it can have a big table: you get half a point for every player
-            you outlast and lose a quarter of a point for every player who outlasts you, so winning
-            a big table is worth more. A win always gains more than a loss costs, so the more you
-            play, the higher you tend to climb. It can never go below 1, and there is no
-            top limit, so you can go past 99. The six smaller
-            numbers on your card move the same way, but each one only listens to certain games: for
-            example, 10 Seconds mostly moves your Speed and Imposter mostly moves your Deception.
-            Music Timeline, Mind Meld and Warfront don't change any of these numbers.</p>
-        </section>
+      <ul id="tab-howto" class="acct-card acct-help hidden">
+        <li><span class="acct-help-icon" aria-hidden="true">⭐</span><b>Overall</b><span>Win to climb. Lose to slip.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true">▲</span><b>Arrow</b><span>Climb or drop over your last 3 games.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true">👑</span><b>Crown</b><span>Hold the top overall in the room.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true">🧢</span><b>כובע טמבל</b><span>Hold the lowest.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true">💎</span><b>Player of the week</b><span>Play 3+ games. Score the most. Sunday to Saturday.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true">🍀</span><b>Cards</b><span>Draw better Bluff hands. 1 is best.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true">🏅</span><b>Outlasted</b><span>Beat more players in Bluff.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true">🎯</span><b>Right calls</b><span>Call real bluffs.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true">🎭</span><b>Caught</b><span>Get called while bluffing.</span></li>
+        <li><span class="acct-help-icon" aria-hidden="true">🧠</span><b>Skill</b><span>Beat your cards. Above 0 is skill.</span></li>
+      </ul>
 
-        <section class="howto-item">
-          <h2 class="scoreboard-heading">▲▼ Arrows in the lobby</h2>
-          <p>The small arrow next to a name in the lobby shows how that player has been doing
-            lately. The app looks at their overall right now and compares it with what it was three
-            games ago. If it went up, they get a green ▲, meaning they're on a good run. If it went
-            down, they get a red ▼, meaning things haven't been going their way. If it stayed the
-            same, or they've played fewer than three games, there's no arrow at all. Any game counts
-            as one of the three, but only the games that change the overall can make the arrow move.</p>
-        </section>
-
-        <section class="howto-item">
-          <h2 class="scoreboard-heading">👑 The crown and the כובע טמבל</h2>
-          <p>In every room, the player with the highest overall wears a 👑 crown, and the player
-            with the lowest overall wears the כובע טמבל (the tembel hat). You'll see them on that
-            player's picture and next to their name, in the lobby and inside the games. Only players
-            who are signed in and currently in the room are compared, because guests don't have an
-            overall. It needs at least two different numbers to compare, so if only one player is
-            signed in, or everyone has the same overall, nobody gets either one. If two players tie
-            for the top, they both get a crown, and the same goes for the hat. They change on their
-            own as soon as someone joins, leaves or moves up or down.</p>
-        </section>
-
-        <section class="howto-item">
-          <h2 class="scoreboard-heading">⭐ Player of the week</h2>
-          <p>A week runs from Sunday to Saturday, Israel time. Every game that moves your overall
-            also gives you the same number of points for the week: winning adds, finishing near the
-            bottom takes away, and in Bluff each player you beat counts. Whoever has the most points
-            when the week ends, out of everyone with at least 3 games, is the player of the week, and their card turns diamond for the whole
-            next week (guests can win too, but they don't have a card). Mind Meld, Music Timeline and Warfront don't
-            count, and neither do games with nobody to play against. If two players tie, the one with more wins takes it. The
-            lobby shows the top three of last week and of this week: one game is enough to get in, as long
-            as your points are above zero.</p>
-        </section>
-
-        <section class="howto-item">
-          <h2 class="scoreboard-heading">🍀 Hand strength in Bluff</h2>
-          <p>Every time you're dealt cards in Bluff, the app gives your hand a score from 0 to 1.
-            It finds the best five-card hand you hold, ranked like poker but without straights or
-            flushes: four of a kind beats a full house, which beats three of a kind, then two pair,
-            then one pair, then just high cards. Then it asks one simple question: if someone else
-            got the same number of cards at random, how often would your hand beat theirs? Beating
-            92 out of 100 hands gives you 0.92. Four aces with a king is always 1, and the weakest
-            possible hand is 0. Comparing with hands of the same size keeps it fair: a pair of aces
-            is great when you have 5 cards (0.92), but with 12 cards almost everyone has two pairs,
-            so the same pair is only worth 0.03. Your card average is all your scores added up and
-            divided by the number of hands you've been dealt, across every match you've played. It
-            shows on your Profile tab with your best hand ever, and next to Bluff in the lobby (🍀), and the player with the highest
-            average in a match is named at the end of it. It's only about luck: it never changes
-            your overall or your points.</p>
-        </section>
-
-        <section class="howto-item">
-          <h2 class="scoreboard-heading">🏅 Ranking in Bluff</h2>
-          <p>Coming second means very different things at a table of 3 and at a table of 8, so
-            instead of averaging your places, the app counts people. After every match it looks at
-            how many of the other players you outlasted, and adds that up across all your Bluff
-            matches. Then it divides by the total number of opponents you've ever played against.
-            For example, if you came 2nd out of 8 (you beat 6 of the 7 others) and then last out of 3
-            (you beat 0 of the 2 others), you beat 6 of 9 opponents, so you outlast 67% of the
-            players you sit with. Big tables count for more, simply because there are more players
-            in them to beat. An average player sits around 50%, and someone who wins every match is at
-            100%. You'll find it on your Profile tab and next to Bluff in the lobby (🏅).</p>
-        </section>
-
-        <section class="howto-item">
-          <h2 class="scoreboard-heading">🎯 Bluff calls</h2>
-          <p>When a round ends, the host marks who lost it and how: they called bluff and were wrong,
-            or someone called bluff on them and was right. From that the app keeps two numbers. The
-            first is how often you're right when you call bluff: 6 right out of 10 calls is 60%. The
-            second is how often you were really bluffing when someone called you: caught 3 times out
-            of 4 is 75%, so a low number means people doubt you when you're telling the truth. Rounds
-            where the host only marks a loser, and nobody called bluff from their phone, don't count
-            in either one. Both are on your Profile tab, and every match ends with a table of its own
-            calls. Right calls, wrong calls and getting caught also move your Bluff match rating.</p>
-        </section>
-
-        <section class="howto-item">
-          <h2 class="scoreboard-heading">🧠 Luck vs skill</h2>
-          <p>This puts your two Bluff numbers side by side to see whether your results come from
-            your cards or from how you play. Your cards are your average hand strength, and your
-            results are your ranking (the share of players you outlast), both written from 0 to 1.
-            An average player is about 0.5 on both. The app takes your results and subtracts your
-            cards. If your results are at least 0.10 higher than your cards, you play above your
-            cards: you do better than the hands you get. If they're at least 0.10 lower, your results
-            are below your cards: you've had good hands but haven't turned them into wins. Anything
-            in between means you play to your cards. Only matches where your cards were recorded
-            count, so both numbers cover the same games, and it appears after 5 of those matches,
-            because a single game says very little.</p>
-        </section>
-      </div>
-
-      <div id="tab-store" class="hidden">
-        <p id="store-balance" class="bf-bet-balance"></p>
+      <div id="tab-store" class="acct-tab hidden">
         <!-- Store sections; buttons are built from STORE_SECTIONS in js/account-page.js. -->
-        <nav id="store-tabs" class="store-tabs" role="tablist"></nav>
-        <p id="store-section-hint" class="store-section-hint muted"></p>
-        <div id="store-grid" class="store-grid"></div>
-        <p id="store-error" class="error hidden"></p>
+        <nav id="store-tabs" class="shop-tabs" role="tablist"></nav>
+        <div id="store-grid"></div>
       </div>
 
-      <div id="tab-profile">
+      <div id="tab-profile" class="acct-tab">
       <div id="acct-rating-card" class="rating-card hidden">
         <div class="rating-card-top">
           <img id="acct-card-sticker" class="rating-photo" alt="" />
@@ -171,52 +65,65 @@
         </div>
       </div>
       <div id="acct-rating-locked" class="rating-card rating-card-locked hidden">
-        <p>🔒 Sign in to unlock your card</p>
+        <p aria-label="Locked">🔒</p>
+      </div>
+      <div id="acct-guest" class="acct-guest hidden">
+        <p>Sign in to save your stats</p>
+        <div id="acct-google-btn" class="google-signin-btn"></div>
       </div>
 
-      <div id="acct-sticker-switcher" class="hidden">
-        <h2 class="scoreboard-heading">Your sticker</h2>
+      <div id="acct-summary" class="acct-totals"></div>
+
+      <section id="acct-sticker-switcher" class="acct-section hidden">
+        <h2>Sticker</h2>
         <div id="acct-sticker-grid" class="sticker-grid"></div>
         <p id="acct-sticker-error" class="error hidden"></p>
-      </div>
+      </section>
 
-      <div id="acct-spank-video" class="hidden">
-        <h2 class="scoreboard-heading">🍑 AI spank video of me</h2>
-        <label class="acct-optin">
-          <input id="acct-spank-toggle" type="checkbox" />
-          <span>When someone spanks me, play a realistic AI clip made from my photo: me at a pool in a
-            speedo, looking back scared as a hooded figure sneaks up behind me. Off unless I turn it on.</span>
-        </label>
-        <p id="acct-spank-note" class="card-summary"></p>
-        <p id="acct-spank-error" class="error hidden"></p>
-      </div>
-
-      <p id="acct-summary" class="card-summary"></p>
-
-      <h2 class="scoreboard-heading">Match history</h2>
-      <table class="history-table">
-        <thead><tr><th>Game</th><th>Played</th><th>Won</th><th>Lost</th></tr></thead>
-        <tbody id="acct-history-body"></tbody>
-      </table>
+      <section id="acct-history" class="acct-section hidden">
+        <h2>Games</h2>
+        <ul id="acct-history-body" class="acct-card acct-games"></ul>
+      </section>
 
       <!-- Lifetime Bluff stats (server/bluffStats.js), built by account-page.js renderBluffStats. -->
-      <h2 id="acct-bluff-heading" class="scoreboard-heading hidden">Bluff</h2>
-      <ul id="acct-bluff-stats" class="bluff-stats hidden"></ul>
+      <section id="acct-bluff" class="acct-section hidden">
+        <h2>Bluff</h2>
+        <div id="acct-bluff-stats" class="acct-stats"></div>
+      </section>
 
-      <h2 id="acct-badges-heading" class="scoreboard-heading hidden">Badges</h2>
-      <div id="acct-badges" class="card-badges"></div>
-      <p id="acct-badge-detail" class="card-badge-detail hidden"></p>
+      <section class="acct-section">
+        <h2 id="acct-badges-heading" class="hidden">Badges</h2>
+        <div id="acct-badges" class="card-badges"></div>
+        <p id="acct-badge-detail" class="card-badge-detail hidden"></p>
+      </section>
 
-      <h2 id="acct-rivals-heading" class="scoreboard-heading hidden">Rivals</h2>
-      <ul id="acct-rivals" class="card-rivals"></ul>
+      <section class="acct-section">
+        <h2 id="acct-rivals-heading" class="hidden">Rivals</h2>
+        <ul id="acct-rivals" class="card-rivals"></ul>
+      </section>
+
+      <section id="acct-settings" class="acct-section hidden">
+        <h2>Settings</h2>
+        <div class="acct-card acct-settings">
+          <!-- Consent (server/spankConsent.js): the text must keep saying what the clip shows. -->
+          <div id="acct-spank-video" class="hidden">
+            <label class="acct-optin">
+              <span>🍑 Star in AI spank clips<small>Shows me by a pool in a speedo, a hooded figure sneaking up behind.</small><small id="acct-spank-note"></small></span>
+              <input id="acct-spank-toggle" type="checkbox" role="switch" />
+            </label>
+            <p id="acct-spank-error" class="error hidden"></p>
+          </div>
+          <button id="acct-admin-btn" class="hidden" type="button">Open admin</button>
+          <button id="acct-signout-btn" class="hidden" type="button">Sign out<small id="acct-email" class="hidden"></small></button>
+          <button id="acct-delete-btn" class="acct-danger hidden" type="button">Delete account</button>
+        </div>
+      </section>
       </div><!-- /#tab-profile -->
 
-      <button id="acct-admin-btn" class="hidden" type="button">🛠 Admin panel</button>
-      <button id="acct-signout-btn" class="secondary hidden" type="button">Sign out</button>
-      <button id="acct-delete-btn" class="card-delete-btn hidden" type="button">Delete my account</button>
       <p id="acct-error" class="error hidden"></p>
     </section>
   </main>
+  <p id="store-error" class="acct-toast hidden" role="alert"></p>
   <script type="module" src="js/account-page.js"></script>
 </body>
 </html>
