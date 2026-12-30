@@ -19,7 +19,6 @@ const STATS = ['SPD', 'COM', 'STR', 'TAC', 'NRV', 'DEC'];
 
 const guestEl = document.getElementById('acct-guest');
 const googleBtnEl = document.getElementById('acct-google-btn');
-const nameEl = document.getElementById('acct-name');
 const emailEl = document.getElementById('acct-email');
 const walletEl = document.getElementById('acct-wallet');
 const ratingCardEl = document.getElementById('acct-rating-card');
@@ -35,8 +34,9 @@ const spankBoxEl = document.getElementById('acct-spank-video');
 const spankToggleEl = document.getElementById('acct-spank-toggle');
 const spankNoteEl = document.getElementById('acct-spank-note');
 const spankErrorEl = document.getElementById('acct-spank-error');
+const historyEl = document.getElementById('acct-history');
 const historyBodyEl = document.getElementById('acct-history-body');
-const bluffHeadingEl = document.getElementById('acct-bluff-heading');
+const bluffEl = document.getElementById('acct-bluff');
 const bluffStatsEl = document.getElementById('acct-bluff-stats');
 const badgesHeadingEl = document.getElementById('acct-badges-heading');
 const badgesGridEl = document.getElementById('acct-badges');
@@ -52,11 +52,11 @@ const tabProfileEl = document.getElementById('tab-profile');
 const tabStoreEl = document.getElementById('tab-store');
 const tabHowtoEl = document.getElementById('tab-howto');
 const storeTabBtn = document.querySelector('#acct-tabs [data-tab="store"]');
-const storeBalanceEl = document.getElementById('store-balance');
 const storeGridEl = document.getElementById('store-grid');
 const storeErrorEl = document.getElementById('store-error');
 const storeTabsEl = document.getElementById('store-tabs');
-const storeHintEl = document.getElementById('store-section-hint');
+const settingsEl = document.getElementById('acct-settings');
+const titleEl = document.getElementById('acct-title');
 
 function getClientId() {
   return localStorage.getItem('imposterClientId') || '';
@@ -80,14 +80,12 @@ let storeData = null;
 const STORE_SECTIONS = [
   {
     id: 'lifetime',
-    label: '♾️ Lifetime',
-    hint: 'Buy once, keep forever. Equip and switch them for free.',
+    label: 'Wear',
     match: (item) => item.type === 'cosmetic',
   },
   {
     id: 'onetime',
-    label: '🎯 One-time',
-    hint: 'Each one plays once in a room. Stock up and use them during games.',
+    label: 'Use',
     match: (item) => item.type === 'consumable',
   },
 ];
@@ -133,7 +131,7 @@ async function onGoogleCredential({ credential }) {
     if (!data.ok) return showError(data.error || 'Sign-in failed');
     render(data.user, data.card, data.balance);
   } catch (err) {
-    showError('Sign-in failed, check your connection');
+    showError('Check your connection');
   }
 }
 
@@ -162,6 +160,10 @@ function renderRatingCard(user, card) {
 }
 
 function renderStickerGrid() {
+  // The stickers are one sideways-scrolling strip: keep its place across re-renders, and
+  // start with the current sticker in view.
+  const firstTime = !stickerGridEl.childElementCount;
+  const { scrollLeft } = stickerGridEl;
   stickerGridEl.innerHTML = '';
   for (const file of allStickers) {
     const btn = document.createElement('button');
@@ -182,6 +184,10 @@ function renderStickerGrid() {
     btn.addEventListener('click', () => chooseSticker(file));
     stickerGridEl.appendChild(btn);
   }
+  const selected = stickerGridEl.querySelector('.selected');
+  stickerGridEl.scrollLeft = firstTime && selected
+    ? selected.offsetLeft - (stickerGridEl.clientWidth - selected.offsetWidth) / 2
+    : scrollLeft;
 }
 
 async function chooseSticker(sticker) {
@@ -204,8 +210,9 @@ async function chooseSticker(sticker) {
     cardStickerEl.src = myAccountSticker ? `images/stickers/${myAccountSticker}` : '';
     cardStickerEl.classList.toggle('hidden', !myAccountSticker);
     renderStickerGrid();
+    renderStore(); // the frame samples show this sticker
   } catch (err) {
-    stickerErrorEl.textContent = 'Could not update your sticker, check your connection';
+    stickerErrorEl.textContent = 'Check your connection';
     stickerErrorEl.classList.remove('hidden');
   }
 }
@@ -217,14 +224,8 @@ function renderSpankVideo(st) {
   spankBoxEl.classList.toggle('hidden', !st);
   if (!st) return;
   spankToggleEl.checked = !!st.optedIn;
-  if (!st.ownSticker) {
-    spankNoteEl.textContent = 'Only works with a photo of you that you uploaded yourself while signed in. '
-      + 'Upload one in the lobby sticker picker and pick it as your sticker.';
-  } else {
-    spankNoteEl.textContent = st.optedIn
-      ? 'On. Your clip is made the first time someone spanks you (a few minutes). Turning it off deletes it.'
-      : 'Off. Turn it on only if your sticker is a photo of you.';
-  }
+  if (!st.ownSticker) spankNoteEl.textContent = 'Upload your own photo in the lobby first.';
+  else spankNoteEl.textContent = st.optedIn ? 'Turn off to delete the clip.' : 'Use only a photo of you.';
 }
 
 async function loadSpankVideo() {
@@ -239,9 +240,14 @@ async function loadSpankVideo() {
 
 spankToggleEl.addEventListener('change', async () => {
   const on = spankToggleEl.checked;
-  if (on && !confirm('Turn on the AI spank video? Only do this if your sticker is a photo of you.')) {
-    spankToggleEl.checked = false;
-    return;
+  if (on) {
+    spankToggleEl.checked = false; // stays off until confirmed
+    const ok = await confirmDialog('Only if your sticker is a photo of you.', {
+      title: 'Turn on AI spank clips?',
+      confirmLabel: 'Turn on',
+    });
+    if (!ok) return;
+    spankToggleEl.checked = true;
   }
   spankErrorEl.classList.add('hidden');
   try {
@@ -263,13 +269,17 @@ spankToggleEl.addEventListener('change', async () => {
 // --- Store tab --------------------------------------------------------------------------
 
 function switchTab(tab) {
-  tabsEl.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  tabsEl.querySelectorAll('button').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+    b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+  });
+  titleEl.textContent = { profile: 'Account', store: 'Shop', howto: 'Help' }[tab];
   tabProfileEl.classList.toggle('hidden', tab !== 'profile');
   tabStoreEl.classList.toggle('hidden', tab !== 'store');
   tabHowtoEl.classList.toggle('hidden', tab !== 'howto');
 }
 
-// The tab bar is always there (How it works is for everyone); only the Store button comes and
+// The tab bar is always there (Help is for everyone); only the Store button comes and
 // goes, and leaving the store hidden while it's open drops back to the profile.
 function setStoreAvailable(available) {
   storeTabBtn.classList.toggle('hidden', !available);
@@ -300,13 +310,22 @@ function renderStoreTabs() {
     });
     storeTabsEl.appendChild(btn);
   }
-  const current = STORE_SECTIONS.find((s) => s.id === storeSection);
-  storeHintEl.textContent = current ? current.hint : '';
 }
 
+// A toast, so it's seen wherever the page is scrolled to.
+let storeErrorTimer = null;
 function storeError(msg) {
+  clearTimeout(storeErrorTimer);
   storeErrorEl.textContent = msg || '';
   storeErrorEl.classList.toggle('hidden', !msg);
+  if (msg) storeErrorTimer = setTimeout(() => storeError(''), 3000);
+}
+
+function renderWallet(balance) {
+  // null (not a number) means no wallet to show at all - no account, or BETTING_ENABLED
+  // is off (see server/accounts.js's /api/me and /api/auth/google).
+  walletEl.classList.toggle('hidden', balance == null);
+  if (balance != null) walletEl.textContent = `🪙 ${balance.toLocaleString('en-US')}`;
 }
 
 // Fetches the catalog + this account's inventory/equipped/balance, reveals the tab bar,
@@ -335,35 +354,57 @@ function inventoryCount(itemId) {
   return row ? row.quantity : 0;
 }
 
-function variantLabel(slot, v) {
-  if (slot === 'title') return TITLE_LABELS[v] || v;
-  if (v.includes('.')) return 'Equip'; // single-look slots (podium / board skin / entrance)
-  return v.charAt(0).toUpperCase() + v.slice(1);
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
 }
 
-function buyButton(item, label) {
-  const btn = document.createElement('button');
+function shopButton(className, text, onClick) {
+  const btn = el('button', className, text);
   btn.type = 'button';
-  btn.className = 'store-buy-btn';
-  btn.textContent = `${label || 'Buy'} · 🪙 ${item.price}`;
-  btn.disabled = storeData.balance < item.price;
-  btn.addEventListener('click', () => buyStoreItem(item.id));
+  btn.addEventListener('click', onClick);
   return btn;
 }
 
-function variantRow(item) {
-  const wrap = document.createElement('div');
-  wrap.className = 'store-variants';
+function buyButton(item) {
+  const btn = shopButton('shop-buy', `🪙 ${item.price.toLocaleString('en-US')}`, () => buyStoreItem(item.id));
+  btn.setAttribute('aria-label', `Buy ${item.name}, ${item.price} coins`);
+  btn.disabled = storeData.balance < item.price;
+  return btn;
+}
+
+// Packs with several looks show each one for real (your sticker in the frame, your name in
+// the color), so nothing needs describing. Before you own the pack they're just samples.
+function variantRow(item, owned) {
+  const wrap = el('div', `shop-looks shop-looks-${item.slot}`);
   const equipped = storeData.equipped[item.slot];
   for (const v of item.variants) {
-    const chip = document.createElement('button');
-    chip.type = 'button';
     const on = equipped === v;
-    chip.className = 'store-variant' + (on ? ' store-variant-on' : '');
-    chip.textContent = v.includes('.') ? (on ? 'Equipped ✓' : 'Equip') : variantLabel(item.slot, v);
     // Tapping the equipped choice again un-equips it.
-    chip.addEventListener('click', () => equipStoreItem(item.slot, on ? null : v));
-    wrap.appendChild(chip);
+    const btn = shopButton(`shop-look${on ? ' on' : ''}`, null, () => equipStoreItem(item.slot, on ? null : v));
+    btn.setAttribute('aria-label', TITLE_LABELS[v] || v);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.disabled = !owned;
+    if (item.slot === 'frame') {
+      const face = el('span', 'shop-face');
+      if (myAccountSticker) {
+        const img = el('img');
+        img.src = `images/stickers/${myAccountSticker}`;
+        img.alt = '';
+        face.appendChild(img);
+      }
+      btn.appendChild(face);
+      applyCosmetics({ avatar: face }, { frame: v });
+    } else if (item.slot === 'nameColor') {
+      const name = el('span', '', 'Aa');
+      btn.appendChild(name);
+      applyCosmetics({ name }, { nameColor: v });
+    } else {
+      btn.textContent = TITLE_LABELS[v] || v;
+    }
+    wrap.appendChild(btn);
   }
   return wrap;
 }
@@ -373,71 +414,68 @@ function variantRow(item) {
 const PREVIEWABLE = new Set(['entrance.grand', 'podium.confetti']);
 
 function previewButton(item) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'store-variant store-preview-btn';
-  btn.textContent = '▶ Preview';
-  btn.addEventListener('click', () => {
-    const me = (cardNameEl && cardNameEl.textContent.trim()) || 'You';
+  const btn = shopButton('shop-play', '▶', () => {
+    const me = cardNameEl.textContent.trim() || 'You';
     if (item.id === 'entrance.grand') {
       previewCosmeticEffect({ kind: 'entrance', name: me, cosmetics: storeData.equipped || {} });
     } else {
       previewCosmeticEffect({ kind: 'podium', names: [me] });
     }
   });
+  btn.setAttribute('aria-label', `Preview ${item.name}`);
   return btn;
 }
 
-function storeCard(item) {
+/** A buy-once look: one row, with its variants underneath. */
+function wearRow(item) {
   const owned = inventoryCount(item.id) > 0;
-  const card = document.createElement('div');
-  card.className = 'store-card' + (owned ? ' store-card-owned' : '');
-
-  const icon = document.createElement('div');
-  icon.className = 'store-card-icon';
-  icon.textContent = item.icon;
-  const name = document.createElement('div');
-  name.className = 'store-card-name';
-  name.textContent = item.name;
-  const desc = document.createElement('div');
-  desc.className = 'store-card-desc';
-  desc.textContent = item.description;
-  card.append(icon, name, desc);
-  if (PREVIEWABLE.has(item.id)) card.append(previewButton(item));
-
-  if (item.type === 'consumable') {
-    const qty = document.createElement('div');
-    qty.className = 'store-card-qty';
-    const n = inventoryCount(item.id);
-    qty.textContent = n ? `You have ${n}` : 'None yet';
-    card.append(qty, buyButton(item, owned ? 'Buy more' : 'Buy'));
-  } else if (!owned) {
-    card.append(buyButton(item));
+  const manyLooks = (item.variants || []).length > 1;
+  const row = el('div', 'shop-row');
+  const info = el('div', 'shop-info');
+  info.append(el('div', 'shop-name', item.name), el('div', 'shop-desc', item.description));
+  row.append(el('span', 'shop-icon', item.icon), info);
+  if (PREVIEWABLE.has(item.id)) row.append(previewButton(item));
+  if (!owned) {
+    row.append(buyButton(item));
+  } else if (item.slot && !manyLooks) {
+    const [v] = item.variants;
+    const on = storeData.equipped[item.slot] === v;
+    const btn = shopButton(`shop-equip${on ? ' on' : ''}`, on ? 'Equipped' : 'Equip', () => equipStoreItem(item.slot, on ? null : v));
+    btn.setAttribute('aria-pressed', String(on));
+    row.append(btn);
   } else {
-    const tag = document.createElement('div');
-    tag.className = 'store-owned-tag';
-    tag.textContent = 'Owned';
-    card.append(tag);
-    if (item.slot) card.append(variantRow(item));
-    if (item.id === 'stickerpack.premium') {
-      const note = document.createElement('div');
-      note.className = 'store-card-qty';
-      note.textContent = 'Premium stickers unlocked';
-      card.append(note);
-    }
+    row.append(el('span', 'shop-owned', '✓ Owned'));
   }
-  return card;
+  if (manyLooks) row.append(variantRow(item, owned));
+  return row;
+}
+
+/** A gag: a small tile with its picture, name and price; the badge counts what you have. */
+function useTile(item) {
+  const n = inventoryCount(item.id);
+  const tile = el('div', 'shop-tile');
+  tile.append(el('span', 'shop-tile-icon', item.icon), el('div', 'shop-name', item.name), buyButton(item));
+  if (n) {
+    const count = el('span', 'shop-count', `×${n}`);
+    count.setAttribute('aria-label', `You have ${n}`);
+    tile.append(count);
+  }
+  return tile;
 }
 
 function renderStore() {
   if (!storeData) return;
-  storeBalanceEl.textContent = `🪙 ${storeData.balance} token${storeData.balance === 1 ? '' : 's'}`;
+  renderWallet(storeData.balance);
   renderStoreTabs();
   const section = STORE_SECTIONS.find((s) => s.id === storeSection) || STORE_SECTIONS[0];
+  const wear = section.id === 'lifetime';
+  storeGridEl.className = wear ? 'shop-list' : 'shop-grid';
   // Swap the cards in one step and put the page back where it was: emptying the grid first
   // shortens the page, which can throw a player at the bottom of the list back up.
   const { scrollX, scrollY } = window;
-  storeGridEl.replaceChildren(...storeData.items.filter(section.match).map(storeCard));
+  const items = storeData.items.filter(section.match);
+  if (!wear) items.sort((a, b) => a.price - b.price);
+  storeGridEl.replaceChildren(...items.map(wear ? wearRow : useTile));
   window.scrollTo(scrollX, scrollY);
 }
 
@@ -453,7 +491,6 @@ async function buyStoreItem(itemId) {
     if (!data.ok) return storeError(data.error || 'Could not buy that');
     storeData.inventory = data.inventory;
     storeData.balance = data.balance;
-    walletEl.textContent = `🪙 ${data.balance} token${data.balance === 1 ? '' : 's'}`;
     renderStore();
     // The Premium Sticker Pack frees every badge-locked sticker (server does the same) -
     // reflect it in the Profile tab's sticker grid right away.
@@ -462,7 +499,7 @@ async function buyStoreItem(itemId) {
       renderStickerGrid();
     }
   } catch (err) {
-    storeError('Could not buy that, check your connection');
+    storeError('Check your connection');
   }
 }
 
@@ -480,7 +517,7 @@ async function equipStoreItem(slot, value) {
     renderStore();
     applyCardCosmetics();
   } catch (err) {
-    storeError('Could not equip that, check your connection');
+    storeError('Check your connection');
   }
 }
 
@@ -506,121 +543,66 @@ function applyCardCosmetics() {
   }
 }
 
-function renderHistoryTable(byGame) {
-  historyBodyEl.innerHTML = '';
+/** One row per game: name, share won as a bar, wins and losses. */
+function renderHistory(byGame) {
   const rows = Object.entries(byGame || {}).sort((a, b) => b[1].played - a[1].played);
-  for (const [type, s] of rows) {
-    const tr = document.createElement('tr');
-    const label = document.createElement('td');
-    label.textContent = GAME_LABELS[type] || type;
-    const played = document.createElement('td');
-    played.textContent = s.played;
-    const won = document.createElement('td');
-    won.textContent = s.won;
-    const lost = document.createElement('td');
-    lost.textContent = s.played - s.won;
-    tr.append(label, played, won, lost);
-    historyBodyEl.appendChild(tr);
-  }
+  historyEl.classList.toggle('hidden', !rows.length);
+  historyBodyEl.replaceChildren(...rows.map(([type, s]) => {
+    const li = el('li');
+    const bar = el('span', 'acct-bar-track');
+    const fill = el('span');
+    fill.style.width = `${(100 * s.won) / s.played}%`;
+    bar.append(fill);
+    const record = el('span', 'acct-record');
+    record.append(el('b', '', `${s.won}W`), ` ${s.played - s.won}L`);
+    li.append(el('span', 'acct-game', GAME_LABELS[type] || type), record, bar);
+    return li;
+  }));
 }
 
-// Lifetime Bluff stats (server/bluffStats.js); the "How it works" tab explains each line.
-const LUCK_VS_SKILL_LINES = {
-  above: '🧠 You play above your cards',
-  even: '⚖️ You play to your cards',
-  below: '🎲 Your results are below your cards',
-};
+/** A big number, what it is, and a small line under it. */
+function statTile(value, label, sub) {
+  const tile = el('div', 'acct-stat');
+  tile.append(el('b', '', value), el('span', '', label));
+  if (sub) tile.append(el('small', '', sub));
+  return tile;
+}
 
+// Lifetime Bluff stats (server/bluffStats.js); the Help tab has a line for each.
 function renderBluffStats(stats) {
-  const lines = [];
-  // "1 match" / "3 matches" (only used with words ending in "match").
-  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 'es'}`;
-  if (stats && stats.ranking) {
-    const r = stats.ranking;
-    lines.push({
-      main: `🏅 You outlast ${Math.round(r.share * 100)}% of the players you sit with`,
-      sub: `${r.beaten} of ${r.faced} opponents, over ${plural(r.matches, 'match')}`,
-    });
-  }
-  if (stats && stats.luck) {
-    const l = stats.luck;
-    lines.push({
-      main: `🍀 Hand strength: ${l.avg.toFixed(2)} on average`,
-      sub: `${l.hands === 1 ? '1 hand' : `${l.hands} hands`}${l.bestHand ? ` · best: ${l.bestHand}` : ''}`,
-    });
-  }
-  const calls = stats && stats.calls;
-  if (calls && calls.made) {
-    lines.push({
-      main: `🎯 Your bluff calls are right ${Math.round(calls.accuracy * 100)}% of the time`,
-      sub: `${calls.correct} right of ${calls.made} called`,
-    });
-  }
-  if (calls && calls.called) {
-    lines.push({
-      main: `🎭 Caught bluffing ${Math.round(calls.caughtShare * 100)}% of the times you were called`,
-      sub: `${calls.caught} caught of ${calls.called} times called`,
-    });
-  }
-  const lvs = stats && stats.luckVsSkill;
-  if (lvs && lvs.label) {
-    const sign = lvs.diff > 0 ? '+' : '';
-    lines.push({
-      main: LUCK_VS_SKILL_LINES[lvs.label],
-      sub: `Results ${lvs.results.toFixed(2)} vs cards ${lvs.cards.toFixed(2)} (${sign}${lvs.diff.toFixed(2)})`,
-    });
-  } else if (lvs) {
-    const left = lvs.needed - lvs.matches;
-    lines.push({ main: '⚖️ Luck vs skill', sub: `Play ${plural(left, 'more match')} to see it` });
-  }
-
-  bluffStatsEl.innerHTML = '';
-  for (const line of lines) {
-    const li = document.createElement('li');
-    const main = document.createElement('span');
-    main.className = 'bluff-stats-main';
-    main.textContent = line.main;
-    const sub = document.createElement('span');
-    sub.className = 'bluff-stats-sub muted';
-    sub.textContent = line.sub;
-    li.append(main, sub);
-    bluffStatsEl.appendChild(li);
-  }
-  bluffHeadingEl.classList.toggle('hidden', !lines.length);
-  bluffStatsEl.classList.toggle('hidden', !lines.length);
+  const { ranking, luck, calls, luckVsSkill: lvs } = stats || {};
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const tiles = [];
+  if (ranking) tiles.push(statTile(pct(ranking.share), '🏅 Outlasted', `${ranking.beaten} of ${ranking.faced}`));
+  if (luck) tiles.push(statTile(luck.avg.toFixed(2), '🍀 Cards', luck.bestHand && `Best: ${luck.bestHand}`));
+  if (calls && calls.made) tiles.push(statTile(pct(calls.accuracy), '🎯 Right calls', `${calls.correct} of ${calls.made}`));
+  if (calls && calls.called) tiles.push(statTile(pct(calls.caughtShare), '🎭 Caught', `${calls.caught} of ${calls.called}`));
+  if (lvs && lvs.label) tiles.push(statTile(`${lvs.diff > 0 ? '+' : ''}${lvs.diff.toFixed(2)}`, '🧠 Skill'));
+  else if (lvs) tiles.push(statTile('–', '🧠 Skill', `Play ${lvs.needed - lvs.matches} more`));
+  bluffStatsEl.replaceChildren(...tiles);
+  bluffEl.classList.toggle('hidden', !tiles.length);
 }
 
 function render(user, card, balance) {
   guestEl.classList.toggle('hidden', !!user || !signInEnabled);
-  nameEl.classList.toggle('hidden', !user);
+  settingsEl.classList.toggle('hidden', !user);
   signOutBtn.classList.toggle('hidden', !user);
   deleteBtn.classList.toggle('hidden', !user);
-  if (user) nameEl.textContent = user.name;
   // Shows which Google account this is - the one ADMIN_EMAILS has to list.
   emailEl.classList.toggle('hidden', !(user && user.email));
-  if (user && user.email) emailEl.textContent = `Signed in as ${user.email}`;
+  if (user && user.email) emailEl.textContent = user.email;
   else if (signInEnabled) renderGoogleButton();
 
-  // null (not a number) means no wallet to show at all - no account, or BETTING_ENABLED
-  // is off (see server/accounts.js's /api/me and /api/auth/google).
-  walletEl.classList.toggle('hidden', balance == null);
-  if (balance != null) walletEl.textContent = `🪙 ${balance} token${balance === 1 ? '' : 's'}`;
-
+  renderWallet(balance);
   renderRatingCard(user, card);
   refreshAdminBtn(!!user);
 
   const played = (card && card.gamesPlayed) || 0;
-  if (!played) {
-    summaryEl.textContent = user ? 'No games recorded yet - go play!' : 'Play a game to start your history.';
-  } else {
-    const wins = card.wins === 1 ? '1 win' : `${card.wins} wins`;
-    const games = played === 1 ? '1 game' : `${played} games`;
-    summaryEl.textContent = user
-      ? `${games} · ${wins} · ${card.points} pts`
-      : `On this device: ${games} · ${wins} · ${card.points} pts`;
-  }
+  summaryEl.replaceChildren(...(played
+    ? [statTile(played, 'Played'), statTile(card.wins, 'Won'), statTile(card.points, 'Points')]
+    : [el('p', 'muted', 'Play your first game')]));
 
-  renderHistoryTable((card && card.byGame) || {});
+  renderHistory((card && card.byGame) || {});
   renderBluffStats(card && card.bluffStats);
   renderBadges(badgesGridEl, badgesHeadingEl, badgeDetailEl, (card && card.badges) || []);
   renderRivals(rivalsListEl, rivalsHeadingEl, (card && card.rivals) || []);
@@ -668,7 +650,7 @@ signOutBtn.addEventListener('click', async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     if (window.google) window.google.accounts.id.disableAutoSelect();
   } catch (err) {
-    return showError('Sign-out failed, check your connection');
+    return showError('Check your connection');
   }
   refresh();
 });
@@ -676,8 +658,8 @@ signOutBtn.addEventListener('click', async () => {
 deleteBtn.addEventListener('click', async () => {
   showError('');
   const ok = await confirmDialog(
-    'Your account, all your game history and stats will be erased for good. This cannot be undone.',
-    { title: 'Delete your account?', confirmLabel: 'Delete forever', danger: true }
+    'Erases your account, games and stats forever.',
+    { title: 'Delete account?', confirmLabel: 'Delete forever', danger: true }
   );
   if (!ok) return;
   try {
@@ -686,7 +668,7 @@ deleteBtn.addEventListener('click', async () => {
     if (!data.ok) return showError(data.error || 'Could not delete your account');
     if (window.google) window.google.accounts.id.disableAutoSelect();
   } catch (err) {
-    return showError('Could not delete your account, check your connection');
+    return showError('Check your connection');
   }
   refresh();
 });
@@ -698,7 +680,7 @@ async function refresh() {
     if (data.ok === false) return showError(data.error);
     render(data.user, data.card, data.balance);
   } catch (err) {
-    showError('Could not load your account, check your connection');
+    showError('Check your connection');
   }
 }
 
@@ -713,12 +695,8 @@ async function init() {
     const res = await fetch('/api/auth/config');
     const config = await res.json();
     if (!config.history) {
-      const screen = document.querySelector('.account-screen');
-      const backBtn = document.getElementById('acct-back-btn');
-      screen.innerHTML =
-        '<h1 class="account-title">My Account</h1><p class="muted">Accounts aren\'t set up for this server.</p>';
-      // Keep the way back to the lobby (same element, so its click handler survives).
-      screen.prepend(backBtn);
+      tabsEl.classList.add('hidden');
+      tabProfileEl.replaceChildren(el('p', 'muted', 'Accounts are off on this server.'));
       return;
     }
     signInEnabled = !!config.enabled;
