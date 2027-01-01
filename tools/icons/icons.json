@@ -139,5 +139,6 @@
   ["bow",        "gi:bow-arrow"],
   ["orb",        "gi:crystal-ball"],
   ["wand",       "gi:orb-wand"],
-  ["golem",      "gi:rock-golem"]
+  ["golem",      "gi:rock-golem"],
+  ["handprint",  "ph:hand"]
 ]

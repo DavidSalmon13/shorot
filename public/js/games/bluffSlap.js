@@ -46,7 +46,7 @@ function play({ winner, loser, iLost }) {
   left.append(face(winner), arm);
   const right = span('bf-slap-loser');
   const head = span('bf-slap-head');
-  head.append(face(loser), span('bf-slap-print', ICON.hand));
+  head.append(face(loser), span('bf-slap-print', ICON.handprint));
   right.append(head, span('bf-slap-dizzy', `${ICON.dizzy}${ICON.star}${ICON.dizzy}`));
   scene.append(left, right, span('bf-slap-word', 'SLAP!'));
 

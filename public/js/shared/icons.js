@@ -130,4 +130,5 @@ export const ICON = {
   orb: '\uf17e',
   wand: '\uf17f',
   golem: '\uf180',
+  handprint: '\uf181',
 };

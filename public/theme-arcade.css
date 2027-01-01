@@ -535,6 +535,10 @@
   box-shadow: none;
 }
 
+:where(:root[data-skin="arcade"]) .game-tile-icon .ico {
+  font-size: 1.6rem;
+  line-height: 1;
+}
 :where(:root[data-skin="arcade"]) .game-tile-icon svg {
   width: 20px;
   height: 20px;

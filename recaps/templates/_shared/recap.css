@@ -12,6 +12,13 @@
   font-weight: 100 900;
   unicode-range: U+F100-F2FF;
 }
+/* The glossy 3D ones; the same characters as in public/icons.css. */
+@font-face {
+  font-family: 'Shorot Icons';
+  src: url('icons3d.woff2') format('woff2');
+  font-weight: 100 900;
+  unicode-range: U+F100, U+F101, U+F102, U+F103, U+F104, U+F105, U+F106, U+F107, U+F108, U+F109, U+F10A, U+F10B, U+F10C, U+F10D, U+F10E, U+F10F, U+F110, U+F111, U+F112, U+F113, U+F114, U+F115, U+F116, U+F117, U+F118, U+F119, U+F11A, U+F11B, U+F11C, U+F11D, U+F11E, U+F11F, U+F120, U+F121, U+F122, U+F123, U+F124, U+F125, U+F126, U+F127, U+F128, U+F129, U+F12A, U+F12B, U+F12C, U+F12D, U+F12E, U+F12F, U+F130, U+F131, U+F132, U+F133, U+F134, U+F135, U+F136, U+F137, U+F138, U+F139, U+F13A, U+F13B, U+F13C, U+F13D, U+F13E, U+F140, U+F141, U+F142, U+F143, U+F144, U+F145, U+F146, U+F147, U+F148, U+F149, U+F14A, U+F14B, U+F14C, U+F14D, U+F14E, U+F14F, U+F151, U+F152, U+F153, U+F154, U+F157, U+F158, U+F159, U+F15A, U+F15E, U+F15F, U+F160, U+F161, U+F162, U+F163, U+F164, U+F165, U+F166, U+F167, U+F168, U+F169, U+F16A, U+F16B, U+F16C, U+F16D, U+F16E, U+F16F, U+F170, U+F171, U+F173, U+F174, U+F175, U+F176, U+F177, U+F178, U+F179, U+F17A, U+F17B, U+F17C, U+F17D, U+F17E, U+F17F, U+F180;
+}
 :root {
   --bg: #0a0a12;
   --ink: #f4f2ff;

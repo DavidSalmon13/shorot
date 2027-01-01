@@ -46,3 +46,11 @@ test('client and server share one icon list', () => {
   const pairs = (file) => read(file).match(/^ {2}\w+: '.*',$/gm);
   assert.deepEqual(pairs('public/js/shared/icons.js'), pairs('server/lib/icons.js'));
 });
+
+test('the app and the recap videos use the same 3D icons', () => {
+  const art = JSON.parse(read('tools/icons/art.json'));
+  const codes = Object.keys(art).map((n) => `U+${ICON[n].charCodeAt(0).toString(16).toUpperCase()}`).join(', ');
+  for (const file of ['public/icons.css', 'recaps/templates/_shared/recap.css']) {
+    assert.ok(read(file).includes(`unicode-range: ${codes};`), file);
+  }
+});
