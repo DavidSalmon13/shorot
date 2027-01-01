@@ -3,8 +3,21 @@
   font-family: 'Shorot Icons';
   font-weight: 100 900;
   font-display: block;
-  src: url('fonts/icons.woff2?v=de36fb13') format('woff2');
+  src: url('fonts/icons.woff2?v=11716697') format('woff2');
   unicode-range: U+F100-F2FF;
+}
+
+/* The glossy 3D pictures, over the same characters. Firefox reads neither format, so it keeps the flat ones. */
+@supports not (-moz-appearance: none) {
+  @font-face {
+    font-family: 'Shorot Icons';
+    font-weight: 100 900;
+    font-display: block;
+    src: url('fonts/icons3d-cbdt.woff2?v=9db2d886') format('woff2') tech(color-CBDT),
+      url('fonts/icons3d-sbix.woff2?v=9db2d886') format('woff2') tech(color-sbix),
+      url('fonts/icons3d-sbix.woff2?v=9db2d886') format('woff2');
+    unicode-range: U+F100, U+F101, U+F102, U+F103, U+F104, U+F105, U+F106, U+F107, U+F108, U+F109, U+F10A, U+F10B, U+F10C, U+F10D, U+F10E, U+F10F, U+F110, U+F111, U+F112, U+F113, U+F114, U+F115, U+F116, U+F117, U+F118, U+F119, U+F11A, U+F11B, U+F11C, U+F11D, U+F11E, U+F11F, U+F120, U+F121, U+F122, U+F123, U+F124, U+F125, U+F126, U+F127, U+F128, U+F129, U+F12A, U+F12B, U+F12C, U+F12D, U+F12E, U+F12F, U+F130, U+F131, U+F132, U+F133, U+F134, U+F135, U+F136, U+F137, U+F138, U+F139, U+F13A, U+F13B, U+F13C, U+F13D, U+F13E, U+F140, U+F141, U+F142, U+F143, U+F144, U+F145, U+F146, U+F147, U+F148, U+F149, U+F14A, U+F14B, U+F14C, U+F14D, U+F14E, U+F14F, U+F151, U+F152, U+F153, U+F154, U+F157, U+F158, U+F159, U+F15A, U+F15E, U+F15F, U+F160, U+F161, U+F162, U+F163, U+F164, U+F165, U+F166, U+F167, U+F168, U+F169, U+F16A, U+F16B, U+F16C, U+F16D, U+F16E, U+F16F, U+F170, U+F171, U+F173, U+F174, U+F175, U+F176, U+F177, U+F178, U+F179, U+F17A, U+F17B, U+F17C, U+F17D, U+F17E, U+F17F, U+F180;
+  }
 }
 
 /* In markup: <i class="ico ico-crown" aria-hidden="true"></i>. In CSS: content: var(--ico-crown). */
@@ -140,6 +153,7 @@
   --ico-orb: '\f17e';
   --ico-wand: '\f17f';
   --ico-golem: '\f180';
+  --ico-handprint: '\f181';
 }
 
 .ico-fox::before { content: var(--ico-fox); }
@@ -271,3 +285,4 @@
 .ico-orb::before { content: var(--ico-orb); }
 .ico-wand::before { content: var(--ico-wand); }
 .ico-golem::before { content: var(--ico-golem); }
+.ico-handprint::before { content: var(--ico-handprint); }

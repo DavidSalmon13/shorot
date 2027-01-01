@@ -544,7 +544,7 @@ function applyCardCosmetics() {
   }
 }
 
-/** One row per game: name, share won as a bar, wins and losses. */
+/** One row per game: name, games won out of games played, and that share as a bar. */
 function renderHistory(byGame) {
   const rows = Object.entries(byGame || {}).sort((a, b) => b[1].played - a[1].played);
   historyEl.classList.toggle('hidden', !rows.length);
@@ -555,7 +555,7 @@ function renderHistory(byGame) {
     fill.style.width = `${(100 * s.won) / s.played}%`;
     bar.append(fill);
     const record = el('span', 'acct-record');
-    record.append(el('b', '', `${s.won}W`), ` ${s.played - s.won}L`);
+    record.append(el('b', '', s.won), `/${s.played}`);
     li.append(el('span', 'acct-game', GAME_LABELS[type] || type), record, bar);
     return li;
   }));

@@ -722,7 +722,7 @@ function buildSpank(stage, { fromName, targetName, bodies, video }) {
     swing.style.setProperty('--hy', `${hit.y}px`);
     swing.style.setProperty('--side', side);
     later(hitAt - 425, () => swing.classList.add('sfx-spank-hand-once'));
-    part(stage, 'sfx-handprint sfx-handprint-big', ICON.hand, { left: `${hit.x}px`, top: `${hit.y}px`, animationDelay: `${hitAt}ms` });
+    part(stage, 'sfx-handprint sfx-handprint-big', ICON.handprint, { left: `${hit.x}px`, top: `${hit.y}px`, animationDelay: `${hitAt}ms` });
     part(stage, 'sfx-smack sfx-smack-big', 'SMACK!', { left: `${hit.x + side * 50}px`, top: `${hit.y - 60}px`, animationDelay: `${hitAt}ms` });
     return;
   }
@@ -775,7 +775,7 @@ function buildSpank(stage, { fromName, targetName, bodies, video }) {
 
   // Each smack lands 425ms into a 500ms swing: SMACK! and a red handprint on the backside.
   [2925, 3425, 3925].forEach((t, i) => {
-    part(stage, 'sfx-handprint', ICON.hand, { left: `${butt.x + (i - 1) * 6 * side}px`, top: `${butt.y + (i - 1) * 5}px`, animationDelay: `${t}ms` });
+    part(stage, 'sfx-handprint', ICON.handprint, { left: `${butt.x + (i - 1) * 6 * side}px`, top: `${butt.y + (i - 1) * 5}px`, animationDelay: `${t}ms` });
     part(stage, 'sfx-smack', 'SMACK!', { left: `calc(${butt.x + side * 34}px + var(--nudge))`, top: `${butt.y - 70 - i * 8}px`, animationDelay: `${t}ms` });
   });
   part(stage, 'sfx-ow', 'OW!', { left: `calc(${vic.x - side * 10}px + var(--nudge))`, top: `${vic.y - victimH - 20}px` });

@@ -167,7 +167,8 @@ The skin also restyles the games (not Warfront): one graphite felt for the Bluff
 Menifot tables, Imposter's role panel, Mind Meld's timer, disabled buttons. Removing `data-skin` brings Afterglow back.
 The account page and shop (`account.html`, `js/account-page.js`) have their own layout file, `public/account.css`.
 **No emojis in the UI** (owner's request): every icon is a character of our own font, "Shorot Icons", built from
-`tools/icons/icons.json` by `tools/icons/build.py` (how to add one: `tools/icons/README.md`). In client JS use
+`tools/icons/icons.json` by `tools/icons/build.py` (how to add one: `tools/icons/README.md`). Most are glossy 3D
+pictures (`tools/icons/art.json`, the owner's choice), which ignore the text colour; small controls stay flat. In client JS use
 `ICON.crown` (`public/js/shared/icons.js`), in HTML `<i class="ico ico-crown" aria-hidden="true"></i>`, in CSS
 `content: var(--ico-crown)`; badges and Store items carry an icon *name* (`icon: 'tomato'`) the client looks up.
 Any new `font-family` stack must include `'Shorot Icons'`. `tests/icons.test.js` fails if an emoji slips in.
